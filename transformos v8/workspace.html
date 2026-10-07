@@ -383,6 +383,18 @@ const CATALOGUE = [
   { key:'okrs',           name:'OKR Framework',                    cat:'Change',           type:'ladder' }
 ];
 
+// One-click bundles. The core set is the seven frameworks the
+// original fixed Stage 5 ran, so a new engagement reaches parity
+// without ticking boxes.
+const MODEL_SETS = {
+  'Core set':      ['bmc','porters5','mck7s','balanced_sc','bcg','value_chain','pestle','tom_plus'],
+  'Strategy':      ['ansoff','porters5','blue_ocean','three_horizons','vrio','scenarios','moat'],
+  'Financial':     ['valuation','dupont','break_even','cash_conversion','cost_structure','scenario_fin','unit_economics'],
+  'Operating':     ['tom_plus','mck7s','capability','process_map','raci','tech_stack','data_maturity'],
+  'Market':        ['pestle','swot','tows','competitor','market_sizing','stakeholder','disruption'],
+  'Change':        ['lippitt','kotter','adkar','force_field','risk_register','impact_effort','moscow']
+};
+
 let MODELS = [];
 let MP_CAT = 'All';
 let STATE = { company:null, stages:[], documents:[], current:1, polling:null };
@@ -573,7 +585,12 @@ function renderModels(){
   let html = '<div class="eyebrow">Models Master</div><h1>Apply any framework, <em>whenever you like.</em></h1>'+
     '<p class="lede">Sixty strategic models, each run against the full evidence base — intake, documents and every completed stage. Models accumulate: run a few now, come back and add more later. Each is stored with its own interpretation and rendered as the framework itself in the client portal.</p>';
 
-  html += '<div class="panel"><div class="plabel">Choose models to run</div>';
+  html += '<div class="panel"><div class="plabel">Run a set</div>'+
+    '<div class="mp-cats" style="margin-bottom:1.3rem">'+Object.keys(MODEL_SETS).map(k=>
+      '<button class="mp-cat" onclick="pickSet(\''+k.replace(/'/g,"\\'")+'\')">'+k+' ('+MODEL_SETS[k].length+')</button>').join('')+
+    '</div>'+
+    '<p style="font-size:.78rem;color:var(--slate);margin-bottom:1.4rem">Selects a bundle below. Anything already run is skipped unless you tick it again.</p>'+
+    '<div class="plabel">Or choose individually</div>';
   html += '<div class="mp-cats">'+cats.map(c=>
     '<button class="mp-cat'+(c===MP_CAT?' on':'')+'" onclick="MP_CAT=\''+c.replace(/'/g,"\\'")+'\';renderModels()">'+c+'</button>').join('')+'</div>';
 
@@ -821,6 +838,23 @@ function renderModelVisual(m){
 
 function selectAllModels(on){
   document.querySelectorAll('.mp-cb').forEach(c=>c.checked=on);
+}
+
+function pickSet(name){
+  const keys = MODEL_SETS[name] || [];
+  // Switch to All so every model in the set is on screen and tickable.
+  if(MP_CAT !== 'All'){ MP_CAT = 'All'; renderModels(); }
+  setTimeout(()=>{
+    document.querySelectorAll('.mp-cb').forEach(c=>{ c.checked = keys.includes(c.value); });
+    const st = el('modelStatus');
+    const already = MODELS.filter(m=>keys.includes(m.model_key) && m.status==='complete').length;
+    if(st){
+      st.className='status';
+      st.textContent = keys.length+' selected'+(already?' — '+already+' already run, tick off any you do not want to redo.':'.');
+    }
+    const bar = document.querySelector('.mp-bar');
+    if(bar) bar.scrollIntoView({behavior:'smooth',block:'center'});
+  }, 60);
 }
 
 async function runModels(){

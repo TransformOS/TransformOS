@@ -1,0 +1,69 @@
+# TransformOS: how the site is built
+
+Live site: **transformos.co.uk** (Netlify project `meek-hotteok-2a447f`, team TransformOS).
+Deploys automatically from the `main` branch of this repo. Everything Netlify publishes lives in the `transformos v8` folder.
+`_archive/` sits outside that folder, so nothing in it is published.
+
+Last tidied: October 2026.
+
+## Pages (`transformos v8/`)
+
+| Page | Who uses it | What it does |
+|---|---|---|
+| `index.html` | Public | Homepage |
+| `gate.html` | Client | Enter access code |
+| `intake.html` | Client | Organisation profile + document upload |
+| `login.html` | Client | Register (with access code) / log in |
+| `portal.html` | Client | Client dashboard of their 8 stages |
+| `stage.html` | Client | View / run a single stage |
+| `workspace.html` | Kris (operator) | Run stages, run model sets, ask questions, publish portal |
+| `clients/index.html` | Client | Enter portal code |
+| `clients/portal.html` | Client | Finished, published client portal |
+| `clients/bif/index.html` | Business in Focus | Bespoke client report page |
+
+## Server functions (`transformos v8/netlify/functions/`)
+
+| Function | Called by | Purpose |
+|---|---|---|
+| `auth.js` | login | Register / log in (Supabase Auth) |
+| `save-intake.js` | intake | Creates the company and its 8 stage records |
+| `upload-document.js` | intake | Stores a document in Supabase Storage (`company-documents`) |
+| `get-stages.js` | portal, stage | Stage list for a logged-in client |
+| `check-stage-status.js` | stage | Polls a running stage |
+| `reset-stage.js` | stage | Clears a stage to re-run it |
+| `run-stage-background.mjs` | stage, workspace | **The engine.** Runs a stage with Claude (prompts live in this file) and builds the summary |
+| `get-workspace.js` | workspace | Loads a company, its stages and documents |
+| `get-models.js` | workspace, client portal | Model outputs for a company |
+| `run-models-background.mjs` | workspace | Runs selected framework models |
+| `publish-portal.js` | workspace | Marks a portal live and creates its portal code |
+| `get-portal.js` | client portal | Serves a published portal by portal code |
+| `ask.js` | workspace, client portal, BiF page | Ask-a-question panel (Claude) |
+
+## The 8-stage engine
+
+1 Business Diagnostic · 2 Road to 2030 · 3 Operational Excellence · 4 Strategic Opportunities · 5 Models Master · 6 Roadmap for Growth · 7 Business Case · 8 Financial Models.
+Model, length and web-search allowance per stage are set at the top of `run-stage-background.mjs`.
+
+## Services and settings
+
+- **Supabase**: database tables `companies`, `transformation_stages`, `documents`, `company_models`, `access_codes`, `usage_log`. Storage bucket `company-documents`. Auth for client logins.
+- **Anthropic (Claude API)**: all analysis.
+- **Netlify environment variables** (values are stored in Netlify, never in this repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`.
+- Domain is registered at IONOS.
+
+## How to change the site
+
+Edit a file on GitHub (or upload a replacement) and commit to `main`. Netlify rebuilds in about 20 seconds. Check **Netlify > Builds** for the result.
+Do not drag-and-drop to Netlify for this site; that bypasses GitHub.
+
+## Known gaps (as of the October 2026 tidy)
+
+- `workspace.html` calls `extract-docs-background`, which does not exist, so document extraction from the workspace fails.
+- `stage.html` and `portal.html` link to `report.html`, and `index.html` links to `enquiry.html`. Neither page exists.
+- Security work outstanding: `ask.js` and the operator functions do not check who is calling; access codes are visible in page source; the BiF report content sits inside a public page.
+
+## Archive
+
+`_archive/2026-10-tidy/` holds files removed from the live folder in the October 2026 tidy. Nothing in the live site referenced them:
+`run-stage.mjs`, `run-stage-bg.mjs`, `build-summary.js`, `build-summary-background.mjs` (older engine versions), `clients_portal.html` (older client portal), `workspace.html` (older operator console; the newer copy that was sitting in the functions folder is now the live one).
+Older site versions (April and May 2026) are archived in Google Drive: Claude Library / TransformOS / Archive.
