@@ -1,4 +1,10 @@
-// Shared by every public page: menu, scroll reveal, contact form.
+// Shared by every public page: menu, scroll reveal, contact form, order link.
+
+// Where the £250 diagnostic is ordered. Paste the online payment link here to switch every
+// diagnostic order button on the site to it.
+const DIAGNOSTIC_ORDER_URL = 'gate.html';
+document.querySelectorAll('[data-order="diagnostic"]').forEach(a => { a.href = DIAGNOSTIC_ORDER_URL; });
+
 const menuBtn = document.querySelector('.nav-menu');
 menuBtn.addEventListener('click', () => {
   const open = document.getElementById('nav-links').classList.toggle('open');
