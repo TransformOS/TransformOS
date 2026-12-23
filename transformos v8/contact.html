@@ -33,10 +33,23 @@
   <div class="section-label">Start the conversation</div>
   <h1 class="ctitle">Is your business ready <em>for transformation?</em></h1>
   <p class="csub"><b class="tname">Transform</b><b class="tos">OS</b> gives you the complete transformation journey — every answer, in the right order, backed by evidence. Request a no-obligation briefing and find out exactly what's possible.</p>
-  <form class="cform" onsubmit="handleSubmit(event)">
-    <input type="email" class="cinput" placeholder="Your email address" required="">
+  <form class="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="handleSubmit(event)">
+    <input type="hidden" name="form-name" value="contact">
+    <input type="hidden" name="subject" value="New website enquiry">
+    <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+    <select class="cinput" id="product" name="product" aria-label="What are you interested in?">
+      <option>Not sure yet</option>
+      <option data-key="diagnostic">Business Diagnostic</option>
+      <option data-key="investment">Investment Readiness</option>
+      <option data-key="exit">Exit Readiness</option>
+      <option data-key="board">Board Simulation</option>
+      <option data-key="business-case">Transformation Business Case</option>
+      <option data-key="enterprise">Enterprise Transformation</option>
+    </select>
+    <input type="email" name="email" autocomplete="email" aria-label="Your email address" class="cinput" placeholder="Your email address" required="">
     <button type="submit" class="csubmit">Request briefing</button>
   </form>
+  <p class="form-status" id="form-status" role="status"></p>
   <p class="cnote">No spam. No automated sequences. A real conversation with a real strategist.</p>
 </section>
 

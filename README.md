@@ -17,7 +17,7 @@ Last tidied: October 2026.
 | `exit-readiness.html` | Public | Exit Readiness |
 | `board-simulation.html` | Public | Board Simulation & Sandbox |
 | `snapshot.html` | Public | Free Business Snapshot: questions and instant result, runs in the browser |
-| `contact.html` | Public | Request a briefing form (the only contact form) |
+| `contact.html` | Public | Request a briefing form (enquiries for every product) |
 | `gate.html` | Client | Enter access code |
 | `intake.html` | Client | Organisation profile + document upload |
 | `login.html` | Client | Register (with access code) / log in |
@@ -58,6 +58,7 @@ Model, length and web-search allowance per stage are set at the top of `run-stag
 - **Supabase**: database tables `companies`, `transformation_stages`, `documents`, `company_models`, `access_codes`, `usage_log`. Storage bucket `company-documents`. Auth for client logins.
 - **Anthropic (Claude API)**: all analysis.
 - **Netlify environment variables** (values are stored in Netlify, never in this repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`.
+- **Netlify Forms**: the `contact` and `snapshot` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `hello@transformos.co.uk`).
 - Domain is registered at IONOS.
 
 ## How to change the site
@@ -69,8 +70,8 @@ Do not drag-and-drop to Netlify for this site; that bypasses GitHub.
 
 - `workspace.html` calls `extract-docs-background`, which does not exist, so document extraction from the workspace fails.
 - `stage.html` and `portal.html` link to `report.html`, which does not exist.
-- The contact form (`handleSubmit` in `site.js`) shows "Sent" but does not send or store anything.
-- The free snapshot does not capture contact details yet, and there is no payment step behind the order buttons.
+- Payments are off until Kris has Stripe. Priced buttons open the enquiry form. To switch payments on, paste each Stripe payment link into `PAYMENT_LINKS` at the top of `site.js`.
+- There is no privacy notice, and the contact form and snapshot now collect personal details.
 - Security work outstanding: `ask.js` and the operator functions do not check who is calling; access codes are visible in page source; the BiF report content sits inside a public page.
 
 ## Archive

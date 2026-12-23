@@ -31,15 +31,34 @@
 <section class="phero"><div class="snap">
 <ol class="steps" id="steps"></ol>
 <div id="s0" class="form"><div><h1 class="hero-title" tabindex="-1">Get a free snapshot of your business</h1><p class="body-text">Twelve questions about the business and five about your readiness to change. It takes about six minutes, and you see the results immediately.</p></div>
-<div class="g2"><label class="f">Organisation<input id="org" autocomplete="organization" maxlength="100"></label>
+<div class="g2"><label class="f">Organisation<input id="org" autocomplete="organization" maxlength="100"></label><label class="f">Your name<input id="who1" autocomplete="name" maxlength="80"></label><label class="f">Work email<input id="email" type="email" autocomplete="email" maxlength="120"></label>
 <label class="f">Sector<select id="sector"><option value="">Choose a sector</option><option>Professional services</option><option>Manufacturing and engineering</option><option>Construction and property</option><option>Technology and software</option><option>Retail, food and hospitality</option><option>Health and care</option><option>Creative and media</option><option>Logistics and transport</option><option>Charity and social enterprise</option><option>Public sector</option><option>Other</option></select></label>
 <label class="f">People employed<select id="size"><option value="">Choose a range</option><option>1 to 9</option><option>10 to 49</option><option>50 to 249</option><option>250 or more</option></select></label><label class="f">Annual turnover<select id="turn"><option value="">Choose a range</option><option>Under £1m</option><option>£1m to £5m</option><option>£5m to £25m</option><option>Over £25m</option><option>Prefer not to say</option></select></label></div>
-<p class="note">Your answers stay on this device. Nothing is sent to us.</p>
+<label class="chk"><input type="checkbox" id="ok"><span>You can contact me about my results. This is optional: you get your snapshot either way.</span></label>
+<p class="note">Your details and answers are sent to TransformOS when you ask to see your snapshot.</p>
 <div class="row"><button type="button" class="btn-primary" data-go="1">Next: your business</button></div><p class="err" id="e0" role="alert"></p></div>
 <div id="s1" hidden><h1 class="hero-title" tabindex="-1">Your business today</h1><p class="body-text" style="margin-bottom:24px">Pick the number that best describes things as they are, not as you would like them to be.</p><div id="qs"></div><div class="row act"><button type="button" class="btn-primary" data-go="2">Next: ready to change?</button><button type="button" class="btn-secondary" data-go="0">Back</button><span class="err" id="e1" role="alert"></span></div></div>
 <div id="s2" hidden><h1 class="hero-title" tabindex="-1">Are you ready to change?</h1><p class="body-text" style="margin-bottom:24px">Change tends to succeed when all five of these are in place.</p><div id="lk"></div><div class="row act"><button type="button" class="btn-primary" data-go="3">See my snapshot</button><button type="button" class="btn-secondary" data-go="1">Back</button><span class="err" id="e2" role="alert"></span></div></div>
 <div id="s3" hidden><h1 class="hero-title" tabindex="-1" id="rt"></h1><div id="res" class="form" style="margin-top:26px;gap:34px"></div></div>
 </div></section>
+
+
+<!-- Filled in and sent by snapshot.js. Netlify needs it here in the HTML to accept the submission. -->
+<form name="snapshot" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="lead" hidden>
+  <input type="hidden" name="form-name" value="snapshot">
+  <input type="hidden" name="subject" value="New business snapshot">
+  <input name="bot-field">
+  <input name="name">
+  <input name="email">
+  <input name="organisation">
+  <input name="sector">
+  <input name="people">
+  <input name="turnover">
+  <input name="can_contact">
+  <input name="overall_score">
+  <input name="main_constraint">
+  <textarea name="answers"></textarea>
+</form>
 
 <footer>
   <a href="index.html" class="nav-mark" aria-label="TransformOS home"></a>
