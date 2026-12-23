@@ -10,7 +10,7 @@ Last tidied: October 2026.
 
 | Page | Who uses it | What it does |
 |---|---|---|
-| `index.html` | Public | Homepage: free snapshot button, five products, pricing |
+| `index.html` | Public | Homepage: free snapshot button, what each stage gives, five products with their prices |
 | `transformos.html` | Public | TransformOS: free snapshot, diagnostic, business case, worked example |
 | `enterprise-transformation.html` | Public | Enterprise Transformation (consultancy) |
 | `investment-readiness.html` | Public | Investment Readiness |
