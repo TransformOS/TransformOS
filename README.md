@@ -16,7 +16,7 @@ Last tidied: October 2026.
 | `investment-readiness.html` | Public | Investment Readiness |
 | `exit-readiness.html` | Public | Exit Readiness |
 | `board-simulation.html` | Public | Board Simulation & Sandbox |
-| `snapshot.html` | Public | Free Business Snapshot: questions and instant result, runs in the browser |
+| `snapshot.html` | Public | Free Business Snapshot: business details, optional documents and 12 questions |
 | `contact.html` | Public | Request a briefing form (enquiries for every product) |
 | `privacy.html` | Public | Privacy notice (draft) |
 | `gate.html` | Client | Enter access code |
@@ -25,11 +25,13 @@ Last tidied: October 2026.
 | `portal.html` | Client | Client dashboard of their 8 stages |
 | `stage.html` | Client | View / run a single stage |
 | `workspace.html` | Kris (operator) | Run stages, run model sets, ask questions, publish portal |
-| `clients/index.html` | Client | Enter portal code |
+| `clients/index.html` | Client | Enter portal code. `SNAP-` codes open `home.html`; all others open `portal.html` |
+| `clients/home.html` | Client | One client's portal: snapshot, journey, start the diagnostic |
+| `clients/all.html` | Kris (operator) | Every client A to Z, with stage, next step and private notes |
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
 
-The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot.js` holds the snapshot questions and scoring; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all nine.
+The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot-result.js` holds the snapshot questions, scoring and results page, and `snapshot.js` runs the form; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all nine.
 
 ## Server functions (`transformos v8/netlify/functions/`)
 
@@ -47,6 +49,9 @@ The public pages share `site.css` (all styles), `site.js` (menu, contact form) a
 | `run-models-background.mjs` | workspace | Runs selected framework models |
 | `publish-portal.js` | workspace | Marks a portal live and creates its portal code |
 | `get-portal.js` | client portal | Serves a published portal by portal code |
+| `snapshot.mjs` | snapshot, clients/home | Takes one uploaded document at a time; returns a saved snapshot by its code |
+| `snapshot-background.mjs` | snapshot | Reads the answers and documents with Claude and writes the assessment. Daily limits are at the top of the file |
+| `clients.mjs` | clients/all | The client list, behind `OPERATOR_PASSWORD` |
 | `ask.js` | workspace, client portal, BiF page | Ask-a-question panel (Claude) |
 
 ## The 8-stage engine
@@ -57,8 +62,9 @@ Model, length and web-search allowance per stage are set at the top of `run-stag
 ## Services and settings
 
 - **Supabase**: database tables `companies`, `transformation_stages`, `documents`, `company_models`, `access_codes`, `usage_log`. Storage bucket `company-documents`. Auth for client logins.
+- **Netlify Blobs**: snapshots and contact details (`snapshot-results`), Kris's notes (`client-notes`), and uploaded documents until they are read (`snapshot-uploads`). Stored in Frankfurt.
 - **Anthropic (Claude API)**: all analysis.
-- **Netlify environment variables** (values are stored in Netlify, never in this repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`.
+- **Netlify environment variables** (values are stored in Netlify, never in this repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `OPERATOR_PASSWORD` (at least 12 characters; the client list stays off until it is set).
 - **Netlify Forms**: the `contact` and `snapshot` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `hello@transformos.co.uk`).
 - Domain is registered at IONOS.
 

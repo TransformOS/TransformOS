@@ -1,0 +1,102 @@
+// The operator's working list of every client, A to Z. The password is checked by
+// netlify/functions/clients.mjs and kept only until this browser tab is closed.
+
+const STAGES = ['Business Snapshot', 'Business Diagnostic', 'Transformation Business Case', 'Enterprise Transformation', 'Investment Readiness', 'Exit Readiness', 'Board Simulation & Sandbox', 'Not going ahead'];
+const PASS = 'tos-clients';
+let clients = [];
+
+async function api(options = {}) {
+  const res = await fetch('/api/clients', { cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', 'x-operator-password': encodeURIComponent(sessionStorage.getItem(PASS) || '') } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || (res.status === 429 ? 'Too many tries. Wait a minute, then try again.' : 'The list didn’t load. Please try again.'));
+  return body;
+}
+
+const day = at => at ? new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const stageOf = c => c.record?.stage || (c.type === 'snapshot' ? STAGES[0] : 'Eight-stage workspace');
+const initial = name => /^[a-z]/i.test(name) ? name[0].toUpperCase() : '0–9';
+
+function facts(c) {
+  const p = c.contact || {}, rows = [];
+  if (p.email) rows.push(['Contact', `${[p.who, p.role].filter(Boolean).map(esc).join(', ')} <a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`]);
+  if (c.contact) rows.push(['Happy to be contacted', p.ok ? 'Yes' : 'No']);
+  try {
+    const r = score(c.saved);
+    if (r.overall) rows.push(['Snapshot score', `${r.overall.toFixed(1)} out of 5. Main constraint: ${r.low.name.toLowerCase()}`]);
+  } catch (e) {} // no usable answers
+  if (c.status === 'failed') rows.push(['Written assessment', 'Did not complete']);
+  if (c.type === 'workspace') rows.push(['Progress', `${c.done} of 8 stages complete`]);
+  if (p.challenge) rows.push(['Biggest challenge', esc(p.challenge)]);
+  const about = [c.saved?.sector || c.sector, c.saved?.size && c.saved.size + ' people', p.turnover, p.stage, p.ownership].filter(Boolean).map(esc).join(' · ');
+  if (about) rows.push(['About', about]);
+  if (c.code) rows.push(['Portal code', esc(c.code)]);
+  return `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+}
+
+function card(c, i) {
+  const stage = stageOf(c), options = STAGES.includes(stage) ? STAGES : [stage, ...STAGES];
+  return `<details class="client" data-i="${i}"><summary><b>${esc(c.name)}</b><span class="at">${esc(stage)}</span><span class="next-step">${esc(c.record?.next || '')}</span><span class="date">${day(c.at)}</span></summary>
+    <div class="client-in"><div>${facts(c)}
+      <p class="row">${c.type === 'snapshot' ? `<a class="btn-primary" href="home.html#${esc(c.code)}">Open their portal</a>`
+        : `<button type="button" class="btn-primary" data-workspace>Open workspace</button>${c.code ? `<a class="btn-secondary" href="portal.html?code=${encodeURIComponent(c.code)}">See what they see</a>` : ''}`}</p></div>
+    <div><label class="f">Stage<select data-f="stage">${options.map(s => `<option${s === stage ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+      <label class="f">Next step<input data-f="next" maxlength="300" value="${esc(c.record?.next || '')}"></label>
+      <label class="f">Your notes<textarea data-f="notes" rows="6" maxlength="10000">${esc(c.record?.notes || '')}</textarea></label>
+      <p class="note" data-saved role="status">Only you can see this. It saves as you type.</p></div></div></details>`;
+}
+
+function draw() {
+  const words = $('find').value.trim().toLowerCase(), stage = $('at-stage').value;
+  const shown = clients.map((c, i) => [c, i]).filter(([c]) => (!stage || stageOf(c) === stage) && [c.name, c.contact?.who, c.contact?.email, c.code].join(' ').toLowerCase().includes(words));
+  let letter = '';
+  $('list').innerHTML = shown.map(([c, i]) => {
+    const l = initial(c.name), head = l !== letter ? `<h2 class="letter">${l}</h2>` : '';
+    letter = l;
+    return head + card(c, i);
+  }).join('') || `<p class="body-text">${clients.length ? 'No client matches that.' : 'No clients yet. Each new snapshot will appear here by itself.'}</p>`;
+  $('count').textContent = `${clients.length} ${clients.length === 1 ? 'client' : 'clients'}${shown.length < clients.length ? `, ${shown.length} shown` : ''}`;
+}
+
+const waiting = {}; // one save timer for each client
+$('list').addEventListener('input', e => {
+  const field = e.target.dataset.f, box = e.target.closest('.client');
+  if (!field) return;
+  const c = clients[box.dataset.i], saved = all('[data-saved]', box)[0];
+  c.record = { stage: stageOf(c), ...c.record, [field]: e.target.value };
+  all('.at', box)[0].textContent = stageOf(c);
+  all('.next-step', box)[0].textContent = c.record.next || '';
+  saved.textContent = 'Saving';
+  clearTimeout(waiting[c.id]);
+  waiting[c.id] = setTimeout(async () => {
+    delete waiting[c.id];
+    try { await api({ method: 'PUT', body: JSON.stringify({ id: c.id, ...c.record }) }); if (!waiting[c.id]) saved.textContent = 'Saved'; }
+    catch (err) { saved.textContent = 'Not saved. Check your connection, then type again.'; waiting[c.id] = 'failed'; }
+  }, 1200);
+});
+$('list').addEventListener('click', e => {
+  if (!e.target.closest('[data-workspace]')) return;
+  localStorage.setItem('tos_company_id', clients[e.target.closest('.client').dataset.i].id); // how workspace.html picks its client
+  location.href = '../workspace.html';
+});
+addEventListener('beforeunload', e => { if (Object.keys(waiting).length) e.preventDefault(); });
+
+async function openList() {
+  const error = all('.err', $('signin'))[0];
+  error.textContent = '';
+  try {
+    const d = await api();
+    clients = d.clients.map(c => ({ ...c, name: c.name || 'No name given' })).sort((a, b) => a.name.trim().localeCompare(b.name.trim(), 'en', { sensitivity: 'base', numeric: true }));
+    $('missing').textContent = d.missing.length ? `Your ${d.missing.join(' and ')} didn’t load, so this list is incomplete. Reload to try again.` : '';
+    $('signin').hidden = true; $('clients').hidden = $('out').hidden = false;
+    draw();
+  } catch (err) {
+    sessionStorage.removeItem(PASS);
+    error.textContent = err.message;
+  }
+}
+
+$('at-stage').innerHTML += STAGES.map(s => `<option>${esc(s)}</option>`).join('') + '<option>Eight-stage workspace</option>';
+$('find').oninput = $('at-stage').onchange = draw;
+$('signin').onsubmit = e => { e.preventDefault(); sessionStorage.setItem(PASS, $('password').value); openList(); };
+$('out').onclick = () => { sessionStorage.removeItem(PASS); location.reload(); };
+if (sessionStorage.getItem(PASS)) openList();

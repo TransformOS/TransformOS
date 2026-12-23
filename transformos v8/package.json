@@ -5,6 +5,8 @@
   "private": true,
   "dependencies": {
     "@anthropic-ai/sdk": "^0.24.0",
-    "@supabase/supabase-js": "^2.39.0"
+    "@netlify/blobs": "^10.7.13",
+    "@supabase/supabase-js": "^2.39.0",
+    "fflate": "^0.8.4"
   }
 }
