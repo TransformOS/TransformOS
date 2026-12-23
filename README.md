@@ -10,7 +10,13 @@ Last tidied: October 2026.
 
 | Page | Who uses it | What it does |
 |---|---|---|
-| `index.html` | Public | Homepage |
+| `index.html` | Public | Homepage: free snapshot button, five products, pricing, contact form |
+| `transformos.html` | Public | TransformOS: free snapshot, diagnostic, business case, worked example |
+| `enterprise-transformation.html` | Public | Enterprise Transformation (consultancy) |
+| `investment-readiness.html` | Public | Investment Readiness |
+| `exit-readiness.html` | Public | Exit Readiness |
+| `board-simulation.html` | Public | Board Simulation & Sandbox |
+| `snapshot.html` | Public | Free Business Snapshot: questions and instant result, runs in the browser |
 | `gate.html` | Client | Enter access code |
 | `intake.html` | Client | Organisation profile + document upload |
 | `login.html` | Client | Register (with access code) / log in |
@@ -20,6 +26,8 @@ Last tidied: October 2026.
 | `clients/index.html` | Client | Enter portal code |
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
+
+The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot.js` holds the snapshot questions and scoring; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all seven.
 
 ## Server functions (`transformos v8/netlify/functions/`)
 
@@ -59,10 +67,14 @@ Do not drag-and-drop to Netlify for this site; that bypasses GitHub.
 ## Known gaps (as of the October 2026 tidy)
 
 - `workspace.html` calls `extract-docs-background`, which does not exist, so document extraction from the workspace fails.
-- `stage.html` and `portal.html` link to `report.html`, and `index.html` links to `enquiry.html`. Neither page exists.
+- `stage.html` and `portal.html` link to `report.html`, which does not exist.
+- The contact form (`handleSubmit` in `site.js`) shows "Sent" but does not send or store anything.
+- The free snapshot does not capture contact details yet, and there is no payment step behind the order buttons.
 - Security work outstanding: `ask.js` and the operator functions do not check who is calling; access codes are visible in page source; the BiF report content sits inside a public page.
 
 ## Archive
+
+`_archive/2026-12-five-products/index.html` is the complete homepage before the December 2026 five-product layout. It holds all the SME Stable text, prices and styles, for reuse if SME Stable becomes its own product.
 
 `_archive/2026-10-tidy/` holds files removed from the live folder in the October 2026 tidy. Nothing in the live site referenced them:
 `run-stage.mjs`, `run-stage-bg.mjs`, `build-summary.js`, `build-summary-background.mjs` (older engine versions), `clients_portal.html` (older client portal), `workspace.html` (older operator console; the newer copy that was sitting in the functions folder is now the live one).
