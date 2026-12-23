@@ -387,3 +387,26 @@ footer{gap:2rem}
 .menu-portal{display:none}
 @media(min-width:1241px) and (max-width:1400px){nav{padding-inline:1.5rem;gap:1rem}.nav-links{gap:.9rem}.nav-links a{font-size:.72rem;letter-spacing:.02em}.nav-mark{width:140px}}
 @media(max-width:700px){.nav-portal{display:none}.menu-portal{display:block}}
+
+/* home opening: the logo sits on the same line as the words, tagline stands out */
+.hero .hero-title .lg{height:1.12em;width:calc(1.12em*4.402);vertical-align:-.27em;margin-right:0}
+.hero .hero-title{font-size:clamp(2rem,3.1vw,3rem)}
+.hero .hero-title em{white-space:nowrap}
+.hero .hero-kicker{font-size:clamp(1.9rem,3vw,2.7rem);font-weight:600;line-height:1.15;color:#FFC95C}
+@media(max-width:960px){.hero{padding-top:7rem}}
+@media(max-width:560px){.hero .hero-title{font-size:clamp(1.65rem,7.6vw,2.1rem)}.hero .hero-kicker{font-size:min(7.6vw,2.4rem);margin-top:1.3rem}}
+
+/* privacy notice */
+.legal>*{max-width:760px;margin-inline:auto}
+.legal h1{margin-bottom:1.2rem}
+.legal h2{font-family:var(--serif);font-size:1.7rem;font-weight:400;line-height:1.2;color:var(--white);margin-top:2.4rem;margin-bottom:.6rem}
+.legal p,.legal li{color:var(--mist)}
+.legal p+p,.legal ul+p{margin-top:.9rem}
+.legal ul{padding-left:1.2rem}
+.legal li{margin-top:.5rem}
+.legal b{color:var(--white);font-weight:500}
+.legal a,.cnote a{color:var(--gold2)}
+.legal mark{background:var(--gold3);color:var(--navy);padding:.05em .3em}
+.legal mark b,.legal b mark{color:var(--navy)}
+.legal .todo-key{margin-bottom:1.6rem}
+.legal .note{margin-top:2.4rem}

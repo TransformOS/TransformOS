@@ -18,6 +18,7 @@ Last tidied: October 2026.
 | `board-simulation.html` | Public | Board Simulation & Sandbox |
 | `snapshot.html` | Public | Free Business Snapshot: questions and instant result, runs in the browser |
 | `contact.html` | Public | Request a briefing form (enquiries for every product) |
+| `privacy.html` | Public | Privacy notice (draft) |
 | `gate.html` | Client | Enter access code |
 | `intake.html` | Client | Organisation profile + document upload |
 | `login.html` | Client | Register (with access code) / log in |
@@ -28,7 +29,7 @@ Last tidied: October 2026.
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
 
-The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot.js` holds the snapshot questions and scoring; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all eight.
+The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot.js` holds the snapshot questions and scoring; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all nine.
 
 ## Server functions (`transformos v8/netlify/functions/`)
 
@@ -71,7 +72,7 @@ Do not drag-and-drop to Netlify for this site; that bypasses GitHub.
 - `workspace.html` calls `extract-docs-background`, which does not exist, so document extraction from the workspace fails.
 - `stage.html` and `portal.html` link to `report.html`, which does not exist.
 - Payments are off until Kris has Stripe. Priced buttons open the enquiry form. To switch payments on, paste each Stripe payment link into `PAYMENT_LINKS` at the top of `site.js`.
-- There is no privacy notice, and the contact form and snapshot now collect personal details.
+- `privacy.html` is a draft. The highlighted gaps must be filled before the site goes live.
 - Security work outstanding: `ask.js` and the operator functions do not check who is calling; access codes are visible in page source; the BiF report content sits inside a public page.
 
 ## Archive
