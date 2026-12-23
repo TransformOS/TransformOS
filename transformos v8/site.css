@@ -420,7 +420,6 @@ footer .nav-mark{width:190px}
 .tom svg{max-width:390px}.case svg{max-width:540px}
 .tom .hub{fill:var(--navy);stroke:var(--gold2);stroke-width:1.5}
 .tom .hubt{font-family:var(--serif);font-size:58px}
-.tom figcaption{text-align:center;font-size:.82rem;color:var(--mist);margin-top:.8rem}
 .case .pg{fill:var(--navy);stroke:rgba(184,196,208,.35)}
 .case .ttl{font-family:var(--serif);font-size:27px}
 .case .hd{fill:var(--gold2);font-size:16px;font-weight:500}
