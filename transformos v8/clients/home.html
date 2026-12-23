@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Portal — TransformOS</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../snapshot.css">
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a href="../index.html" class="nav-mark" aria-label="TransformOS home"></a>
+  <span class="portal-name">Client Portal</span>
+  <a href="./" class="leave" id="leave">Close my portal</a>
+</nav>
+
+<main class="snap portal">
+  <p id="message" role="status"></p>
+
+  <div id="page" hidden>
+    <div class="res-logo"></div>
+
+    <div class="code no-print" id="code-box">
+      <div><b>Your private code</b><span id="code"></span></div>
+      <p>Keep it safe. Choose Client Portal on our website and enter it to come back here at any time. Anyone with the code can see this page.</p>
+      <button type="button" class="btn-secondary" id="copy">Copy code</button>
+    </div>
+
+    <section class="journey no-print" aria-label="Your journey">
+      <ol>
+        <li class="done"><b>Business Snapshot</b><span>Complete</span></li>
+        <li class="now"><b>Business Diagnostic</b><span>£250</span><a class="btn-primary" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic">Start my diagnostic</a></li>
+        <li><b>Transformation Business Case</b><span>Follows your diagnostic</span></li>
+      </ol>
+      <details class="more"><summary>Where it can take you next</summary><ul class="routes">
+        <li><a href="../enterprise-transformation.html"><b>Enterprise Transformation</b>Your data analysed, and an advisor beside you</a></li>
+        <li><a href="../investment-readiness.html"><b>Investment Readiness</b>See what investors will see</a></li>
+        <li><a href="../exit-readiness.html"><b>Exit Readiness</b>Find what lowers the price before a buyer does</a></li>
+        <li><a href="../board-simulation.html"><b>Board Simulation &amp; Sandbox</b>Test big decisions before you make them</a></li>
+      </ul></details>
+    </section>
+
+    <div id="result"></div>
+
+    <div class="card key next" id="next"><div class="split">
+      <div><h2>Next: find out why, and what to do about it</h2><p>This snapshot is a first look. The Business Diagnostic goes through your own data to show what to fix first and where you could grow.</p>
+        <p class="no-print"><a class="btn-primary" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic, £250">Start my diagnostic, £250</a></p></div>
+      <div><h3 id="q-title">What it covers</h3><ul class="next-list" id="questions"><li>Where the business is heading, worked out from your accounts</li><li>What to fix first</li><li>Where you could grow, and what each option is worth</li></ul></div></div></div>
+  </div>
+</main>
+
+<script src="../site.js"></script>
+<script src="../snapshot-result.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

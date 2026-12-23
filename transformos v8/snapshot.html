@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free Business Snapshot — TransformOS</title>
-<meta name="description" content="Get a free snapshot of your business. Seventeen quick questions, results on screen straight away.">
+<meta name="description" content="Get a free snapshot of your business. See where it stands today and where it is heading if nothing changes.">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="snapshot.css">
 </head>
 <body>
 
@@ -28,19 +29,92 @@
   <button type="button" class="nav-menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
 </nav>
 
-<section class="phero"><div class="snap">
-<ol class="steps" id="steps"></ol>
-<div id="s0" class="form"><div><h1 class="hero-title" tabindex="-1">Get a free snapshot of your business</h1><p class="body-text">Twelve questions about the business and five about your readiness to change. It takes about six minutes, and you see the results immediately.</p></div>
-<div class="g2"><label class="f">Organisation<input id="org" autocomplete="organization" maxlength="100"></label><label class="f">Your name<input id="who1" autocomplete="name" maxlength="80"></label><label class="f">Work email<input id="email" type="email" autocomplete="email" maxlength="120"></label>
-<label class="f">Sector<select id="sector"><option value="">Choose a sector</option><option>Professional services</option><option>Manufacturing and engineering</option><option>Construction and property</option><option>Technology and software</option><option>Retail, food and hospitality</option><option>Health and care</option><option>Creative and media</option><option>Logistics and transport</option><option>Charity and social enterprise</option><option>Public sector</option><option>Other</option></select></label>
-<label class="f">People employed<select id="size"><option value="">Choose a range</option><option>1 to 9</option><option>10 to 49</option><option>50 to 249</option><option>250 or more</option></select></label><label class="f">Annual turnover<select id="turn"><option value="">Choose a range</option><option>Under £1m</option><option>£1m to £5m</option><option>£5m to £25m</option><option>Over £25m</option><option>Prefer not to say</option></select></label></div>
-<label class="chk"><input type="checkbox" id="ok"><span>You can contact me about my results. This is optional: you get your snapshot either way.</span></label>
-<p class="note">Your details and answers are sent to TransformOS when you ask to see your snapshot. See our <a href="privacy.html">privacy notice</a>.</p>
-<div class="row"><button type="button" class="btn-primary" data-go="1">Next: your business</button></div><p class="err" id="e0" role="alert"></p></div>
-<div id="s1" hidden><h1 class="hero-title" tabindex="-1">Your business today</h1><p class="body-text" style="margin-bottom:24px">Pick the number that best describes things as they are, not as you would like them to be.</p><div id="qs"></div><div class="row act"><button type="button" class="btn-primary" data-go="2">Next: ready to change?</button><button type="button" class="btn-secondary" data-go="0">Back</button><span class="err" id="e1" role="alert"></span></div></div>
-<div id="s2" hidden><h1 class="hero-title" tabindex="-1">Are you ready to change?</h1><p class="body-text" style="margin-bottom:24px">Change tends to succeed when all five of these are in place.</p><div id="lk"></div><div class="row act"><button type="button" class="btn-primary" data-go="3">See my snapshot</button><button type="button" class="btn-secondary" data-go="1">Back</button><span class="err" id="e2" role="alert"></span></div></div>
-<div id="s3" hidden><h1 class="hero-title" tabindex="-1" id="rt"></h1><div id="res" class="form" style="margin-top:26px;gap:34px"></div></div>
-</div></section>
+<section class="snap">
+<div class="snap-bar" id="bar" hidden><div class="snap-track"><i id="fill"></i></div><p id="where"></p></div>
+
+<div class="screen intro" id="start">
+  <div>
+    <h1 class="hero-title" tabindex="-1">Get a free snapshot of your business</h1>
+    <p class="body-text">See how the business stands today, what is holding it back, and where it is heading if nothing changes.</p>
+    <p class="body-text"><b class="tname">The more you share, the sharper it gets.</b> Answer the questions in about six minutes. Add your accounts, a company brochure or an organisation chart and the assessment goes deeper.</p>
+    <div class="row act"><button type="button" class="btn-primary" id="begin">Start my snapshot</button><a class="btn-secondary" href="clients/home.html#example">See an example</a></div>
+    <p class="note" id="return" hidden>Already have a snapshot? <a id="return-link" href="clients/">Open it</a></p>
+  </div>
+  <div>
+    <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Everything you share is confidential</b>We use it only to produce your snapshot. We never sell it or pass it on for marketing. Your documents are deleted from our system as soon as they have been read.</div></div>
+    <div class="card peek" id="peek"></div>
+  </div>
+</div>
+
+<form class="screen" id="about" novalidate hidden>
+  <h1 class="hero-title" tabindex="-1">Tell us about the business</h1>
+  <label class="f">Organisation<input id="org" autocomplete="organization" maxlength="100"></label>
+  <div class="g2">
+    <label class="f">Sector<select id="sector"><option value="">Choose one</option><option>Technology</option><option>Professional services</option><option>Healthcare</option><option>Manufacturing</option><option>Retail and consumer</option><option>Construction and property</option><option>Education</option><option>Public sector</option><option>Not-for-profit or social enterprise</option><option>Financial services</option><option>Hospitality and leisure</option><option>Other</option></select></label>
+    <label class="f">Annual turnover<select id="turnover"><option value="">Choose one</option><option>Under £500k</option><option>£500k to £1m</option><option>£1m to £3m</option><option>£3m to £10m</option><option>£10m to £25m</option><option>£25m to £50m</option><option>Over £50m</option></select></label>
+    <label class="f">People employed<select id="size"><option value="">Choose one</option><option>1 to 10</option><option>11 to 25</option><option>26 to 50</option><option>51 to 100</option><option>101 to 250</option><option>More than 250</option></select></label>
+    <label class="f">Business stage<select id="stage"><option value="">Choose one</option><option>Start-up (0 to 2 years)</option><option>Early growth (2 to 5 years)</option><option>Scaling</option><option>Established</option><option>Turnaround</option><option>Preparing for exit</option></select></label>
+    <label class="f">Ownership<select id="ownership"><option value="">Choose one</option><option>Owner-managed</option><option>Family business</option><option>Partnership</option><option>Backed by private equity or venture capital</option><option>Board governed</option><option>Public sector or charity</option></select></label>
+  </div>
+  <fieldset><legend>What matters most right now?</legend><div class="picks" id="goals"></div></fieldset>
+  <label class="f">Your biggest challenge, in your own words (optional)<textarea id="challenge" rows="4" maxlength="1000"></textarea></label>
+  <p class="err" role="alert"></p>
+  <div class="row"><button class="btn-primary">Next</button><button type="button" class="btn-secondary" data-back>Back</button></div>
+</form>
+
+<form class="screen" id="documents" novalidate hidden>
+  <h1 class="hero-title" tabindex="-1">The more you share, the sharper it gets</h1>
+  <p class="body-text">Add whatever you have to hand. Accounts make the biggest difference: they show where profit is heading. All of this is optional.</p>
+  <div class="drops">
+    <div><label class="drop" data-kind="Accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span><b>Accounts</b>Profit and loss, management accounts, balance sheet</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
+    <div><label class="drop" data-kind="Company brochure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span><b>Company brochure</b>Brochures, pitch decks, what you tell customers</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
+    <div><label class="drop" data-kind="Organisation chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/><path d="M12 8v4M5 16v-4h14v4"/></svg><span><b>Organisation chart</b>Who does what, and who reports to whom</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
+    <div><label class="drop" data-kind="Plan or other document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/></svg><span><b>Plans and anything else</b>Business plan, forecast, board paper</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
+  </div>
+  <p class="note">PDF, Word, PowerPoint, Excel, CSV or a picture. Up to 8 documents, 4MB each.</p>
+  <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Confidential</b>Your documents are read by our AI provider to write your snapshot, then deleted from our system. Please leave out personal details, such as individual salaries.</div></div>
+  <details class="more" id="figures"><summary>No accounts to hand? Type in four figures</summary><div class="more-in">
+    <p>Rough figures are fine, such as 850k or 2.4m. Use a minus sign for a loss.</p>
+    <div class="g2">
+    <label class="f">Sales, last full year<input id="s1" autocomplete="off" maxlength="20"><span class="echo"></span></label>
+    <label class="f">Profit, last full year<input id="p1" autocomplete="off" maxlength="20"><span class="echo"></span></label>
+    <label class="f">Sales, the year before<input id="s0" autocomplete="off" maxlength="20"><span class="echo"></span></label>
+    <label class="f">Profit, the year before<input id="p0" autocomplete="off" maxlength="20"><span class="echo"></span></label>
+    </div></div></details>
+  <label class="f">How much of your sales comes from your biggest customer?<select id="top"><option value="">Choose a range</option><option value="0">Under 10%</option><option value="10">10% to 25%</option><option value="25">25% to 50%</option><option value="50">Over 50%</option></select></label>
+  <p class="err" role="alert"></p>
+  <div class="row"><button class="btn-primary" id="docs-next">Next</button><button type="button" class="btn-secondary" data-back>Back</button></div>
+</form>
+
+<div class="screen" id="question" hidden>
+  <p class="area" id="q-area"></p>
+  <h1 class="hero-title" tabindex="-1" id="q-text"></h1>
+  <div class="answers" id="q-answers" role="group" aria-labelledby="q-text"></div>
+  <div class="row"><button type="button" class="btn-secondary" data-back>Back</button><button type="button" class="btn-primary" id="q-next">Next</button></div>
+</div>
+
+<form class="screen" id="ready" novalidate hidden>
+  <h1 class="hero-title" tabindex="-1">Are you ready to change?</h1>
+  <p class="body-text">Change tends to succeed when all five of these are in place.</p>
+  <div id="ready-rows"></div>
+  <p class="err" role="alert"></p>
+  <div class="row"><button class="btn-primary">Next</button><button type="button" class="btn-secondary" data-back>Back</button></div>
+</form>
+
+<form class="screen" id="details" novalidate hidden>
+  <h1 class="hero-title" tabindex="-1">Where should we save your snapshot?</h1>
+  <p class="body-text">You get your own private page in the client portal, with a code to open it again whenever you like.</p>
+  <div class="g2">
+    <label class="f">Work email<input id="email" type="email" autocomplete="email" maxlength="120"></label>
+    <label class="f">Your name (optional)<input id="who" autocomplete="name" maxlength="80"></label>
+    <label class="f">Your role (optional)<input id="role" autocomplete="organization-title" maxlength="80"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="ok"><span>You can contact me about my results. This is optional: you get your snapshot either way.</span></label>
+  <p class="note">Your details, answers and documents are sent to TransformOS when you press the button, not before. Our AI provider then reads your answers and documents to write the assessment. See our <a href="privacy.html">privacy notice</a>.</p>
+  <p class="err" role="alert"></p>
+  <div class="row"><button class="btn-primary" id="get">Get my snapshot</button><button type="button" class="btn-secondary" data-back>Back</button><span class="note" id="sending" role="status"></span></div>
+</form>
+</section>
 
 
 <!-- Filled in and sent by snapshot.js. Netlify needs it here in the HTML to accept the submission. -->
@@ -54,6 +128,13 @@
   <input name="sector">
   <input name="people">
   <input name="turnover">
+  <input name="stage">
+  <input name="ownership">
+  <input name="goal">
+  <input name="role">
+  <textarea name="challenge"></textarea>
+  <input name="portal_code">
+  <input name="documents">
   <input name="can_contact">
   <input name="overall_score">
   <input name="main_constraint">
@@ -75,6 +156,7 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="snapshot-result.js"></script>
 <script src="snapshot.js"></script>
 </body>
 </html>

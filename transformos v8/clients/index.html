@@ -77,7 +77,7 @@ footer{position:relative;z-index:2;padding:1.6rem 3rem;border-top:1px solid var(
   <div class="box">
     <div class="eyebrow">Client Portal</div>
     <h1>Your transformation, <em>live.</em></h1>
-    <p class="intro">Enter the access code issued with your engagement to open your portal — the full analysis, the scenario modeller, and every stage of your transformation in one place.</p>
+    <p class="intro">Enter the code from your free snapshot, or the access code issued with your engagement, to open your portal — the full analysis, the scenario modeller, and every stage of your transformation in one place.</p>
 
     <div class="row">
       <input id="code" placeholder="Access code" autocomplete="off" spellcheck="false"
@@ -87,8 +87,9 @@ footer{position:relative;z-index:2;padding:1.6rem 3rem;border-top:1px solid var(
     <div class="msg" id="msg"></div>
 
     <div class="note">
-      Don't have a code, or lost yours? <a href="mailto:transform@transformos.co.uk?subject=Client%20portal%20access">Email us</a> and we'll reissue it.<br>
-      Looking for the main site instead? <a href="/">transformos.co.uk</a>
+      Don't have a code, or lost yours? <a href="mailto:hello@transformos.co.uk?subject=Client%20portal%20access">Email us</a> and we'll reissue it.<br>
+      Looking for the main site instead? <a href="/">transformos.co.uk</a><br>
+      TransformOS team? <a href="/clients/all.html">See all clients</a>
     </div>
   </div>
 </main>
@@ -102,6 +103,7 @@ function go(){
   if(!v){ m.className='msg err'; m.textContent='Enter your access code.'; return; }
   m.className='msg ok';
   m.textContent='Opening…';
+  if (v.startsWith('SNAP-')) { window.location.href = '/clients/home.html#' + encodeURIComponent(v); return; } // a snapshot code
   window.location.href = '/clients/portal.html?code=' + encodeURIComponent(v);
 }
 document.getElementById('code').focus();
