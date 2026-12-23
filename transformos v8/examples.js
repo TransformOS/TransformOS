@@ -16,7 +16,7 @@ function showExample(i) {
   <div class="give"><h3>You put in</h3><p>${e[1]}</p><ul>${e[2].map(q => `<li><b>${q[0]}</b>${q[1]}</li>`).join('')}</ul></div>
   <div class="get"><p>You get back: example ${e[0].toLowerCase()}</p><h3>${e[3]}</h3>${e[4]}</div>
 </div>
-<p class="note">Example only: a made-up engineering firm with 48 people and £6.2m turnover.</p>`;
+<p class="note">Example study: engineering firm, 48 people, £6m turnover. Illustrative figures.</p>`;
   box.querySelectorAll('.tabs button').forEach((b, j) => b.onclick = () => {
     showExample(j);
     box.querySelectorAll('.tabs button')[j].focus({ preventScroll: true });
