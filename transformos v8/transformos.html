@@ -21,9 +21,10 @@
     <li><a href="investment-readiness.html">Investment Readiness</a></li>
     <li><a href="exit-readiness.html">Exit Readiness</a></li>
     <li><a href="board-simulation.html">Board Simulation</a></li>
-    <li><a href="clients/">Client Portal</a></li>
+    <li class="menu-portal"><a href="clients/">Client Portal</a></li>
   </ul>
   <a href="snapshot.html" class="nav-cta">Free snapshot</a>
+  <a href="clients/" class="nav-portal">Client Portal</a>
   <button type="button" class="nav-menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
 </nav>
 
@@ -59,7 +60,7 @@
         <div class="di">Strategic Opportunities — a minimum of 11 ranked options</div>
         <div class="di">Operational Excellence — 90-day improvement plan</div>
       </div>
-      <a class="btn-primary" href="gate.html">Start Diagnostic</a>
+      <a class="btn-secondary" href="gate.html">Start Diagnostic</a>
     </article>
     <article class="scard" id="business-case">
       <div class="hn">Step 3</div>
@@ -72,7 +73,7 @@
         <div class="di">Target Operating Model — 11-dimension TOM+</div>
         <div class="di">Full Financial Model — cash flow and projections</div>
       </div>
-      <a class="btn-secondary" href="#contact">Enquire</a>
+      <a class="btn-secondary" href="contact.html">Enquire</a>
     </article>
   </div>
 </section>
@@ -84,31 +85,40 @@
 </section>
 
 <!-- HOW IT WORKS -->
-<section class="how-section" id="how">
+<section class="how-section">
   <div class="section-label reveal">The system</div>
   <h2 class="section-title reveal">Seven modules. <em>One integrated journey.</em></h2>
   <p class="body-text reveal" style="margin-top:1rem;max-width:500px">Each module builds on the last. Enter at any point — or run the full sequence for the complete picture.</p>
-  <div class="how-steps">
-    <div class="hstep reveal"><div class="hn">01</div><div class="htitle">Business Diagnostic</div><div class="hdesc">Where are you now — commercially, operationally, financially, strategically?</div></div>
-    <div class="hstep reveal"><div class="hn">02</div><div class="htitle">Operational Excellence</div><div class="hdesc">What do you fix in the next 90 days before scaling anything?</div></div>
-    <div class="hstep reveal"><div class="hn">03</div><div class="htitle">Strategic Opportunities</div><div class="hdesc">Where can you grow — and which opportunities are worth pursuing?</div></div>
-    <div class="hstep reveal"><div class="hn">04</div><div class="htitle">Models Master</div><div class="hdesc">What do the frameworks reveal about your future operating model?</div></div>
-    <div class="hstep reveal"><div class="hn">05</div><div class="htitle">Growth Roadmap</div><div class="hdesc">A 36-month phased plan. Three levers. Specific milestones. Real numbers.</div></div>
-    <div class="hstep reveal"><div class="hn">06</div><div class="htitle">Business Case</div><div class="hdesc">The financial and strategic case for your priority initiative — board-ready.</div></div>
-    <div class="hstep reveal"><div class="hn">07</div><div class="htitle">Financial Model</div><div class="hdesc">Cash flow, projections, and investment appraisal for the full plan.</div></div>
+  <div class="mods">
+    <div class="mod reveal">
+      <div class="hn">Step 1</div>
+      <h3 class="sname">Free snapshot</h3>
+      <div class="mrow"><div class="htitle">Business Snapshot</div><div class="hdesc">A first look at the business today, before the modules begin.</div></div>
+    </div>
+    <div class="mod reveal">
+      <div class="hn">Step 2</div>
+      <h3 class="sname">Business Diagnostic</h3>
+      <div class="mrow"><div class="htitle">Business Diagnostic</div><div class="hdesc">Where are you now — commercially, operationally, financially, strategically?</div></div>
+      <div class="mrow"><div class="htitle">Strategic Opportunities</div><div class="hdesc">Where can you grow — and which opportunities are worth pursuing?</div></div>
+      <div class="mrow"><div class="htitle">Operational Excellence</div><div class="hdesc">What do you fix in the next 90 days before scaling anything?</div></div>
+    </div>
+    <div class="mod reveal">
+      <div class="hn">Step 3</div>
+      <h3 class="sname">Transformation Business Case</h3>
+      <div class="mrow"><div class="htitle">Growth Roadmap</div><div class="hdesc">A 36-month phased plan. Three levers. Specific milestones. Real numbers.</div></div>
+      <div class="mrow"><div class="htitle">Models Master</div><div class="hdesc">What do the frameworks reveal about your future operating model?</div></div>
+      <div class="mrow"><div class="htitle">Financial Model</div><div class="hdesc">Cash flow, projections, and investment appraisal for the full plan.</div></div>
+      <div class="mrow"><div class="htitle">Business Case</div><div class="hdesc">The financial and strategic case for your priority initiative — board-ready.</div></div>
+    </div>
   </div>
 </section>
 
 <!-- CTA -->
-<section class="cta-section" id="contact">
+<section class="cta-section">
   <div class="section-label">Start the conversation</div>
   <h2 class="ctitle">Is your business ready <em>for transformation?</em></h2>
-  <p class="csub"><b class="tname">Transform</b><b class="tos">OS</b> gives you the complete transformation journey — every answer, in the right order, backed by evidence. Request a no-obligation briefing and find out exactly what's possible.</p>
-  <form class="cform" onsubmit="handleSubmit(event)">
-    <input type="email" class="cinput" placeholder="Your email address" required="">
-    <button type="submit" class="csubmit">Request briefing</button>
-  </form>
-  <p class="cnote">No spam. No automated sequences. A real conversation with a real strategist.</p>
+  <p class="csub"><b class="tname">Transform</b><b class="tos">OS</b> gives you the complete transformation journey — every answer, in the right order, backed by evidence. Get a free snapshot of your business and find out exactly what's possible.</p>
+  <a href="snapshot.html" class="btn-primary">Get a free snapshot of your business</a>
 </section>
 
 <footer>
@@ -120,7 +130,7 @@
     <li><a href="investment-readiness.html">Investment Readiness</a></li>
     <li><a href="exit-readiness.html">Exit Readiness</a></li>
     <li><a href="board-simulation.html">Board Simulation</a></li>
-    <li><a href="#contact">Contact</a></li>
+    <li><a href="contact.html">Contact</a></li>
   </ul>
 </footer>
 

@@ -361,3 +361,22 @@ footer{gap:2rem}
 
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}html{scroll-behavior:auto}}
 @media(max-width:960px){.proof-grid{grid-template-columns:1fr 1fr}}
+.hero-row{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.6rem}
+
+/* seven modules, split by stage */
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:3rem;margin-top:3.5rem}
+.mods .sname{font-size:1.5rem;min-height:2.3em}
+.mrow{border-top:1px solid var(--bdim);padding:1.1rem 0}
+.mods .htitle{font-size:1.15rem}
+.mods .hdesc{font-size:.85rem}
+@media(max-width:960px){.mods{grid-template-columns:1fr;gap:2rem}.mods .sname{min-height:0}}
+
+/* contact page */
+.cta-section.solo{padding-top:11rem}
+
+/* client portal, top right (inside the menu on a phone) */
+.nav-portal{font-size:.78rem;color:var(--mist);border:1px solid var(--border);padding:.55rem 1.1rem;text-decoration:none;white-space:nowrap}
+.nav-portal:hover{color:var(--white);border-color:var(--gold2)}
+.menu-portal{display:none}
+@media(min-width:1241px) and (max-width:1400px){nav{padding-inline:1.5rem;gap:1rem}.nav-links{gap:.9rem}.nav-links a{font-size:.72rem;letter-spacing:.02em}.nav-mark{width:140px}}
+@media(max-width:700px){.nav-portal{display:none}.menu-portal{display:block}}

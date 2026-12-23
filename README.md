@@ -10,13 +10,14 @@ Last tidied: October 2026.
 
 | Page | Who uses it | What it does |
 |---|---|---|
-| `index.html` | Public | Homepage: free snapshot button, five products, pricing, contact form |
+| `index.html` | Public | Homepage: free snapshot button, five products, pricing |
 | `transformos.html` | Public | TransformOS: free snapshot, diagnostic, business case, worked example |
 | `enterprise-transformation.html` | Public | Enterprise Transformation (consultancy) |
 | `investment-readiness.html` | Public | Investment Readiness |
 | `exit-readiness.html` | Public | Exit Readiness |
 | `board-simulation.html` | Public | Board Simulation & Sandbox |
 | `snapshot.html` | Public | Free Business Snapshot: questions and instant result, runs in the browser |
+| `contact.html` | Public | Request a briefing form (the only contact form) |
 | `gate.html` | Client | Enter access code |
 | `intake.html` | Client | Organisation profile + document upload |
 | `login.html` | Client | Register (with access code) / log in |
@@ -27,7 +28,7 @@ Last tidied: October 2026.
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
 
-The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot.js` holds the snapshot questions and scoring; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all seven.
+The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot.js` holds the snapshot questions and scoring; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all eight.
 
 ## Server functions (`transformos v8/netlify/functions/`)
 

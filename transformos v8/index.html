@@ -21,9 +21,10 @@
     <li><a href="investment-readiness.html">Investment Readiness</a></li>
     <li><a href="exit-readiness.html">Exit Readiness</a></li>
     <li><a href="board-simulation.html">Board Simulation</a></li>
-    <li><a href="clients/">Client Portal</a></li>
+    <li class="menu-portal"><a href="clients/">Client Portal</a></li>
   </ul>
   <a href="snapshot.html" class="nav-cta">Free snapshot</a>
+  <a href="clients/" class="nav-portal">Client Portal</a>
   <button type="button" class="nav-menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
 </nav>
 
@@ -143,7 +144,7 @@
   <div class="section-label reveal">Pricing</div>
   <h2 class="section-title reveal">Direct pricing. <em>No proposals, no waiting.</em></h2>
   <p class="body-text reveal" style="margin-top:1rem;max-width:720px">You can order any <b class="tname">Transform</b><b class="tos">OS</b> product directly using the order button on each. If you are considering a full transformation programme, we would always suggest speaking to an advisor first, or submitting some background information so we can understand the full picture before we scope it.</p>
-  <div class="reveal" style="margin-top:1.6rem"><a href="#contact" class="btn-secondary">Speak to an advisor</a></div>
+  <div class="reveal hero-row"><a href="snapshot.html" class="btn-primary">Get a free snapshot</a> <a href="contact.html" class="btn-secondary">Speak to an advisor</a></div>
   <div class="core-pricing">
     <div class="price-tier featured reveal">
       <div class="pt-inner">
@@ -166,13 +167,13 @@
         <div class="pt-name">Transformation Business Case</div>
         <div class="pt-price">On Application</div>
         <div class="pt-sub">The complete eight-stage transformation engagement.</div>
-        <a href="#contact" class="slink" style="margin-top:1rem;font-size:.7rem">Enquire </a>
+        <a href="contact.html" class="slink" style="margin-top:1rem;font-size:.7rem">Enquire </a>
       </div>
     </div>
     <div class="price-tier reveal">
       <div class="pt-inner">
         <div class="pt-name">Investment Readiness</div>
-        <div class="pt-price">£500</div>
+        <div class="pt-price">£1,000</div>
         <div class="pt-sub">Assessed against 33 investor criteria. Includes the full Business Diagnostic.</div>
         <a href="gate.html" class="slink" style="margin-top:1rem;font-size:.7rem">Order now </a>
       </div>
@@ -180,7 +181,7 @@
     <div class="price-tier reveal">
       <div class="pt-inner">
         <div class="pt-name">Exit Readiness</div>
-        <div class="pt-price">£500</div>
+        <div class="pt-price">£1,000</div>
         <div class="pt-sub">25-factor valuation multiplier assessment. Includes the full Business Diagnostic.</div>
         <a href="gate.html" class="slink" style="margin-top:1rem;font-size:.7rem">Order now </a>
       </div>
@@ -198,7 +199,7 @@
         <div class="pt-name">Enterprise Transformation</div>
         <div class="pt-price">On Application</div>
         <div class="pt-sub">The full engagement, plus a human advisor and hands-on data interpretation throughout.</div>
-        <a href="#contact" class="slink" style="margin-top:1rem;font-size:.7rem">Enquire </a>
+        <a href="contact.html" class="slink" style="margin-top:1rem;font-size:.7rem">Enquire </a>
       </div>
     </div>
   </div>
@@ -208,7 +209,7 @@
 <section class="who-section" id="who">
   <div class="section-label reveal">Who it's for</div>
   <h2 class="section-title reveal">Built for the organisations <em>that need it most.</em></h2>
-  <p class="who-intro reveal"><b class="tname">Transform</b><b class="tos">OS</b> has been built for organisations whose business model is no longer viable. Underperforming organisations that need to restructure to become commercially sustainable enterprises, or those looking to lead large-scale transformation and diversification to capitalise on growth opportunities.</p>
+  <p class="who-intro reveal"><b class="tname">Transform</b><b class="tos">OS</b> has been built for organisations that have outgrown their business model, whose business model is no longer viable, or whose climate has changed. It is also for those looking to lead large-scale transformation and diversification to capitalise on growth opportunities.</p>
   <div class="who-grid">
     <div class="wrow reveal"><svg class="wsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 5 4h14l2 5.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg><div class="wtxt"><div class="wtitle">SMEs</div><div class="wdesc">Ready to professionalise the model, tighten the operation and build something that lasts.</div></div></div>
     <div class="wrow reveal"><svg class="wsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V9.5M10 21V6M14 21v-8.5M18 21V11"/><path d="M4.5 8 10 4l4 4.5L20 5"/></svg><div class="wtxt"><div class="wtitle">AIM &amp; Junior Listed</div><div class="wdesc">Board-level intelligence proportionate to public market scrutiny and governance expectations.</div></div></div>
@@ -230,15 +231,11 @@
 </section>
 
 <!-- CTA -->
-<section class="cta-section" id="contact">
+<section class="cta-section">
   <div class="section-label">Start the conversation</div>
   <h2 class="ctitle">Is your business ready <em>for transformation?</em></h2>
-  <p class="csub"><b class="tname">Transform</b><b class="tos">OS</b> gives you the complete transformation journey — every answer, in the right order, backed by evidence. Request a no-obligation briefing and find out exactly what's possible.</p>
-  <form class="cform" onsubmit="handleSubmit(event)">
-    <input type="email" class="cinput" placeholder="Your email address" required="">
-    <button type="submit" class="csubmit">Request briefing</button>
-  </form>
-  <p class="cnote">No spam. No automated sequences. A real conversation with a real strategist.</p>
+  <p class="csub"><b class="tname">Transform</b><b class="tos">OS</b> gives you the complete transformation journey — every answer, in the right order, backed by evidence. Get a free snapshot of your business and find out exactly what's possible.</p>
+  <a href="snapshot.html" class="btn-primary">Get a free snapshot of your business</a>
 </section>
 
 <footer>
@@ -250,7 +247,7 @@
     <li><a href="investment-readiness.html">Investment Readiness</a></li>
     <li><a href="exit-readiness.html">Exit Readiness</a></li>
     <li><a href="board-simulation.html">Board Simulation</a></li>
-    <li><a href="#contact">Contact</a></li>
+    <li><a href="contact.html">Contact</a></li>
   </ul>
 </footer>
 
