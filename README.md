@@ -41,7 +41,7 @@ The public pages share `site.css` (all styles), `site.js` (menu, contact form) a
 There are two ways to make one:
 
 1. **On the website.** The client fills in `snapshot.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. The report then waits in the client list until Kris approves it in `clients/review.html`; until then the server does not send it to the company. A `snapshot-check` form submission tells Kris one is waiting. After approval, the page prepares the email to the company for Kris to send.
-2. **By hand, for a listed company.** Put published facts into a data file shaped like `example.js`, with `basis: 'published'`, then run `node report/build.cjs data.cjs output-folder`. It makes a web page and a PDF, and prints how much space is left on each page. Kris checks every figure before it is sent.
+2. **By hand, for a listed company.** Put published facts into a data file shaped like `example.js`, with `basis: 'published'`, then run `node report/build.cjs data.cjs output-folder`. It makes a web page and a PDF, and prints how much space is left on each page. Kris checks every figure before it is sent. It also writes `snapshot.json`: add that in the client list and approve it, and the company has its own portal page, which the links in the PDF open.
 
 Each website report records what it cost in AI use, shown in the client list.
 

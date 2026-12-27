@@ -20,11 +20,14 @@ const snapshotReport = (() => {
     ['Board-ready business case', 'The financial and strategic case for the priority initiative, ready for a decision.'],
     ['Full financial model', 'A fully costed model: cash flow, projections and investment appraisal for the whole plan.']
   ];
+  // Links are full addresses, because the report is also saved and sent as a PDF.
+  const SITE = 'https://transformos.co.uk/';
+  const link = (path, html) => `<a href="${SITE}${path}" target="_blank" rel="noopener">${html}</a>`;
   const NEXT = [
-    ['Enterprise Transformation', 'The complete engagement, from diagnosis to the new business model in place, with a transformation advisor and hands-on analysis of the organisation’s data throughout.'],
-    ['Investment Readiness', 'An assessment against 33 investor criteria. It shows the gap to being fundable, and the priorities that would close it.'],
-    ['Exit Readiness', 'What the business is worth today and what it could command at exit, across 25 factors, with a review of due diligence readiness.'],
-    ['Board Simulation and Sandbox', 'A safe environment where a board can test a real decision, on real data, before committing to it.']
+    ['Enterprise Transformation', 'The complete engagement, from diagnosis to the new business model in place, with a transformation advisor and hands-on analysis of the organisation’s data throughout.', 'enterprise-transformation.html'],
+    ['Investment Readiness', 'An assessment against 33 investor criteria. It shows the gap to being fundable, and the priorities that would close it.', 'investment-readiness.html'],
+    ['Exit Readiness', 'What the business is worth today and what it could command at exit, across 25 factors, with a review of due diligence readiness.', 'exit-readiness.html'],
+    ['Board Simulation and Sandbox', 'A safe environment where a board can test a real decision, on real data, before committing to it.', 'board-simulation.html']
   ];
 
   /* ---------- Figures ---------- */
@@ -154,10 +157,12 @@ const snapshotReport = (() => {
     // Source numbers: only sources that exist are shown, numbered by their place in the list.
     const place = Object.fromEntries((d.sources || []).map((s, i) => [s.id ?? i + 1, i + 1]));
     const src = ids => { const n = [...new Set([].concat(ids ?? []).map(id => place[id]).filter(Boolean))]; return n.length ? `<sup>${n.join(',')}</sup>` : ''; };
-    const foot = d.example ? 'Example report. The company and its figures are made up.' : own ? 'Business Snapshot. Confidential. Prepared from the answers and documents supplied.' : 'Business Snapshot. Prepared from published information.';
+    // The company's own page in the client portal, opened by its private code.
+    const snapshot = /^SNAP(-[A-Z2-9]{4}){3}$/.test(d.portal || '') ? link('clients/home.html#' + d.portal, 'Business Snapshot') : 'Business Snapshot';
+    const foot = d.example ? 'Example report. The company and its figures are made up.' : `${snapshot}. ${own ? 'Confidential. Prepared from the answers and documents supplied.' : 'Prepared from published information.'}`;
     const basis = own ? 'Prepared from the answers and documents supplied' : 'Prepared from published information';
     let n = 1;
-    const page = (kicker, title, body) => `<section class="page"><header><img src="${logos.light}" alt="TransformOS"><span>${esc(d.company)}</span></header>
+    const page = (kicker, title, body) => `<section class="page"><header>${link('', `<img src="${logos.light}" alt="TransformOS">`)}<span>${esc(d.company)}</span></header>
       <div class="body"><p class="kick">${kicker}</p><h2>${esc(title)}</h2>${body}</div><footer><span>${foot}</span><b>${++n}</b></footer></section>`;
     const panel = (t, sub, g, s) => `<figure class="panel"><figcaption><b>${esc(t)}</b><span>${esc(sub)}${src(s)}</span></figcaption>${g}</figure>`;
     const call = (c, extra = '') => c?.text ? `<div class="call${extra && ' why'}"><h3>${esc(c.title)}</h3><p>${esc(c.text)}${src(c.src)}</p>${extra}</div>` : '';
@@ -181,8 +186,8 @@ const snapshotReport = (() => {
 
     return `<div class="report">
     <section class="page cover">${d.example ? '<div class="flag">Example report. The company and its figures are made up.</div>' : ''}
-      <img class="logo" src="${logos.dark}" alt="TransformOS"><p class="tag">Tomorrow’s Hindsight. Today.</p>
-      <div class="mid"><p class="kick">Business Snapshot</p><h1>${esc(d.company)}</h1><p class="strap">${esc(d.strap)}</p></div>
+      ${link('', `<img class="logo" src="${logos.dark}" alt="TransformOS">`)}<p class="tag">Tomorrow’s Hindsight. Today.</p>
+      <div class="mid"><p class="kick">${snapshot}</p><h1>${esc(d.company)}</h1><p class="strap">${esc(d.strap)}</p></div>
       <div class="find"><p class="kick">What we found</p><p class="big">${esc(d.headline)}</p></div>
       <div class="foot"><span>${basis}</span><span>${esc(d.date)}</span></div></section>
 
@@ -224,21 +229,21 @@ const snapshotReport = (() => {
       ${own ? '<div class="call"><h3>What two years of accounts would add</h3><p>With sales and profit for two full years, this page shows where profit is heading and what each point of margin is worth.</p></div>' : ''}`)}
 
     ${page('Further analysis and action', 'Where the business could go from here', `
-      <h3 class="sec">Business Diagnostic</h3><p class="desc">A complete, evidence-based picture of the business, using its own data, across eleven dimensions.</p>
-      <div class="hints">${[[wins, 'Operational excellence', 'Quick wins: changes the business can make straight away, and the results it could expect to see.'], [ranked, 'Strategic opportunities', 'Where to grow, and which opportunities are worth pursuing. At least eleven options, ranked.'], [routes, 'Growth and transformation options', 'The routes open to the business, compared side by side, and what each would ask of it.']].map(([g, t, x]) => `<figure class="panel"><figcaption><b>${t}</b><span>${x}</span></figcaption>${g()}</figure>`).join('')}</div>
-      <h3 class="sec case">Transformation Business Case</h3><p class="desc">The system to alter the outcome: sequenced, costed and evidenced.</p>
+      <h3 class="sec">${link('transformos.html#diagnostic', 'Business Diagnostic')}</h3><p class="desc">A complete, evidence-based picture of the business, using its own data, across eleven dimensions.</p>
+      <div class="hints">${[[wins, 'Operational excellence', 'Quick wins: changes the business can make straight away, and the results it could expect to see.'], [ranked, 'Strategic opportunities', 'Where to grow, and which opportunities are worth pursuing. At least eleven options, ranked.'], [routes, 'Growth and transformation options', 'The routes open to the business, compared side by side, and what each would ask of it.']].map(([g, t, x]) => `<figure class="panel"><figcaption><b>${link('transformos.html#diagnostic', t)}</b><span>${x}</span></figcaption>${g()}</figure>`).join('')}</div>
+      <h3 class="sec case">${link('transformos.html#business-case', 'Transformation Business Case')}</h3><p class="desc">The system to alter the outcome: sequenced, costed and evidenced.</p>
       <div class="gantt"><p class="gt">36-month growth roadmap</p><div class="g head"><span></span><div class="lane">${[['Steady', 1, 3], ['Shift', 4, 12], ['Scale', 13, 36]].map(([t, a, b]) => `<i style="grid-column:${a}/${b + 1}">${t}</i>`).join('')}</div></div>
       ${ROAD.map(([t, ...b]) => `<div class="g"><h3>${t}</h3><div class="lane">${b.map(([s, e], i) => `<i class="b${i}" style="grid-column:${s}/${e + 1}"></i>`).join('')}</div></div>`).join('')}
       <div class="gates">${GATES.map(([w, t, x]) => `<div><p>Decision gate, ${w}</p><h3>${t}</h3><p>${x}</p></div>`).join('')}</div></div>
-      <div class="three with">${WITH.map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
+      <div class="three with">${WITH.map(([t, x]) => `<div><h3>${link('transformos.html#business-case', t)}</h3><p>${x}</p></div>`).join('')}</div>
       <p class="small">The graphics on this page show the kind of output each one gives. They are not results for this company.</p>`)}
 
     ${page('Further analysis and action', 'Beyond the business case', `
-      <div class="more">${NEXT.map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
+      <div class="more">${NEXT.map(([t, x, page]) => `<div><h3>${link(page, t)}</h3><p>${x}</p></div>`).join('')}</div>
       <h3 class="sec based">What this snapshot is based on, and what it is not</h3>
       <ol class="srcs all">${d.sources.map(s => { const url = /^https:\/\//.test(s.url || ''); return `<li>${url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">` : ''}${esc(s.text ?? s)}${url ? '</a>' : ''}</li>`; }).join('')}</ol><p class="small">Small numbers in the text point to this list.</p>
-      <div class="two about end"><div><p>${own ? 'It uses the answers and documents supplied to us, and published sources for what is happening outside. It has not been tested against anything else' : 'It uses published information only. No one at the company has been interviewed'}, so it may miss work already under way. Percentages are rounded. Where we infer rather than report, we say “suggests”, “could” or “likely”.</p><p>It is not investment advice, a valuation or an audit. It was produced by TransformOS, an integrated AI operating system with a human in the loop.</p></div>
-      <div><p class="sign"><span><b>Kris Hicks</b></span><span>Executive Director</span><span><a href="https://transformos.co.uk">TransformOS</a><br>07891 174550</span></p></div></div>`)}</div>`;
+      <div class="two about end"><div><p>${own ? 'It uses the answers and documents supplied to us, and published sources for what is happening outside. It has not been tested against anything else' : 'It uses published information only. No one at the company has been interviewed'}, so it may miss work already under way. Percentages are rounded. Where we infer rather than report, we say “suggests”, “could” or “likely”.</p><p>It is not investment advice, a valuation or an audit. It was produced by ${link('', 'TransformOS')}, an integrated AI operating system with a human in the loop.</p></div>
+      <div><p class="sign"><span><b>Kris Hicks</b></span><span>Executive Director</span><span>${link('', 'TransformOS')}<br>07891 174550</span></p></div></div>`)}</div>`;
   };
 })();
 

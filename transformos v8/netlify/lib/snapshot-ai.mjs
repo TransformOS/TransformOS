@@ -148,7 +148,7 @@ export function describe(d, research, documents) {
 
 const within = (v, low, high) => Math.max(low, Math.min(high, Math.round(+v) || low));
 
-export function toReport(r, { company, date, research, documents }) {
+export function toReport(r, { company, date, portal, research, documents }) {
   const hill = r.hill.map(h => ({ ...h, found: research[+(h.id.match(/^R(\d+)$/) || [])[1] - 1] })).filter((h, i, a) => h.found && a.findIndex(x => x.id === h.id) === i).slice(0, 5);
   const used = new Set(JSON.stringify(r).match(/"(A|D\d+)"/g)?.map(s => s.slice(1, -1)));
   const sources = [
@@ -162,7 +162,7 @@ export function toReport(r, { company, date, research, documents }) {
   const facts = a => a.slice(0, 3), planned = hill.some(h => h.plans !== 'No plan supplied');
 
   return {
-    basis: 'own', company, date, strap: r.strap, headline: r.headline, summary: r.summary, summarySrc: r.summary_src,
+    basis: 'own', company, date, portal, strap: r.strap, headline: r.headline, summary: r.summary, summarySrc: r.summary_src,
     kpis: r.kpis.length > 1 ? r.kpis.slice(0, 4) : [], good: facts(r.good), bad: facts(r.bad), why: r.why, now: facts(r.now),
     tomTitle: r.tom_title,
     tomIntro: `TOM+ describes how an organisation has to work to deliver its strategy. This is a first view across its eleven dimensions, based on what was supplied, against what ${r.tom_need.replace(/[.\s]+$/, '')} would need.`,

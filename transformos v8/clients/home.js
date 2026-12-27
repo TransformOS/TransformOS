@@ -17,7 +17,7 @@ function show(d, first) {
     drawReport(d.report);
     $('result').innerHTML = '';
     $('report-head').hidden = false;
-    $('report-note').textContent = d.unread?.length ? `We couldn’t use ${d.unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : 'Written by TransformOS from your answers and documents, and checked by a person before you saw it.';
+    $('report-note').textContent = d.unread?.length ? `We couldn’t use ${d.unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : `Written by TransformOS from ${d.report.basis === 'published' ? 'published information' : 'your answers and documents'}, and checked by a person before you saw it.`;
   } else result(d, $('result'));
   if (first) scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -56,7 +56,8 @@ async function open(code) {
   const check = async () => {
     let reply = null;
     try { reply = await ask(code); } catch (e) {} // no connection just now, so try again
-    const d = shown || clean(reply?.saved);
+    const d = shown || (reply?.report ? reply.saved : clean(reply?.saved)); // a report made by hand has no answers
+    if (!d && reply?.status === 'review') $('message').textContent = 'This snapshot isn’t ready yet. Please come back to this page later.';
     if (!d && reply?.status === 'waiting') { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.'; return; }
     const over = ['done', 'failed'].includes(reply?.status);
     if (d && (over || !shown)) {

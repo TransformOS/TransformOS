@@ -1,5 +1,6 @@
 // The operator's list of every client, for clients/all.html. GET returns the list, or one snapshot
-// with its report; POST corrects a report and approves it for the company to see; PUT saves the operator's
+// with its report; POST corrects a report, approves it for the company
+// to see, or adds one made by hand; PUT saves the operator's
 // stage, next step and notes for one client.
 // The password is OPERATOR_PASSWORD in Netlify's environment variables. It is checked here, on the
 // server, because this returns every client's contact details.
@@ -34,7 +35,7 @@ async function companies() {
 }
 
 // Changes text and figures that are already in the report. Anything else asked for is ignored.
-const FIXED = ['src', 'summarySrc', 'id', 'url', 'basis'];
+const FIXED = ['src', 'summarySrc', 'id', 'url', 'basis', 'portal'];
 function correct(report, edits) {
   for (const [path, value] of Object.entries(edits && typeof edits === 'object' ? edits : {}).slice(0, 400)) {
     const keys = path.split('.'), last = keys.pop();
@@ -44,6 +45,16 @@ function correct(report, edits) {
     if (typeof value === 'string') place[last] = value.slice(0, 2000);
     else if (Number.isFinite(value)) place[last] = keys[0] === 'figures' ? value : Math.round(Math.max(0, Math.min(5, value)));
   }
+}
+
+// Gives a report made by hand, from report/build.cjs, its own page in the client portal. It waits for approval like
+// the others. Adding it again replaces it, but it can never replace a report made from a company's own answers.
+async function add(store, report) {
+  if (!goodId(report.portal) || report.basis !== 'published' || typeof report.company !== 'string' || JSON.stringify(report).length > 200000) return reply(400, { error: 'That isn’t a report file. Choose the snapshot.json made with the report.' });
+  const before = await store.get(report.portal, { type: 'json' });
+  if (before && before.report?.basis !== 'published') return reply(409, { error: 'That code already belongs to another client.' });
+  await store.setJSON(report.portal, { saved: { org: report.company.slice(0, 100) }, at: before?.at || new Date().toISOString(), status: 'review', report });
+  return reply(200, { id: report.portal });
 }
 
 export default async req => {
@@ -61,6 +72,7 @@ export default async req => {
 
   if (req.method === 'POST') {
     const d = await req.json().catch(() => null), store = results(), s = goodId(d?.id) && await store.get(d.id, { type: 'json' });
+    if (d?.add) return add(store, d.add);
     if (!s?.report) return reply(404, { error: 'There is no finished report with that code.' });
     correct(s.report, d.edits);
     if (d.release === true && s.status === 'review') { s.status = 'done'; s.approved = new Date().toISOString(); }

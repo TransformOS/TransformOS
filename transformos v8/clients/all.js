@@ -103,6 +103,18 @@ async function openList() {
 }
 
 $('at-stage').innerHTML += STAGES.map(s => `<option>${esc(s)}</option>`).join('') + '<option>Eight-stage workspace</option>';
+// A report made with report/build.cjs. Its snapshot.json gives it a page of its own, which then waits to be checked.
+$('add').onchange = async e => {
+  const [file] = e.target.files, error = $('add-error');
+  e.target.value = '';
+  if (!file) return;
+  error.textContent = '';
+  let report;
+  try { report = JSON.parse(await file.text()); snapshotReport(report, {}); } // drawing it proves nothing is missing
+  catch (err) { error.textContent = 'That isn’t a report file. Choose the snapshot.json made with the report.'; return; }
+  try { location.href = 'review.html#' + (await api({ method: 'POST', body: JSON.stringify({ add: report }) })).id; }
+  catch (err) { error.textContent = err.message; }
+};
 $('find').oninput = $('at-stage').onchange = draw;
 $('signin').onsubmit = e => { e.preventDefault(); sessionStorage.setItem(PASS, $('password').value); openList(); };
 $('out').onclick = () => { sessionStorage.removeItem(PASS); location.reload(); };

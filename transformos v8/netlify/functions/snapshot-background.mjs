@@ -126,7 +126,7 @@ export default async (req, context) => {
     dollars += spent;
     const answer = await write(d, research, documents);
     dollars += answer.dollars;
-    const report = toReport(answer.result, { company: String(d.saved?.org || 'Your business').slice(0, 100), date: longDate(), research, documents: answer.documents });
+    const report = toReport(answer.result, { company: String(d.saved?.org || 'Your business').slice(0, 100), date: longDate(), portal: d.id, research, documents: answer.documents });
     await store.setJSON(d.id, { ...entry, status: 'review', report, unread: [...unread, ...answer.dropped], model: answer.model, dollars });
     written = true;
   } catch (e) {

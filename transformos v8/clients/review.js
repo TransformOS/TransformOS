@@ -8,7 +8,7 @@ const PARTS = { // the report's data, in page order, by the title of the page it
   'Coming over the hill': ['hillIntro', 'hill'], 'The numbers': ['numbersTitle', 'numbersIntro', 'figures'],
   'Six views of the business': ['areasTitle', 'areas', 'connects'], 'If nothing changes': ['pathTitle', 'pathIntro', 'path'], Sources: ['sources']
 };
-const FIXED = ['src', 'summarySrc', 'id', 'url']; // these tie the text to its sources
+const FIXED = ['src', 'summarySrc', 'id', 'url', 'portal']; // these tie the text to its sources
 const NAMES = { today: 'Today, 0 to 5', needed: 'Needed, 1 to 5', level: 'Level, 1 to 5', tied: 'Cash tied up', net: 'Net cash', plans: 'In the plans', what: 'What', happening: 'What is happening', meaning: 'What it could mean', not: 'What it is not' };
 let client, edits = {};
 
@@ -43,9 +43,9 @@ function told() {
 }
 
 function state() {
-  const done = client.status === 'done', p = client.contact || {};
+  const done = client.status === 'done', p = client.contact || {}, published = client.report.basis === 'published';
   $('state').textContent = done ? 'Approved. They can see it now' : 'Waiting for you';
-  $('advice').textContent = done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : 'They can’t see this report until you approve it. Read it through, check the figures make sense against what they told us, and correct anything that is wrong.';
+  $('advice').textContent = done && !p.email ? 'The links in their PDF now open this report on their own page.' : done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : `They can’t see this report until you approve it. Read it through, check the figures ${published ? 'against the published sources on the last page' : 'make sense against what they told us'}, and correct anything that is wrong.${published ? ' If you change anything here, save a new PDF to send.' : ''}`;
   $('approve').hidden = done;
   $('email').hidden = !done || !p.email;
   $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent('Your Business Snapshot is ready')}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},
@@ -98,6 +98,7 @@ addEventListener('hashchange', () => location.reload());
     $('who').textContent = client.name;
     $('about').textContent = [client.contact?.who, client.contact?.role, client.contact?.email].filter(Boolean).join(', ');
     $('told').innerHTML = told();
+    $('told').parentElement.hidden = client.report.basis === 'published';
     $('edits').innerHTML = '<p>The report below changes as you type. Save or approve to keep it.</p>' + Object.entries(PARTS).map(([title, keys]) => {
       const fields = keys.flatMap(k => client.report[k] ? leaves(client.report[k], k) : []);
       return fields.length ? `<h3>${title}</h3>` + fields.map(([p, v]) => `<label class="f">${esc(label(p))}${typeof v === 'number' ? `<input type="number" step="any" data-path="${p}" value="${v}">` : `<textarea rows="${Math.min(6, Math.ceil(v.length / 60))}" data-path="${p}">${esc(v)}</textarea>`}</label>`).join('') : '';

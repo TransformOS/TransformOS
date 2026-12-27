@@ -127,6 +127,10 @@
 /* client portal page */
 .report-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;margin-bottom:1.6rem}
 .report-head .note{margin-top:.5rem}
+.add-row{margin:1rem 0 1.6rem}
+.add{position:relative;overflow:hidden;cursor:pointer}
+.add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.add:focus-within{outline:2px solid var(--gold2);outline-offset:3px}
 .check,.to-check{margin-bottom:1.6rem}
 .check .row{margin-top:1.2rem}
 .check button:disabled{opacity:.4;cursor:default}
