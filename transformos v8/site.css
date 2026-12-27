@@ -513,9 +513,9 @@ footer .nav-mark{width:190px}
 .getlist li{position:relative;padding:.7rem 0 .7rem 1.6rem;border-bottom:1px solid var(--bdim);font-size:.97rem;font-weight:300;line-height:1.6;color:var(--mist)}
 .getlist li::before{content:"\2192";position:absolute;left:0;color:var(--gold2)}
 .getlist b{font-weight:500;color:var(--white)}
-.built-intro{margin-top:.6rem}
-.built{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-top:1.4rem}
-.built>div{background:var(--navy);border:1px solid var(--bdim);padding:1.6rem}
-.built h4{font-family:var(--serif);font-size:1.45rem;font-weight:400;line-height:1.2;color:var(--white)}
-.built p{font-size:.94rem;font-weight:300;line-height:1.75;color:var(--mist);margin-top:.7rem}
-@media(max-width:1000px){.built{grid-template-columns:minmax(0,1fr);gap:1rem}}
+.built{display:grid;gap:.8rem}
+.built .get-title{margin:0}
+.built>div{background:var(--navy);border:1px solid var(--bdim);padding:1rem 1.2rem}
+.built h4{font-family:var(--serif);font-size:1.25rem;font-weight:400;line-height:1.2;color:var(--white)}
+.built p{font-size:.88rem;font-weight:300;line-height:1.6;color:var(--mist);margin-top:.35rem}
+@media(min-width:1001px){.tom-stack{gap:1.6rem}.tom-stack .tom:not(.case) svg{max-width:320px}.tom-stack .case svg{max-width:460px}}
