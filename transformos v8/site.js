@@ -73,7 +73,7 @@ async function handleSubmit(e) {
     form.reset();
     status.textContent = 'Thank you — we will be in touch shortly.';
   } catch (err) {
-    status.innerHTML = 'Sorry, that didn’t send. Please email <a href="mailto:hello@transformos.co.uk">hello@transformos.co.uk</a>.';
+    status.innerHTML = 'Sorry, that didn’t send. Please email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.';
   }
   btn.disabled = false;
   btn.textContent = 'Request briefing';

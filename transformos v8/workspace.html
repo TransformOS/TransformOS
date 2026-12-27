@@ -469,7 +469,7 @@ function md(t){
 async function load(light){
   const id = localStorage.getItem('tos_company_id');
   if(!id){
-    el('main').innerHTML = '<div class="eyebrow">No workspace found</div><h1>We can\u2019t find your workspace <em>on this device.</em></h1><p class="lede">Your workspace is linked to the browser you completed intake on. If you\u2019ve switched device or cleared your browser data, get in touch and we\u2019ll restore access.</p><p class="lede"><a href="mailto:transform@transformos.co.uk" style="color:var(--gold2)">transform@transformos.co.uk</a></p>';
+    el('main').innerHTML = '<div class="eyebrow">No workspace found</div><h1>We can\u2019t find your workspace <em>on this device.</em></h1><p class="lede">Your workspace is linked to the browser you completed intake on. If you\u2019ve switched device or cleared your browser data, get in touch and we\u2019ll restore access.</p><p class="lede"><a href="mailto:kris@transformos.co.uk" style="color:var(--gold2)">kris@transformos.co.uk</a></p>';
     return null;
   }
   const r = await fetch(API+'/get-workspace?company_id='+id+(light?'&light=1':''));

@@ -65,7 +65,7 @@ Model, length and web-search allowance per stage are set at the top of `run-stag
 - **Netlify Blobs**: snapshots and contact details (`snapshot-results`), Kris's notes (`client-notes`), and uploaded documents until they are read (`snapshot-uploads`). Stored in Frankfurt.
 - **Anthropic (Claude API)**: all analysis.
 - **Netlify environment variables** (values are stored in Netlify, never in this repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `OPERATOR_PASSWORD` (at least 12 characters; the client list stays off until it is set).
-- **Netlify Forms**: the `contact` and `snapshot` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `hello@transformos.co.uk`).
+- **Netlify Forms**: the `contact` and `snapshot` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `kris@transformos.co.uk`).
 - Domain is registered at IONOS.
 
 ## How to change the site
