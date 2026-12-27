@@ -59,7 +59,7 @@ Model, length and web-search allowance per stage are set at the top of `run-stag
 - **Supabase**: database tables `companies`, `transformation_stages`, `documents`, `company_models`, `access_codes`, `usage_log`. Storage bucket `company-documents`. Auth for client logins.
 - **Anthropic (Claude API)**: all analysis.
 - **Netlify environment variables** (values are stored in Netlify, never in this repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`.
-- **Netlify Forms**: the `contact` and `snapshot` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `hello@transformos.co.uk`).
+- **Netlify Forms**: the `contact` and `snapshot` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `kris@transformos.co.uk`).
 - Domain is registered at IONOS.
 
 ## How to change the site
