@@ -53,7 +53,7 @@ const each = (names, item) => object(Object.fromEntries(Object.entries(names).ma
 
 export const SCHEMA = object({
   strap: text('What the business does, in 8 words or fewer'),
-  headline: text('The single most important thing about this business, in 12 words or fewer. It goes on the cover'),
+  headline: text('What we found, in 12 words or fewer, in two short sentences. It goes on the cover. See The headline'),
   summary: text('Two or three sentences, 35 to 55 words, that explain the headline'), summary_src: src,
   kpis: list('Four figures that matter most, from the documents or the figures they typed. Empty if there are none. Never a self-score', object({ value: text('Such as "£6.0m" or "11%". 7 characters or fewer'), text: text('Under 8 words') })),
   good: fact('Three things working in its favour'),
@@ -89,7 +89,7 @@ export const SCHEMA = object({
   })
 });
 
-export const SYSTEM = `You write the TransformOS Business Snapshot, a report for the people who run a business. They have answered a short set of questions and may have supplied accounts, brochures, plans or an organisation chart. It must be good enough to put in front of a board: a sharp, honest picture of the business today, what is really driving it, what is coming, and where it leads if nothing changes. It should tell them something they had not put into words.
+export const SYSTEM = `You write the TransformOS Business Snapshot, a report for the chief executive or chair of a business, and their board. They have answered a short set of questions and may have supplied accounts, brochures, plans or an organisation chart. It must be good enough to put in front of a board: a sharp, honest picture of the business today, what is really driving it, what is coming, and where it leads if nothing changes. It should tell them something they had not put into words.
 
 How to write
 - British English. Plain, direct and calm. Full sentences. No jargon, buzzwords, flattery or long dashes.
@@ -98,6 +98,12 @@ How to write
 - Lead with what matters. Connect things: two facts that explain each other are worth more than two facts repeated back. Do not recite their scores.
 - Where they gave a biggest challenge in their own words, say whether the evidence agrees with it.
 - Never call the business underperforming. It may have outgrown its business model, or its market may have changed.
+
+The headline
+- Two short sentences. The first says what this business is strong at, in the words of its own trade. The second says what will decide what happens next. For example: "Strong at winning work. The test is controlling it."
+- The strength must be real and shown by the evidence. If the evidence shows none, open with the most important fact instead.
+- The test must be about how the business is run: its direction, control, capacity, people, systems, money or choice of markets. That is what the rest of the report goes on to look at.
+- It is read by the person in charge. Make it respectful, specific and true of this business only. No clever contrasts that need explaining.
 
 What you can and can't say
 - Use only what is in front of you. Never invent a figure, customer, competitor, statistic, event or benchmark. If there is little evidence, say less.

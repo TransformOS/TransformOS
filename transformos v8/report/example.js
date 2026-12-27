@@ -7,7 +7,7 @@ const EXAMPLE_REPORT = {
  company: "Example Engineering plc",
  strap: "Precision components and aftermarket service",
  date: "27 December 2026",
- headline: "The profit has moved to service. The investment has not.",
+ headline: "Strong in service. The test is putting investment behind it.",
  summary: "Sales are up and profit is down. Read as one business, that looks like a cost problem. Read by division, it is something else: service now earns three quarters of divisional profit, while most capital spending, and three of the group’s four published priorities, still go to components.",
  summarySrc: [1, 3],
  kpis: [

@@ -24,7 +24,7 @@ function show(d, first) {
   $('page').hidden = false;
   if (d.report) {
     showReport(d.report);
-    $('report-note').textContent = d.unread?.length ? `We couldn’t use ${d.unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : 'Written by AI from your answers and documents. Check it against what you know before you act on it.';
+    $('report-note').textContent = d.unread?.length ? `We couldn’t use ${d.unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : 'Written by the TransformOS AI from your answers and documents. Check it against what you know before you act on it.';
   } else result(d, $('result'));
   if (first) scrollTo({ top: 0, behavior: 'instant' });
 }
