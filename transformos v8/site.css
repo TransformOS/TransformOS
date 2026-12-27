@@ -521,3 +521,5 @@ footer .nav-mark{width:190px}
 @media(min-width:1001px){.tom-stack{gap:1.6rem}.tom-stack .tom:not(.case) svg{max-width:320px}.tom-stack .case svg{max-width:460px}}
 .intro-tom .get-lead{margin-top:.5rem}
 #about .section-title.wide{max-width:none}
+#about .section-title.wide{font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.25;text-wrap:balance}
+#about .intro-lead{font-size:1.35rem}
