@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check a Snapshot — TransformOS</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../snapshot.css">
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a href="../index.html" class="nav-mark" aria-label="TransformOS home"></a>
+  <span class="portal-name">Check a snapshot</span>
+  <a href="all.html" class="leave">All clients</a>
+</nav>
+
+<main class="snap portal">
+  <p id="message" role="status">Opening the snapshot</p>
+  <div id="page" hidden>
+    <div class="report-head no-print"><div><h1 class="hero-title" tabindex="-1" id="who"></h1><p class="note" id="about"></p></div></div>
+    <div class="card key check no-print">
+      <h2 id="state"></h2>
+      <p id="advice"></p>
+      <p class="err" role="alert" id="error"></p>
+      <div class="row"><button type="button" class="btn-primary" id="approve">Approve it</button><a class="btn-primary" id="email" hidden>Email them that it’s ready</a><button type="button" class="btn-secondary" id="save" disabled>Save changes</button><button type="button" class="btn-secondary" id="pdf">Save as PDF</button></div>
+      <p class="note" id="saved" role="status"></p>
+    </div>
+    <details class="more no-print"><summary>What they told us</summary><div class="more-in" id="told"></div></details>
+    <details class="more no-print"><summary>Correct the wording or a figure</summary><div class="more-in edits" id="edits"></div></details>
+    <div id="report"></div>
+  </div>
+</main>
+
+<script src="../site.js"></script>
+<script src="../snapshot-result.js"></script>
+<script src="../report/report.js"></script>
+<script src="documents.js"></script>
+<script src="review.js"></script>
+</body>
+</html>

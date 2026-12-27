@@ -34,7 +34,7 @@ function chooseProduct() {
 chooseProduct();
 
 const menuBtn = document.querySelector('.nav-menu');
-menuBtn.addEventListener('click', () => {
+if (menuBtn) menuBtn.addEventListener('click', () => {
   const open = document.getElementById('nav-links').classList.toggle('open');
   menuBtn.setAttribute('aria-expanded', open);
 });
