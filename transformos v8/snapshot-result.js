@@ -213,7 +213,7 @@ function projectionWords(f, sales, costs) {
 function assessment(d) {
   const ai = d.ai || {};
   if (ai.status === 'working') return `<div class="card wide key" role="status"><h2>${d.files ? 'Reading your documents' : 'Writing your assessment'}<span class="dots"><i></i><i></i><i></i></span></h2><p>Your scores are ready below. Your written assessment will appear here, usually within a couple of minutes. You can leave this page and come back with your code.</p></div>`;
-  if (ai.status !== 'done') return ai.status === 'failed' ? '<div class="card wide"><h2>Your written assessment isn’t ready</h2><p>Something went wrong on our side. Your scores below are complete. For your written assessment, email <a href="mailto:hello@transformos.co.uk">hello@transformos.co.uk</a> with your code.</p></div>' : '';
+  if (ai.status !== 'done') return ai.status === 'failed' ? '<div class="card wide"><h2>Your written assessment isn’t ready</h2><p>Something went wrong on our side. Your scores below are complete. For your written assessment, email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a> with your code.</p></div>' : '';
   const r = ai.result, list = items => `<ul class="points">${(items || []).map(x => `<li><b>${esc(x.title)}</b>${esc(x.detail)}</li>`).join('')}</ul>`;
   return `<div class="card wide key"><h2 class="lead">${esc(r.headline)}</h2><p class="today">${esc(r.today)}</p>
       <div class="split sides"><div><h3>Working in your favour</h3>${list(r.strengths)}</div><div><h3>Under pressure</h3>${list(r.pressures)}</div></div></div>

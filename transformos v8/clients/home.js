@@ -46,7 +46,7 @@ async function open(code) {
     let reply;
     try { reply = await ask(code); } catch (e) { reply = { status: 'waiting' }; }
     const d = shown || clean(reply.saved);
-    if (!d && reply.status === 'waiting') { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:hello@transformos.co.uk">hello@transformos.co.uk</a>.'; return; }
+    if (!d && reply.status === 'waiting') { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.'; return; }
     const done = ['done', 'failed'].includes(reply.status), late = Date.now() - started > GIVE_UP;
     if (d && (done || late || !shown)) {
       d.ai = done ? { status: reply.status, result: reply.result, unread: reply.unread } : { status: late ? 'failed' : 'working' };
