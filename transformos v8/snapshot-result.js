@@ -196,6 +196,20 @@ function progress(d) {
 function drawReport(d) {
   const host = $('report'), root = host.shadowRoot || host.attachShadow({ mode: 'open' });
   root.innerHTML = `<link rel="stylesheet" href="../report/report.css">${snapshotReport(d, { light: '../assets/logo-light.svg', dark: '../assets/logo.svg' })}`;
+  // Links from one page of the report to another, such as #p5. The browser only finds such a place outside the shadow root,
+  // so each page holds a slot for a marker that is outside. A click must not change the address, which holds the client's code.
+  host.replaceChildren(...[...root.querySelectorAll('.page[id]')].map(page => {
+    const marker = Object.assign(document.createElement('i'), { id: page.id, slot: page.id });
+    page.prepend(Object.assign(document.createElement('slot'), { name: page.id }));
+    return marker;
+  }));
+  root.addEventListener('click', toPage); // adding it again on a redraw does nothing
+}
+function toPage(e) {
+  const a = e.target.closest('a[href^="#p"]');
+  if (!a) return;
+  e.preventDefault();
+  a.getRootNode().querySelector(a.getAttribute('href')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 // Draws the scores page into the element given. Safe to call again.

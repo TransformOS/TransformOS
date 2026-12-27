@@ -43,7 +43,7 @@ function correct(report, edits) {
     const place = keys.reduce((o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : null, report);
     if (!place || typeof place !== 'object' || !Object.hasOwn(place, last) || typeof place[last] !== typeof value) continue;
     if (typeof value === 'string') place[last] = value.slice(0, 2000);
-    else if (Number.isFinite(value)) place[last] = keys[0] === 'figures' ? value : Math.round(Math.max(0, Math.min(5, value)));
+    else if (Number.isFinite(value)) place[last] = ['figures', 'panels'].includes(keys[0]) ? value : Math.round(Math.max(0, Math.min(5, value)));
   }
 }
 

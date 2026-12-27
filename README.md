@@ -36,12 +36,12 @@ The public pages share `site.css` (all styles), `site.js` (menu, contact form) a
 
 ## The snapshot report (`transformos v8/report/`)
 
-`report.js` turns one set of data into the report, and `report.css` is its design. The website and any report made by hand use the same two files. `example.js` is the made-up example, and shows the shape of the data.
+`report.js` turns one set of data into the report, and `report.css` is its design. The website and any report made by hand use the same two files. `example.js` is the made-up example, and shows the shape of the data. The layout is the one Kris chose on 27 December 2026: the cover, two Snapshot pages (what was found and what is at stake, then the report in brief, where each part links to its page), and a page for each part.
 
 There are two ways to make one:
 
 1. **On the website.** The client fills in `snapshot.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. The report then waits in the client list until Kris approves it in `clients/review.html`; until then the server does not send it to the company. A `snapshot-check` form submission tells Kris one is waiting. After approval, the page prepares the email to the company for Kris to send.
-2. **By hand, for a listed company.** Put published facts into a data file shaped like `example.js`, with `basis: 'published'`, then run `node report/build.cjs data.cjs output-folder`. It makes a web page and a PDF, and prints how much space is left on each page. Kris checks every figure before it is sent. It also writes `snapshot.json`: add that in the client list and approve it, and the company has its own portal page, which the links in the PDF open.
+2. **By hand, for a listed company.** Put published facts into a data file shaped like `example.js`, with `basis: 'published'`, then run `node report/build.cjs data.cjs output-folder`. It makes a web page and a PDF, and prints how much space is left on each page. A listed company can also have its own charts (`panels`), its own page titles, `[4]` in the text to cite source 4, and `figures.outlook`, which compares two margins on the same sales when the company's guidance says more than its trend. Kris checks every figure before it is sent. It also writes `snapshot.json`: add that in the client list and approve it, and the company has its own portal page, which the links in the PDF open.
 
 Each website report records what it cost in AI use, shown in the client list.
 

@@ -55,15 +55,21 @@ export const SCHEMA = object({
   strap: text('What the business does, in 8 words or fewer'),
   headline: text('What we found, in 12 words or fewer, in two short sentences. It goes on the cover. See The headline'),
   summary: text('Two or three sentences, 35 to 55 words, that explain the headline'), summary_src: src,
-  kpis: list('Four figures that matter most, from the documents or the figures they typed. Empty if there are none. Never a self-score', object({ value: text('Such as "£6.0m" or "11%". 7 characters or fewer'), text: text('Under 8 words') })),
-  good: fact('Three things working in its favour'),
-  bad: fact('Three things under pressure, most serious first'),
-  why: text('Why this matters now, 25 to 45 words'),
-  now: list('Up to three dated events that make this the moment to act, from the documents. Empty if there are none', object({ when: text('Month and year'), what: text('Under 12 words'), src })),
-  tom_title: text('What the operating model shows, in 8 words or fewer'),
+  good: fact('Three facts that show the first sentence of the headline is true, strongest first. Never a self-score'),
+  bad: fact('Three facts that show why the second sentence of the headline is the test, most serious first. Never a self-score'),
+  stake: text('What is at stake for the business if this is left alone, 20 to 35 words, without a forecast figure'),
+  gains: list('Exactly three things the business could gain by getting this right, each following from the evidence', object({ title: text('3 words or fewer, such as "Money to invest"'), text: text('Under 13 words. No promise and no figure that was not supplied'), src })),
+  brief: object({
+    model: text('What the operating model view shows: where it is strong and where it has furthest to go. Under 20 words'),
+    hill: text('The five outside pressures in one short list. Under 18 words. Empty if there are none'),
+    numbers: text('What the accounts show, with the one or two figures that matter most. Under 20 words. Empty without accounts'),
+    areas: text('Which of the six views are strongest and which weakest. Under 16 words'),
+    path: text('What happens if nothing changes, without a forecast figure. Under 20 words')
+  }),
+  tom_widest: { type: 'string', enum: Object.keys(TOM), description: 'The dimension with the widest gap between today and needed. If several tie, the one to put first' },
   tom_need: text('What kind of business it needs to be for its aim, completing the phrase "against what ... would need". 8 words or fewer'),
   tom: each(TOM, object({ today: whole('1 to 5, or 0 if it cannot be judged from what was supplied'), needed: whole('1 to 5, what its aim calls for'), change: text('What would have to change, in 9 words or fewer') })),
-  tom_close: text('One sentence, under 30 words, on what these gaps have in common'),
+  tom_close: text('One or two sentences, under 40 words, on why the widest gap comes first and what it would help to fix'),
   drivers_title: text('What is really driving the position, in 12 words or fewer'),
   drivers_intro: text('One or two short sentences introducing the list'),
   drivers: list('One to five things that are really driving it, the most important first. Only as many as the evidence supports', object({ title: text('9 words or fewer'), detail: text('Under 28 words'), value: text('The figure that shows it, 7 characters or fewer, or empty'), unit: text('What the figure is, 4 words or fewer, or empty'), src })),
@@ -103,6 +109,7 @@ The headline
 - Two short sentences. The first says what this business is strong at, in the words of its own trade. The second says what will decide what happens next. For example: "Strong at winning work. The test is controlling it."
 - The strength must be real and shown by the evidence. If the evidence shows none, open with the most important fact instead.
 - The test must be about how the business is run: its direction, control, capacity, people, systems, money or choice of markets. That is what the rest of the report goes on to look at.
+- "good" is the evidence for the first sentence and "bad" is the evidence for the second. They are printed under it, so each fact must clearly support its own sentence.
 - It is read by the person in charge. Make it respectful, specific and true of this business only. No clever contrasts that need explaining.
 
 What you can and can't say
@@ -148,6 +155,15 @@ export function describe(d, research, documents) {
 
 const within = (v, low, high) => Math.max(low, Math.min(high, Math.round(+v) || low));
 
+const GAP = { strategy: 'strategy', structure: 'structure', processes: 'process', people: 'people', technology: 'technology and data', governance: 'governance', culture: 'culture', customers: 'customer experience', commercial: 'commercial performance', finance: 'financial sustainability', innovation: 'innovation' };
+
+// The title always names the widest gap in the scores. The AI chooses only between dimensions that tie for it.
+function widest(tom, choice) {
+  const gap = k => { const today = within(tom[k].today, 0, 5); return today ? Math.max(0, within(tom[k].needed, 1, 5) - today) : 0; };
+  const most = Math.max(...Object.keys(TOM).map(gap));
+  return most ? `The widest gap is ${GAP[gap(choice) === most ? choice : Object.keys(TOM).find(k => gap(k) === most)]}` : 'No gap stands out from what was supplied';
+}
+
 export function toReport(r, { company, date, portal, research, documents }) {
   const hill = r.hill.map(h => ({ ...h, found: research[+(h.id.match(/^R(\d+)$/) || [])[1] - 1] })).filter((h, i, a) => h.found && a.findIndex(x => x.id === h.id) === i).slice(0, 5);
   const used = new Set(JSON.stringify(r).match(/"(A|D\d+)"/g)?.map(s => s.slice(1, -1)));
@@ -163,8 +179,8 @@ export function toReport(r, { company, date, portal, research, documents }) {
 
   return {
     basis: 'own', company, date, portal, strap: r.strap, headline: r.headline, summary: r.summary, summarySrc: r.summary_src,
-    kpis: r.kpis.length > 1 ? r.kpis.slice(0, 4) : [], good: facts(r.good), bad: facts(r.bad), why: r.why, now: facts(r.now),
-    tomTitle: r.tom_title,
+    good: facts(r.good), bad: facts(r.bad), stake: r.stake, gains: facts(r.gains), brief: r.brief,
+    tomTitle: widest(r.tom, r.tom_widest),
     tomIntro: `TOM+ describes how an organisation has to work to deliver its strategy. This is a first view across its eleven dimensions, based on what was supplied, against what ${r.tom_need.replace(/[.\s]+$/, '')} would need.`,
     tom: Object.keys(TOM).map(k => ({ today: within(r.tom[k].today, 0, 5), needed: within(r.tom[k].needed, 1, 5), change: r.tom[k].change })),
     tomClose: r.tom_close,

@@ -3,13 +3,13 @@
 
 const PASS = 'tos-clients', code = decodeURIComponent(location.hash.slice(1)).toUpperCase();
 const PARTS = { // the report's data, in page order, by the title of the page it is on
-  Cover: ['company', 'strap', 'headline'], Snapshot: ['summary', 'kpis', 'good', 'bad', 'why', 'now'],
+  Cover: ['company', 'strap', 'headline'], Snapshot: ['summary', 'good', 'bad', 'stake', 'gains', 'brief'],
   'The operating model today': ['tomTitle', 'tomIntro', 'tom', 'tomClose'], 'What is really driving it': ['driversTitle', 'driversIntro', 'drivers', 'not'],
-  'Coming over the hill': ['hillIntro', 'hill'], 'The numbers': ['numbersTitle', 'numbersIntro', 'figures'],
-  'Six views of the business': ['areasTitle', 'areas', 'connects'], 'If nothing changes': ['pathTitle', 'pathIntro', 'path'], Sources: ['sources']
+  'Coming over the hill': ['hillTitle', 'hillIntro', 'hill', 'hillNote'], 'The numbers': ['numbersTitle', 'numbersIntro', 'figures', 'panels'],
+  'Six views of the business': ['areasTitle', 'areas', 'connects'], 'If nothing changes': ['pathTitle', 'pathIntro', 'path', 'levers'], Sources: ['sources']
 };
 const FIXED = ['src', 'summarySrc', 'id', 'url', 'portal']; // these tie the text to its sources
-const NAMES = { today: 'Today, 0 to 5', needed: 'Needed, 1 to 5', level: 'Level, 1 to 5', tied: 'Cash tied up', net: 'Net cash', plans: 'In the plans', what: 'What', happening: 'What is happening', meaning: 'What it could mean', not: 'What it is not' };
+const NAMES = { today: 'Today, 0 to 5', needed: 'Needed, 1 to 5', level: 'Level, 1 to 5', tied: 'Cash tied up', net: 'Net cash', plans: 'In the plans', what: 'What', happening: 'What is happening', meaning: 'What it could mean', stake: 'What is at stake', path: 'If nothing changes', model: 'Operating model', hill: 'Over the hill', numbers: 'The numbers', areas: 'Six views', not: 'What it is not' };
 let client, edits = {};
 
 async function api(options = {}, query = '') {

@@ -10,28 +10,30 @@ const EXAMPLE_REPORT = {
  headline: "Strong in service. The test is putting investment behind it.",
  summary: "Sales are up and profit is down. Read as one business, that looks like a cost problem. Read by division, it is something else: service now earns three quarters of divisional profit, while most capital spending, and three of the group’s four published priorities, still go to components.",
  summarySrc: [1, 3],
- kpis: [
-  { value: "£84.3m", text: "Sales, up 19% in three years" },
-  { value: "£4.6m", text: "Operating profit, down 41%" },
-  { value: "75%", text: "of divisional profit comes from service" },
-  { value: "87%", text: "of capital spending goes to components" }
- ],
  good: [
-  { value: "+40%", text: "Service sales in three years, at a margin that rose from 16.7% to 18.8%", src: 1 },
-  { value: "9 of 10", text: "largest customers have stayed for more than five years", src: 1 },
-  { value: "£2.3m", text: "Net debt is still modest, so there is room to act", src: 1 }
+  { value: "18.8%", text: "service margin, up from 16.7%, while its sales grew by 40% in three years", src: 1 },
+  { value: "75%", text: "of divisional profit now comes from service", src: 1 },
+  { value: "9 of 10", text: "largest customers have stayed for more than five years", src: 1 }
  ],
  bad: [
-  { value: "2.7%", text: "Components margin, down from 12.0%, while its sales grew", src: 1 },
-  { value: "£8.2m", text: "More cash tied up in stock and unpaid invoices", src: 1 },
-  { value: "22%", text: "of sales depend on one customer", src: 1 }
+  { value: "13%", text: "of capital spending goes to service. The rest goes to components", src: [1, 3] },
+  { value: "2.7%", text: "components margin, down from 12.0%, although its sales grew", src: 1 },
+  { value: "£8.2m", text: "more cash tied up in stock and unpaid invoices in three years", src: 1 }
  ],
- why: "The next six months are the natural moment to change course. A new chief executive arrives to falling profit, and the June results are likely to be the first chance to set out a new direction.",
- now: [
-  { when: "November 2026", what: "First-half profit falls to £1.7m, from £2.5m", src: 2 },
-  { when: "January 2027", what: "New chief executive starts", src: 4 },
-  { when: "June 2027", what: "Full-year results are due", src: 2 }
+ stake: "Keeping today’s margin would only stop the slide. Three years ago the group kept 11p of each £1 it sold. It now keeps 5.5p.",
+ called: "group",
+ gains: [
+  { title: "Money to invest", text: "Service growth paid for from profit, not from borrowing." },
+  { title: "Steadier results", text: "More income from yearly contracts, less from one-off orders." },
+  { title: "Cash that stays", text: "Growth that no longer ties up 62p of each extra £1 of sales.", src: 1 }
  ],
+ brief: {
+  model: "Strong with customers and in governance. Furthest to go in strategy, where one clear answer would guide the rest.",
+  hill: "AI, dearer metal, new employment law, too few engineers, and the cost of energy and borrowing.",
+  numbers: "Sales rose by 19% in three years, while operating profit fell by 41% and net cash became net debt.",
+  areas: "Market position is strong. Operations and innovation are stretched.",
+  path: "Sales keep growing, but costs grow faster. Three more years like the last three would use up the profit."
+ },
  tomTitle: "The widest gap is strategy",
  tomIntro: "TOM+ describes how an organisation has to work to deliver its strategy. This is a first view across its eleven dimensions, based on limited public information, against what a service-led group would need.",
  tom: [
