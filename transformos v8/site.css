@@ -519,3 +519,5 @@ footer .nav-mark{width:190px}
 .built h4{font-family:var(--serif);font-size:1.25rem;font-weight:400;line-height:1.2;color:var(--white)}
 .built p{font-size:.88rem;font-weight:300;line-height:1.6;color:var(--mist);margin-top:.35rem}
 @media(min-width:1001px){.tom-stack{gap:1.6rem}.tom-stack .tom:not(.case) svg{max-width:320px}.tom-stack .case svg{max-width:460px}}
+.intro-tom .get-lead{margin-top:.5rem}
+#about .section-title.wide{max-width:none}
