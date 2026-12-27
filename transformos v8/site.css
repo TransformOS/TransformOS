@@ -505,3 +505,21 @@ footer .nav-mark{width:190px}
 .more .binner{margin-top:0}
 @media(max-width:960px){.more-cols{grid-template-columns:minmax(0,1fr);gap:2rem}}
 @media(max-width:640px){.mlist{columns:1}}
+
+/* home: what is TransformOS */
+.intro-lead{font-family:var(--serif);font-size:1.55rem;line-height:1.35;color:var(--white);margin-top:1.2rem}
+.get-title{font-family:var(--serif);font-size:1.5rem;font-weight:400;color:var(--gold2);margin-top:2rem}
+.getlist{border:0;list-style:none;padding:0;margin:.8rem 0 1.8rem}
+.getlist li{position:relative;padding:.7rem 0 .7rem 1.6rem;border-bottom:1px solid var(--bdim);font-size:.97rem;font-weight:300;line-height:1.6;color:var(--mist)}
+.getlist li::before{content:"\2192";position:absolute;left:0;color:var(--gold2)}
+.getlist b{font-weight:500;color:var(--white)}
+.built{display:grid;gap:.8rem}
+.built .get-title{margin:0}
+.built>div{background:var(--navy);border:1px solid var(--bdim);padding:1rem 1.2rem}
+.built h4{font-family:var(--serif);font-size:1.25rem;font-weight:400;line-height:1.2;color:var(--white)}
+.built p{font-size:.88rem;font-weight:300;line-height:1.6;color:var(--mist);margin-top:.35rem}
+@media(min-width:1001px){.tom-stack{gap:1.6rem}.tom-stack .tom:not(.case) svg{max-width:320px}.tom-stack .case svg{max-width:460px}}
+.intro-tom .get-lead{margin-top:.5rem}
+#about .section-title.wide{max-width:none}
+#about .section-title.wide{font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.25;text-wrap:balance}
+#about .intro-lead{font-size:1.35rem}
