@@ -23,9 +23,10 @@ export default async req => {
   const bytes = await req.arrayBuffer();
   if (!bytes.byteLength || bytes.byteLength > MAX_BYTES) return reply(413, { error: 'Each file must be under 4MB' });
 
+  if (await results().get(id)) return reply(409, { error: 'That snapshot has already been sent' });
   const store = uploads(), { blobs } = await store.list({ prefix: id + '/' });
   if (blobs.length >= MAX_FILES) return reply(429, { error: 'Too many files' });
-  await store.set(`${id}/${Date.now()}-${blobs.length}`, bytes, { metadata: { name, kind } });
+  await store.set(`${id}/${Date.now()}-${blobs.length}`, bytes, { metadata: { name, kind, size: bytes.byteLength } });
   return reply(200, { ok: true });
 };
 

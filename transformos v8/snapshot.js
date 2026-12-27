@@ -1,9 +1,8 @@
 // The free Business Snapshot form (snapshot.html). Questions and scoring are in snapshot-result.js.
 // Nothing leaves the browser until the visitor asks for their snapshot. Then, in this order:
 //   1. each document goes to netlify/functions/snapshot.mjs
-//   2. the answers go to netlify/functions/snapshot-background.mjs, which writes the report
-//   3. contact details, answers and the private code go through the hidden "snapshot" form (Netlify Forms)
-//   4. the visitor is taken to their client portal page, clients/home.html, where the result appears.
+//   2. the answers and contact details go to netlify/functions/snapshot-background.mjs, which writes the report
+//   3. the visitor is taken to their client portal page, clients/home.html, where the result appears.
 
 let S = load();
 const save = () => store(S);
@@ -144,18 +143,6 @@ async function startReport(d) {
   if (!res.ok) throw new Error('The report didn’t start');
 }
 
-async function sendDetails(d) {
-  const r = score(d), e = $('lead').elements;
-  const values = {
-    name: d.who, role: d.role, email: d.email, organisation: d.org, sector: d.sector, people: d.size, turnover: d.turnover, stage: d.stage, ownership: d.ownership,
-    goal: GOALS[d.goal].name, what: d.what, challenge: d.challenge, can_contact: d.ok ? 'Yes' : 'No', portal_code: d.code, documents: files.length,
-    overall_score: r.overall.toFixed(1) + ' out of 5', main_constraint: r.low.name,
-    answers: [...QUESTIONS.map(q => `${q.text} ${d.ans[q.key]}/5: ${q.answers[d.ans[q.key] - 1]}`), ...READY.map((x, i) => `${x[0]}: ${READY_WORDS[d.ready[i]]}`)].join('\n')
-  };
-  Object.entries(values).forEach(([k, v]) => { e[k].value = v ?? ''; });
-  await sendLead($('lead'));
-}
-
 const openPortal = code => { location.href = 'clients/home.html#' + code; };
 
 async function finish() {
@@ -170,7 +157,6 @@ async function finish() {
     error.textContent = `${e.message}. Please check your connection and try again.`;
     return;
   }
-  await sendDetails(S).catch(() => {}); // only brings the email alert: the details are already saved with the snapshot
   S.step = 0; save();
   openPortal(S.code);
 }

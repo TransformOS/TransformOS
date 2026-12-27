@@ -5,8 +5,8 @@ const STAGES = ['Business Snapshot', 'Business Diagnostic', 'Transformation Busi
 const PASS = 'tos-clients';
 let clients = [];
 
-async function api(options = {}) {
-  const res = await fetch('/api/clients', { cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', 'x-operator-password': encodeURIComponent(sessionStorage.getItem(PASS) || '') } });
+async function api(options = {}, query = '') {
+  const res = await fetch('/api/clients' + query, { cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', 'x-operator-password': encodeURIComponent(sessionStorage.getItem(PASS) || '') } });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || (res.status === 429 ? 'Too many tries. Wait a minute, then try again.' : 'The list didn’t load. Please try again.'));
   return body;
@@ -33,15 +33,21 @@ function facts(c) {
   const about = [c.saved?.sector || c.sector, c.saved?.size && c.saved.size + ' people', p.turnover, p.stage, p.ownership].filter(Boolean).map(esc).join(' · ');
   if (about) rows.push(['About', about]);
   if (c.code) rows.push(['Portal code', esc(c.code)]);
+  if (c.type === 'snapshot') rows.push(['Kept until', c.keptUntil ? `${day(c.keptUntil)}, or longer if you move them to a later stage` : 'They stop being a client']);
+  if (c.documents?.length) rows.push(['Their documents', documentList(c.documents)]);
   return `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
+
+// Deleting takes two presses: the first shows what will go, the second does it.
+const remove = c => c.type !== 'snapshot' ? '' : `<details class="more remove"><summary>Delete</summary><div class="more-in"><p>If a company asks you to delete what you hold, do it here. It can’t be undone.</p>
+  <p class="row">${c.documents?.length ? '<button type="button" class="btn-secondary" data-delete="documents">Delete their documents</button>' : ''}<button type="button" class="btn-secondary" data-delete="everything">Delete everything about them</button></p><p class="err" role="alert"></p></div></details>`;
 
 function card(c, i) {
   const stage = stageOf(c), options = STAGES.includes(stage) ? STAGES : [stage, ...STAGES];
   return `<details class="client" data-i="${i}"><summary><b>${esc(c.name)}</b><span class="at">${esc(stage)}</span><span class="next-step">${esc(c.record?.next || '')}</span><span class="date">${day(c.at)}</span></summary>
     <div class="client-in"><div>${facts(c)}
       <p class="row">${c.type === 'snapshot' ? `${c.status === 'review' || c.status === 'done' ? `<a class="btn-primary" href="review.html#${esc(c.code)}">${c.status === 'review' ? 'Check the report' : 'Open the report'}</a>` : ''}<a class="btn-secondary" href="home.html#${esc(c.code)}">See what they see</a>`
-        : `<button type="button" class="btn-primary" data-workspace>Open workspace</button>${c.code ? `<a class="btn-secondary" href="portal.html?code=${encodeURIComponent(c.code)}">See what they see</a>` : ''}`}</p></div>
+        : `<button type="button" class="btn-primary" data-workspace>Open workspace</button>${c.code ? `<a class="btn-secondary" href="portal.html?code=${encodeURIComponent(c.code)}">See what they see</a>` : ''}`}</p>${remove(c)}</div>
     <div><label class="f">Stage<select data-f="stage">${options.map(s => `<option${s === stage ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
       <label class="f">Next step<input data-f="next" maxlength="300" value="${esc(c.record?.next || '')}"></label>
       <label class="f">Your notes<textarea data-f="notes" rows="6" maxlength="10000">${esc(c.record?.notes || '')}</textarea></label>
@@ -81,7 +87,26 @@ $('list').addEventListener('click', e => {
   localStorage.setItem('tos_company_id', clients[e.target.closest('.client').dataset.i].id); // how workspace.html picks its client
   location.href = '../workspace.html';
 });
+$('list').addEventListener('click', async e => {
+  const button = e.target.closest('[data-delete]');
+  if (!button) return;
+  const box = button.closest('.client'), c = clients[box.dataset.i], what = button.dataset.delete;
+  if (!button.dataset.sure) { button.dataset.sure = 'yes'; button.textContent = what === 'documents' ? 'Yes, delete the documents' : 'Yes, delete everything'; return; }
+  button.disabled = true;
+  try {
+    clearTimeout(waiting[c.id]); delete waiting[c.id]; // a note still waiting to save would bring the record back
+    await api({ method: 'DELETE' }, `?id=${encodeURIComponent(c.id)}&what=${what}`);
+    if (what === 'everything') clients = clients.filter(x => x !== c); else c.documents = [];
+    showWaiting(); draw();
+  } catch (err) { all('.remove .err', box)[0].textContent = err.message; button.disabled = false; }
+});
 addEventListener('beforeunload', e => { if (Object.keys(waiting).length) e.preventDefault(); });
+
+function showWaiting() {
+  const ready = clients.filter(c => c.status === 'review');
+  $('to-check').hidden = !ready.length;
+  $('to-check').innerHTML = `<h2>${ready.length === 1 ? 'One snapshot is' : ready.length + ' snapshots are'} waiting for you to check</h2><ul>${ready.map(c => `<li><a href="review.html#${esc(c.code)}">${esc(c.name)}</a> <span class="note">${day(c.at)}</span></li>`).join('')}</ul>`;
+}
 
 async function openList() {
   const error = all('.err', $('signin'))[0];
@@ -91,9 +116,7 @@ async function openList() {
     clients = d.clients.map(c => ({ ...c, name: c.name || 'No name given' })).sort((a, b) => a.name.trim().localeCompare(b.name.trim(), 'en', { sensitivity: 'base', numeric: true }));
     $('missing').textContent = d.missing.length ? `Your ${d.missing.join(' and ')} didn’t load, so this list is incomplete. Reload to try again.` : '';
     $('signin').hidden = true; $('clients').hidden = $('out').hidden = false;
-    const ready = clients.filter(c => c.status === 'review');
-    $('to-check').hidden = !ready.length;
-    $('to-check').innerHTML = `<h2>${ready.length === 1 ? 'One snapshot is' : ready.length + ' snapshots are'} waiting for you to check</h2><ul>${ready.map(c => `<li><a href="review.html#${esc(c.code)}">${esc(c.name)}</a> <span class="note">${day(c.at)}</span></li>`).join('')}</ul>`;
+    showWaiting();
     if (location.hash) location.replace('review.html' + location.hash); // came from the email about one snapshot
     draw();
   } catch (err) {

@@ -13,7 +13,6 @@ const PER_VISITOR_PER_DAY = 3;
 const DOLLARS_PER_DAY = 25; // no new report starts once the day's reports have cost this much
 
 const MODELS = ['claude-opus-5-6', 'claude-opus-5']; // the second is used only if the first isn't available
-const STALE = 60 * 60 * 1000; // an upload whose snapshot never ran is deleted after an hour
 const FRESH = 14 * 24 * 60 * 60 * 1000; // research on a sector is used again for two weeks
 const SECTORS = ['Technology', 'Professional services', 'Healthcare', 'Manufacturing', 'Retail and consumer', 'Construction and property', 'Education', 'Public sector', 'Not-for-profit or social enterprise', 'Financial services', 'Hospitality and leisure'];
 
@@ -95,16 +94,16 @@ async function alertOperator(origin, name, id, written) {
   if (!res.ok) throw new Error('The form answered ' + res.status);
 }
 
-async function clearUploads(id) {
-  const store = uploads(), { blobs } = await store.list();
-  const old = key => Date.now() - parseInt(key.split('/')[1]) > STALE;
-  await Promise.all(blobs.filter(b => b.key.startsWith(id + '/') || old(b.key)).map(b => store.delete(b.key)));
+// What the company uploaded, listed with its snapshot so the operator can open each one from the client list.
+async function library(id) {
+  const store = uploads(), { blobs } = await store.list({ prefix: id + '/' });
+  return Promise.all(blobs.map(async ({ key }) => ({ key, ...(await store.getMetadata(key))?.metadata })));
 }
 
 export default async (req, context) => {
   const d = await req.json().catch(() => null);
   if (!d || !goodId(d.id) || JSON.stringify(d).length > 30000) return;
-  const store = results(), entry = { saved: d.saved, contact: d.contact, at: new Date().toISOString() };
+  const store = results(), entry = { saved: d.saved, contact: d.contact, at: new Date().toISOString(), documents: await library(d.id) };
   const { modified } = await store.setJSON(d.id, { ...entry, status: 'working' }, { onlyIfNew: true });
   if (!modified) return; // already running or finished
 
@@ -114,11 +113,9 @@ export default async (req, context) => {
     const visitor = createHash('sha256').update(String(context?.ip)).digest('hex').slice(0, 16);
     if (await spentToday() >= DOLLARS_PER_DAY || !await underLimit(visitor, PER_VISITOR_PER_DAY) || !await underLimit('all', PER_DAY)) throw new Error('Daily limit reached');
 
-    const files = uploads(), { blobs } = await files.list({ prefix: d.id + '/' });
     const documents = [], unread = [];
-    for (const { key } of blobs) {
-      const { data, metadata } = await files.getWithMetadata(key, { type: 'arrayBuffer' });
-      const { name, kind } = metadata, id = `D${documents.length + 1}`;
+    for (const { key, name, kind } of entry.documents) {
+      const data = await uploads().get(key, { type: 'arrayBuffer' }), id = `D${documents.length + 1}`;
       try { documents.push({ id, name, kind, size: data.byteLength, content: toContent(name, `${id}. ${kind}`, new Uint8Array(data)) }); } catch (e) { unread.push(name); }
     }
 
@@ -136,6 +133,5 @@ export default async (req, context) => {
   } finally {
     await addSpend(dollars).catch(e => console.error('Could not record the cost:', e.message));
     await alertOperator(new URL(req.url).origin, String(d.saved?.org || 'No name given').slice(0, 100), d.id, written).catch(e => console.error('Could not send the alert:', e.message));
-    await clearUploads(d.id).catch(e => console.error('Could not clear uploads:', e.message));
   }
 };

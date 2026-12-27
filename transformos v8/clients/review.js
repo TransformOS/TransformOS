@@ -36,16 +36,16 @@ function put(target, path, value) {
 }
 
 function told() {
-  const { saved = {}, contact = {}, unread = [] } = client;
-  const rows = [['Sector', saved.sector], ['What it does', contact.what], ['People', saved.size], ['Turnover', contact.turnover], ['Ownership', contact.ownership], ['Biggest challenge', contact.challenge], ['Figures typed in', saved.s1 && `Sales ${saved.s1}, profit ${saved.p1}. Year before: sales ${saved.s0}, profit ${saved.p0}`], ['Documents sent', String(saved.files || 0)], ['Not used', unread.join(', ')],
+  const { saved = {}, contact = {}, unread = [], documents = [] } = client;
+  const rows = [['Sector', saved.sector], ['What it does', contact.what], ['People', saved.size], ['Turnover', contact.turnover], ['Ownership', contact.ownership], ['Biggest challenge', contact.challenge], ['Figures typed in', saved.s1 && `Sales ${saved.s1}, profit ${saved.p1}. Year before: sales ${saved.s0}, profit ${saved.p0}`], ['Not used', unread.join(', ')],
     ...QUESTIONS.map(q => [q.text, saved.ans?.[q.key] && `${saved.ans[q.key]} of 5`])];
-  return `<dl>${rows.filter(r => r[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  return `<dl>${rows.filter(r => r[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${documents.length ? `<h3>Their documents</h3><p>Only you can open these.</p>${documentList(documents)}` : ''}`;
 }
 
 function state() {
   const done = client.status === 'done', p = client.contact || {}, published = client.report.basis === 'published';
   $('state').textContent = done ? 'Approved. They can see it now' : 'Waiting for you';
-  $('advice').textContent = done && !p.email ? 'The links in their PDF now open this report on their own page.' : done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : `They can’t see this report until you approve it. Read it through, check the figures ${published ? 'against the published sources on the last page' : 'make sense against what they told us'}, and correct anything that is wrong.${published ? ' If you change anything here, save a new PDF to send.' : ''}`;
+  $('advice').textContent = done && !p.email ? 'The links in their PDF now open this report on their own page.' : done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : `They can’t see this report until you approve it. Read it through, check the figures ${published ? 'against the published sources on the last page' : `against what they told us${client.documents?.length ? ' and the documents they sent' : ''}`}, and correct anything that is wrong.${published ? ' If you change anything here, save a new PDF to send.' : ''}`;
   $('approve').hidden = done;
   $('email').hidden = !done || !p.email;
   $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent('Your Business Snapshot is ready')}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},

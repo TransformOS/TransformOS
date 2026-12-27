@@ -43,6 +43,10 @@
 .files{list-style:none}
 .files li{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--navy3);padding:.2rem .4rem .2rem 1.2rem;font-size:.92rem;color:var(--white);margin-top:2px}
 .files span{overflow-wrap:anywhere}
+.library{list-style:none}
+.library li{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem}
+.library button{background:none;border:0;padding:0;color:var(--gold2);min-height:44px;font:inherit;text-align:left;text-decoration:underline;overflow-wrap:anywhere;cursor:pointer}
+.library span{font-size:.88rem;color:var(--mist)}
 .files button{background:none;border:0;color:var(--gold2);min-height:44px;padding:0 .8rem;font-size:.9rem}
 .snap .more summary{font-size:1rem;letter-spacing:0;text-transform:none;font-weight:400}
 
@@ -215,3 +219,4 @@ button.leave{background:none;border:0;min-height:44px;cursor:pointer}
   .snap.portal{padding:0;max-width:none;min-height:0}
   #report{margin:0}
 }
+.client .remove summary{padding-inline:0}

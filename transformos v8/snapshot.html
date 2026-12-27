@@ -42,7 +42,7 @@
     <p class="note" id="return" hidden>Already have a snapshot? <a id="return-link" href="clients/">Open it</a></p>
   </div>
   <div>
-    <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Everything you share is confidential</b>We use it only to produce and check your snapshot. We never sell it or pass it on for marketing. Your documents are deleted from our system as soon as they have been read.</div></div>
+    <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Everything you share is confidential</b>We use it only for your snapshot and any work you go on to ask us for. We never sell it or pass it on for marketing. We keep it for 12 months, or for as long as you’re a client, and delete it sooner if you ask.</div></div>
     <a class="peek" href="clients/home.html#example"><img src="assets/example-snapshot.webp" width="900" height="560" alt="Three pages from an example Business Snapshot: the cover and the two Snapshot pages"><span class="note">From an example report. The company is made up.</span></a>
   </div>
 </div>
@@ -75,7 +75,7 @@
     <div><label class="drop" data-kind="Plan or other document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/></svg><span><b>Plans and anything else</b>Business plan, forecast, board paper</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
   </div>
   <p class="note">PDF, Word, PowerPoint, Excel, CSV or a picture. Up to 8 documents, 4MB each.</p>
-  <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Confidential</b>Your documents are read by our AI provider to write your snapshot, then deleted from our system. Please leave out personal details, such as individual salaries.</div></div>
+  <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Confidential</b>Your documents are read by our AI provider to write your snapshot. We then keep them privately for 12 months, or for as long as you’re a client, and delete them sooner if you ask. They never appear on your portal page. Please leave out personal details, such as individual salaries.</div></div>
   <details class="more" id="figures"><summary>No accounts to hand? Type in four figures</summary><div class="more-in">
     <p>Rough figures are fine, such as 850k or 2.4m. Use a minus sign for a loss.</p>
     <div class="g2">
@@ -120,32 +120,7 @@
 </section>
 
 
-<!-- Filled in and sent by snapshot.js. Netlify needs it here in the HTML to accept the submission. -->
-<form name="snapshot" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="lead" hidden>
-  <input type="hidden" name="form-name" value="snapshot">
-  <input type="hidden" name="subject" value="New business snapshot">
-  <input name="bot-field">
-  <input name="name">
-  <input name="email">
-  <input name="organisation">
-  <input name="sector">
-  <input name="people">
-  <input name="turnover">
-  <input name="stage">
-  <input name="ownership">
-  <input name="goal">
-  <input name="role">
-  <input name="what">
-  <textarea name="challenge"></textarea>
-  <input name="portal_code">
-  <input name="documents">
-  <input name="can_contact">
-  <input name="overall_score">
-  <input name="main_constraint">
-  <textarea name="answers"></textarea>
-</form>
-
-<!-- Sent by netlify/functions/snapshot-background.mjs when a report is waiting to be checked. Netlify needs it here too. -->
+<!-- Sent by netlify/functions/snapshot-background.mjs when a report is waiting to be checked. Netlify needs it here in the HTML to accept the submission. -->
 <form name="snapshot-check" method="POST" data-netlify="true" hidden>
   <input type="hidden" name="form-name" value="snapshot-check">
   <input name="subject">
