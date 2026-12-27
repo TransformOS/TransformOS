@@ -522,3 +522,6 @@ footer .nav-mark{width:190px}
 #about .section-title.wide{max-width:none}
 #about .section-title.wide{font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.25;text-wrap:balance}
 #about .intro-lead{font-size:1.35rem}
+.get-row{align-items:start}
+.get-row .case svg{max-width:480px}
+.get-row .case figcaption{text-align:center;margin-top:.7rem}
