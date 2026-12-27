@@ -1,4 +1,6 @@
 [build]
+  # Always build. Netlify's own "no content change" check has cancelled builds that did have changes.
+  ignore = "exit 1"
   publish = "."
   functions = "netlify/functions"
 
