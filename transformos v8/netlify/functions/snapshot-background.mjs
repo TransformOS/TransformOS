@@ -1,5 +1,6 @@
 // Free Business Snapshot: reads the answers and any documents, and writes the report.
-// Runs in the background (Netlify allows 15 minutes), and the page asks snapshot.mjs for the result.
+// Runs in the background (Netlify allows 15 minutes). The finished report has the status 'review', and the company
+// can't see it until the operator approves it in clients/review.html, which makes it 'done'.
 import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
 import { uploads, results, usage, findings, goodId } from '../lib/snapshot-store.mjs';
@@ -86,6 +87,14 @@ async function write(d, research, documents) {
   }
 }
 
+// Tells the operator a report is waiting, through a Netlify form, so it is emailed like every other form.
+async function alertOperator(origin, name, id, written) {
+  const res = await fetch(origin + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({
+    'form-name': 'snapshot-check', subject: written ? 'A snapshot is ready for you to check' : 'A snapshot could not be written', organisation: name, link: `${origin}/clients/${written ? 'review' : 'all'}.html${written ? '#' + id : ''}`
+  }) });
+  if (!res.ok) throw new Error('The form answered ' + res.status);
+}
+
 async function clearUploads(id) {
   const store = uploads(), { blobs } = await store.list();
   const old = key => Date.now() - parseInt(key.split('/')[1]) > STALE;
@@ -100,7 +109,7 @@ export default async (req, context) => {
   if (!modified) return; // already running or finished
 
   // Nothing may be thrown from here: Netlify would run the whole thing again.
-  let dollars = 0;
+  let dollars = 0, written = false;
   try {
     const visitor = createHash('sha256').update(String(context?.ip)).digest('hex').slice(0, 16);
     if (await spentToday() >= DOLLARS_PER_DAY || !await underLimit(visitor, PER_VISITOR_PER_DAY) || !await underLimit('all', PER_DAY)) throw new Error('Daily limit reached');
@@ -118,13 +127,15 @@ export default async (req, context) => {
     const answer = await write(d, research, documents);
     dollars += answer.dollars;
     const report = toReport(answer.result, { company: String(d.saved?.org || 'Your business').slice(0, 100), date: longDate(), research, documents: answer.documents });
-    await store.setJSON(d.id, { ...entry, status: 'done', report, unread: [...unread, ...answer.dropped], model: answer.model, dollars });
+    await store.setJSON(d.id, { ...entry, status: 'review', report, unread: [...unread, ...answer.dropped], model: answer.model, dollars });
+    written = true;
   } catch (e) {
     dollars += e.dollars || 0;
     console.error('Snapshot report failed:', e.message);
     await store.setJSON(d.id, { ...entry, status: 'failed', dollars }).catch(() => {});
   } finally {
     await addSpend(dollars).catch(e => console.error('Could not record the cost:', e.message));
+    await alertOperator(new URL(req.url).origin, String(d.saved?.org || 'No name given').slice(0, 100), d.id, written).catch(e => console.error('Could not send the alert:', e.message));
     await clearUploads(d.id).catch(e => console.error('Could not clear uploads:', e.message));
   }
 };

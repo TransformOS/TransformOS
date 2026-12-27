@@ -28,6 +28,7 @@ Last tidied: October 2026.
 | `clients/index.html` | Client | Enter portal code. `SNAP-` codes open `home.html`; all others open `portal.html` |
 | `clients/home.html` | Client | One client's portal: snapshot, journey, start the diagnostic |
 | `clients/all.html` | Kris (operator) | Every client A to Z, with stage, next step and private notes |
+| `clients/review.html` | Kris (operator) | Read, correct and approve one snapshot before the company sees it |
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
 
@@ -39,7 +40,7 @@ The public pages share `site.css` (all styles), `site.js` (menu, contact form) a
 
 There are two ways to make one:
 
-1. **On the website.** The client fills in `snapshot.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. It appears on their page in the client portal.
+1. **On the website.** The client fills in `snapshot.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. The report then waits in the client list until Kris approves it in `clients/review.html`; until then the server does not send it to the company. A `snapshot-check` form submission tells Kris one is waiting. After approval, the page prepares the email to the company for Kris to send.
 2. **By hand, for a listed company.** Put published facts into a data file shaped like `example.js`, with `basis: 'published'`, then run `node report/build.cjs data.cjs output-folder`. It makes a web page and a PDF, and prints how much space is left on each page. Kris checks every figure before it is sent.
 
 Each website report records what it cost in AI use, shown in the client list.
@@ -61,8 +62,8 @@ Each website report records what it cost in AI use, shown in the client list.
 | `publish-portal.js` | workspace | Marks a portal live and creates its portal code |
 | `get-portal.js` | client portal | Serves a published portal by portal code |
 | `snapshot.mjs` | snapshot, clients/home | Takes one uploaded document at a time; returns a saved snapshot by its code |
-| `snapshot-background.mjs` | snapshot | Reads the answers and documents with Claude and writes the report. Daily limits are at the top of the file |
-| `clients.mjs` | clients/all | The client list, behind `OPERATOR_PASSWORD` |
+| `snapshot-background.mjs` | snapshot | Reads the answers and documents with Claude and writes the report, which then waits for approval. Daily limits are at the top of the file |
+| `clients.mjs` | clients/all, clients/review | The client list, and checking and approving snapshots, behind `OPERATOR_PASSWORD` |
 | `ask.js` | workspace, client portal, BiF page | Ask-a-question panel (Claude) |
 
 ## The 8-stage engine
@@ -76,7 +77,7 @@ Model, length and web-search allowance per stage are set at the top of `run-stag
 - **Netlify Blobs**: snapshots and contact details (`snapshot-results`), Kris's notes (`client-notes`), and uploaded documents until they are read (`snapshot-uploads`), and sector research (`sector-research`). Stored in Frankfurt.
 - **Anthropic (Claude API)**: all analysis.
 - **Netlify environment variables** (values are stored in Netlify, never in this repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `OPERATOR_PASSWORD` (at least 12 characters; the client list stays off until it is set).
-- **Netlify Forms**: the `contact` and `snapshot` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `kris@transformos.co.uk`).
+- **Netlify Forms**: the `contact`, `snapshot` and `snapshot-check` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `kris@transformos.co.uk`).
 - Domain is registered at IONOS.
 
 ## How to change the site

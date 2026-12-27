@@ -185,10 +185,17 @@ function projectionWords(f, sales, costs) {
   return { p, head, why };
 }
 
-// Where the report has got to: being written, or a plain note if it didn't work.
+// Where the report has got to: being prepared, or a plain note if it didn't work.
 function progress(d) {
-  if (d.status === 'working') return `<div class="card wide key" role="status"><h2>${d.files ? 'Reading your documents' : 'Writing your snapshot'}<span class="dots"><i></i><i></i><i></i></span></h2><p>Your report will appear here by itself, usually within about five minutes. You can leave this page and come back with your code. Until then, here is what your own answers show.</p></div>`;
-  return '<div class="card wide key"><h2>Your report isn’t ready</h2><p>Something went wrong on our side. What your answers show is below. For your report, email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a> with your code.</p></div>';
+  if (d.status === 'failed') return '<div class="card wide key"><h2>Your report isn’t ready</h2><p>Something went wrong on our side. What your answers show is below. For your report, email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a> with your code.</p></div>';
+  return '<div class="card wide key" role="status"><h2>We’re preparing your report</h2><p>A person checks every report before you see it. We’ll email you when yours is ready, within one working day, and it will be here on this page. Keep your code to come back.</p><p>Until then, here is what your own answers show.</p></div>';
+}
+
+// Draws the finished report into the page's #report. It sits in its own shadow root, so its styles and the website's
+// can't affect each other. Needs report/report.js.
+function drawReport(d) {
+  const host = $('report'), root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<link rel="stylesheet" href="../report/report.css">${snapshotReport(d, { light: '../assets/logo-light.svg', dark: '../assets/logo.svg' })}`;
 }
 
 // Draws the scores page into the element given. Safe to call again.

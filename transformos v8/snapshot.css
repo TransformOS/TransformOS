@@ -118,18 +118,23 @@
 .card a:not(.btn-primary){color:var(--gold2)}
 
 
-/* while the report is being written */
+/* while the report is being prepared */
 .wide{grid-column:1/-1}
 .outlook{margin-top:1.8rem}
 .card h2+.outlook{margin-top:0}
 .proj+.note{margin-top:1.2rem}
-.dots{display:inline-flex;gap:5px;margin-left:.6rem}
-.dots i{width:7px;height:7px;border-radius:50%;background:var(--gold2);animation:pulse 1.4s ease-in-out infinite}
-.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 
 /* client portal page */
 .report-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;margin-bottom:1.6rem}
 .report-head .note{margin-top:.5rem}
+.check,.to-check{margin-bottom:1.6rem}
+.check .row{margin-top:1.2rem}
+.check button:disabled{opacity:.4;cursor:default}
+.to-check ul{list-style:none;padding:0;margin-top:.8rem;display:grid;gap:.5rem}
+.edits h3{margin:1.6rem 0 .8rem}
+.edits .f{margin-bottom:1rem}
+#edits+*{margin-top:0}
+.more.no-print{margin-bottom:1.2rem}
 #report{display:block;overflow-x:clip}
 .portal-name{font-size:.95rem;color:var(--mist);margin-right:auto;border-left:1px solid var(--border);padding-left:1.2rem}
 .leave{font-size:.9rem;color:var(--mist);white-space:nowrap}
@@ -170,8 +175,8 @@ button.leave{background:none;border:0;min-height:44px;cursor:pointer}
 .client-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 2.6rem;padding:.6rem 1.3rem 1.6rem}
 .client-in .f+.f{margin-top:1rem}
 .client-in .row{margin-top:1.2rem}
-.client dl div{border-top:1px solid rgba(184,196,208,.2);padding:.6rem 0;overflow-wrap:anywhere}
-.client dt{font-size:.88rem;color:var(--mist)}
+.client dl div,.more-in dl div{border-top:1px solid rgba(184,196,208,.2);padding:.6rem 0;overflow-wrap:anywhere}
+.client dt,.more-in dt{font-size:.88rem;color:var(--mist)}
 .client dd{color:var(--white);line-height:1.5}
 .client dd a{color:var(--gold2)}
 

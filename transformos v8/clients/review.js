@@ -1,0 +1,109 @@
+// Where the operator reads a finished snapshot, corrects it and approves it: clients/review.html#SNAP-....
+// The company can't see its report until then. netlify/functions/clients.mjs checks the password and holds the report back.
+
+const PASS = 'tos-clients', code = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+const PARTS = { // the report's data, in page order, by the title of the page it is on
+  Cover: ['company', 'strap', 'headline'], Snapshot: ['summary', 'kpis', 'good', 'bad', 'why', 'now'],
+  'The operating model today': ['tomTitle', 'tomIntro', 'tom', 'tomClose'], 'What is really driving it': ['driversTitle', 'driversIntro', 'drivers', 'not'],
+  'Coming over the hill': ['hillIntro', 'hill'], 'The numbers': ['numbersTitle', 'numbersIntro', 'figures'],
+  'Six views of the business': ['areasTitle', 'areas', 'connects'], 'If nothing changes': ['pathTitle', 'pathIntro', 'path'], Sources: ['sources']
+};
+const FIXED = ['src', 'summarySrc', 'id', 'url']; // these tie the text to its sources
+const NAMES = { today: 'Today, 0 to 5', needed: 'Needed, 1 to 5', level: 'Level, 1 to 5', tied: 'Cash tied up', net: 'Net cash', plans: 'In the plans', what: 'What', happening: 'What is happening', meaning: 'What it could mean', not: 'What it is not' };
+let client, edits = {};
+
+async function api(options = {}, query = '') {
+  const res = await fetch('/api/clients' + query, { cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', 'x-operator-password': encodeURIComponent(sessionStorage.getItem(PASS) || '') } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || 'That didn’t work. Please try again.');
+  return body;
+}
+
+// Every piece of text and every figure in the report, with its place in the data, such as drivers.0.title.
+function leaves(v, path, out = []) {
+  if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { if (!FIXED.includes(k)) leaves(x, `${path}.${k}`, out); });
+  else if (typeof v === 'number' || (typeof v === 'string' && v)) out.push([path, v]);
+  return out;
+}
+function label(path) {
+  const parts = path.split('.'), last = [...parts].reverse().find(p => !/^\d+$/.test(p)), n = parts.find(p => /^\d+$/.test(p));
+  const name = NAMES[last] || last.replace(/([A-Z])/g, ' $1').toLowerCase();
+  return `${n === undefined ? '' : +n + 1 + '. '}${name[0].toUpperCase()}${name.slice(1)}`;
+}
+function put(target, path, value) {
+  const keys = path.split('.'), last = keys.pop();
+  keys.reduce((o, k) => o[k], target)[last] = value;
+}
+
+function told() {
+  const { saved = {}, contact = {}, unread = [] } = client;
+  const rows = [['Sector', saved.sector], ['What it does', contact.what], ['People', saved.size], ['Turnover', contact.turnover], ['Ownership', contact.ownership], ['Biggest challenge', contact.challenge], ['Figures typed in', saved.s1 && `Sales ${saved.s1}, profit ${saved.p1}. Year before: sales ${saved.s0}, profit ${saved.p0}`], ['Documents sent', String(saved.files || 0)], ['Not used', unread.join(', ')],
+    ...QUESTIONS.map(q => [q.text, saved.ans?.[q.key] && `${saved.ans[q.key]} of 5`])];
+  return `<dl>${rows.filter(r => r[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+}
+
+function state() {
+  const done = client.status === 'done', p = client.contact || {};
+  $('state').textContent = done ? 'Approved. They can see it now' : 'Waiting for you';
+  $('advice').textContent = done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : 'They can’t see this report until you approve it. Read it through, check the figures make sense against what they told us, and correct anything that is wrong.';
+  $('approve').hidden = done;
+  $('email').hidden = !done || !p.email;
+  $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent('Your Business Snapshot is ready')}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},
+
+The Business Snapshot for ${client.name} is ready. You can read it here and save it as a PDF:
+${new URL('home.html#' + code, location.href)}
+
+Your private code is ${code}. Anyone with the code can open the page, so keep it safe.
+
+Kris Hicks
+Executive Director
+TransformOS
+07891 174550`)}`;
+}
+
+async function send(release) {
+  const buttons = [$('approve'), $('save')];
+  buttons.forEach(b => { b.disabled = true; });
+  $('error').textContent = '';
+  try {
+    client.status = (await api({ method: 'POST', body: JSON.stringify({ id: code, edits, release }) })).status;
+    edits = {};
+    $('saved').textContent = release ? '' : 'Saved';
+    state();
+  } catch (e) { $('error').textContent = e.message; $('save').disabled = !Object.keys(edits).length; }
+  $('approve').disabled = false;
+}
+
+let timer;
+$('edits').addEventListener('input', e => {
+  const path = e.target.dataset.path, number = e.target.type === 'number', value = number ? parseFloat(e.target.value) : e.target.value;
+  if (!path || (number && !Number.isFinite(value))) return;
+  edits[path] = value;
+  put(client.report, path, value);
+  $('save').disabled = false;
+  $('saved').textContent = 'You have changes to save';
+  clearTimeout(timer);
+  timer = setTimeout(() => drawReport(client.report), 500);
+});
+$('approve').onclick = () => send(true);
+$('save').onclick = () => send(false);
+$('pdf').onclick = () => print();
+addEventListener('beforeunload', e => { if (Object.keys(edits).length) e.preventDefault(); });
+addEventListener('hashchange', () => location.reload());
+
+(async () => {
+  if (!sessionStorage.getItem(PASS)) { location.replace('all.html#' + code); return; } // sign in there, then come back
+  try {
+    client = await api({}, '?id=' + encodeURIComponent(code));
+    $('who').textContent = client.name;
+    $('about').textContent = [client.contact?.who, client.contact?.role, client.contact?.email].filter(Boolean).join(', ');
+    $('told').innerHTML = told();
+    $('edits').innerHTML = '<p>The report below changes as you type. Save or approve to keep it.</p>' + Object.entries(PARTS).map(([title, keys]) => {
+      const fields = keys.flatMap(k => client.report[k] ? leaves(client.report[k], k) : []);
+      return fields.length ? `<h3>${title}</h3>` + fields.map(([p, v]) => `<label class="f">${esc(label(p))}${typeof v === 'number' ? `<input type="number" step="any" data-path="${p}" value="${v}">` : `<textarea rows="${Math.min(6, Math.ceil(v.length / 60))}" data-path="${p}">${esc(v)}</textarea>`}</label>`).join('') : '';
+    }).join('');
+    state();
+    drawReport(client.report);
+    $('message').hidden = true; $('page').hidden = false;
+  } catch (e) { $('message').textContent = e.message; }
+})();

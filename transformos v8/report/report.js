@@ -186,7 +186,7 @@ const snapshotReport = (() => {
       <div class="find"><p class="kick">What we found</p><p class="big">${esc(d.headline)}</p></div>
       <div class="foot"><span>${basis}</span><span>${esc(d.date)}</span></div></section>
 
-    ${page('The snapshot on one page', d.headline, `
+    ${page('Snapshot', d.headline, `
       <p class="intro">${esc(d.summary)}${src(d.summarySrc)}</p>
       ${d.kpis?.length ? `<div class="kpis n${d.kpis.length}">${d.kpis.map(k => `<div><strong>${esc(k.value)}</strong><span>${esc(k.text)}</span></div>`).join('')}</div>` : ''}
       <div class="two facts"><div class="up"><h3 class="sec">Working in its favour</h3>${facts(d.good || [])}</div><div class="dn"><h3 class="sec">Under pressure</h3>${facts(d.bad || [])}</div></div>
@@ -237,7 +237,7 @@ const snapshotReport = (() => {
       <div class="more">${NEXT.map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
       <h3 class="sec based">What this snapshot is based on, and what it is not</h3>
       <ol class="srcs all">${d.sources.map(s => { const url = /^https:\/\//.test(s.url || ''); return `<li>${url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">` : ''}${esc(s.text ?? s)}${url ? '</a>' : ''}</li>`; }).join('')}</ol><p class="small">Small numbers in the text point to this list.</p>
-      <div class="two about end"><div><p>${own ? 'It uses the answers and documents supplied to us, and published sources for what is happening outside. It has not been tested against anything else' : 'It uses published information only. No one at the company has been interviewed'}, so it may miss work already under way. Percentages are rounded. Where we infer rather than report, we say “suggests”, “could” or “likely”.</p><p>It is not investment advice, a valuation or an audit. ${own ? 'It was produced by TransformOS, an integrated AI operating system. Check it against what you know before you act on it.' : 'It was produced by TransformOS, an integrated AI operating system with a human in the loop.'}</p></div>
+      <div class="two about end"><div><p>${own ? 'It uses the answers and documents supplied to us, and published sources for what is happening outside. It has not been tested against anything else' : 'It uses published information only. No one at the company has been interviewed'}, so it may miss work already under way. Percentages are rounded. Where we infer rather than report, we say “suggests”, “could” or “likely”.</p><p>It is not investment advice, a valuation or an audit. It was produced by TransformOS, an integrated AI operating system with a human in the loop.</p></div>
       <div><p class="sign"><span><b>Kris Hicks</b></span><span>Executive Director</span><span><a href="https://transformos.co.uk">TransformOS</a><br>07891 174550</span></p></div></div>`)}</div>`;
   };
 })();

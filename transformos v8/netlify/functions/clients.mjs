@@ -1,5 +1,6 @@
-// The operator's list of every client, for clients/all.html. GET returns the list; PUT saves the
-// operator's stage, next step and notes for one client.
+// The operator's list of every client, for clients/all.html. GET returns the list, or one snapshot
+// with its report; POST corrects a report and approves it for the company to see; PUT saves the operator's
+// stage, next step and notes for one client.
 // The password is OPERATOR_PASSWORD in Netlify's environment variables. It is checked here, on the
 // server, because this returns every client's contact details.
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -32,11 +33,40 @@ async function companies() {
   return list.data.filter(c => c.company_name).map(c => ({ id: c.id, type: 'workspace', name: c.company_name, sector: c.sector, code: c.portal_live ? c.portal_code : null, at: c.created_at, done: done[c.id] || 0 }));
 }
 
+// Changes text and figures that are already in the report. Anything else asked for is ignored.
+const FIXED = ['src', 'summarySrc', 'id', 'url', 'basis'];
+function correct(report, edits) {
+  for (const [path, value] of Object.entries(edits && typeof edits === 'object' ? edits : {}).slice(0, 400)) {
+    const keys = path.split('.'), last = keys.pop();
+    if ([...keys, last].some(k => FIXED.includes(k))) continue;
+    const place = keys.reduce((o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : null, report);
+    if (!place || typeof place !== 'object' || !Object.hasOwn(place, last) || typeof place[last] !== typeof value) continue;
+    if (typeof value === 'string') place[last] = value.slice(0, 2000);
+    else if (Number.isFinite(value)) place[last] = keys[0] === 'figures' ? value : Math.round(Math.max(0, Math.min(5, value)));
+  }
+}
+
 export default async req => {
   const password = process.env.OPERATOR_PASSWORD || '';
   if (password.length < MIN_PASSWORD) return reply(503, { error: 'This page isn’t switched on yet. Its password still has to be set in Netlify.' });
   const given = decodeURIComponent(req.headers.get('x-operator-password') || '');
   if (!timingSafeEqual(hash(given), hash(password))) return reply(401, { error: 'That password isn’t right.' });
+
+  const one = new URL(req.url).searchParams.get('id');
+  if (req.method === 'GET' && one) {
+    const s = goodId(one) && await results().get(one, { type: 'json' });
+    if (!s?.report) return reply(404, { error: 'There is no finished report with that code.' });
+    return reply(200, { status: s.status, name: s.saved?.org || 'No name given', saved: s.saved, contact: s.contact, report: s.report, unread: s.unread });
+  }
+
+  if (req.method === 'POST') {
+    const d = await req.json().catch(() => null), store = results(), s = goodId(d?.id) && await store.get(d.id, { type: 'json' });
+    if (!s?.report) return reply(404, { error: 'There is no finished report with that code.' });
+    correct(s.report, d.edits);
+    if (d.release === true && s.status === 'review') { s.status = 'done'; s.approved = new Date().toISOString(); }
+    await store.setJSON(d.id, s);
+    return reply(200, { status: s.status });
+  }
 
   if (req.method === 'GET') {
     const store = notes(), missing = [];

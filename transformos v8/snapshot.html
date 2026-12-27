@@ -35,14 +35,15 @@
 <div class="screen intro" id="start">
   <div>
     <h1 class="hero-title" tabindex="-1">Get a free snapshot of your business</h1>
-    <p class="body-text">A report on your business, written for you in minutes: how it stands today, what is really driving it, what is coming over the hill, and where it leads if nothing changes.</p>
+    <p class="body-text">A report on your business, checked by a person before you see it: how it stands today, what is really driving it, what is coming over the hill, and where it leads if nothing changes.</p>
     <p class="body-text"><b class="tname">The more you share, the sharper it gets.</b> Answer the questions in about six minutes. Add your accounts, a company brochure or an organisation chart and the report goes deeper.</p>
+    <p class="body-text">You see your scores straight away. Your full report follows, within one working day.</p>
     <div class="row act"><button type="button" class="btn-primary" id="begin">Start my snapshot</button><a class="btn-secondary" href="clients/home.html#example">See an example</a></div>
     <p class="note" id="return" hidden>Already have a snapshot? <a id="return-link" href="clients/">Open it</a></p>
   </div>
   <div>
-    <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Everything you share is confidential</b>We use it only to produce your snapshot. We never sell it or pass it on for marketing. Your documents are deleted from our system as soon as they have been read.</div></div>
-    <a class="peek" href="clients/home.html#example"><img src="assets/example-snapshot.webp" width="900" height="560" alt="Three pages from an example Business Snapshot: the cover, the snapshot on one page, and Coming over the hill"><span class="note">From an example report. The company is made up.</span></a>
+    <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Everything you share is confidential</b>We use it only to produce and check your snapshot. We never sell it or pass it on for marketing. Your documents are deleted from our system as soon as they have been read.</div></div>
+    <a class="peek" href="clients/home.html#example"><img src="assets/example-snapshot.webp" width="900" height="560" alt="Three pages from an example Business Snapshot: the cover, Snapshot, and Coming over the hill"><span class="note">From an example report. The company is made up.</span></a>
   </div>
 </div>
 
@@ -105,14 +106,14 @@
 
 <form class="screen" id="details" novalidate hidden>
   <h1 class="hero-title" tabindex="-1">Where should we save your snapshot?</h1>
-  <p class="body-text">You get your own private page in the client portal, with a code to open it again whenever you like.</p>
+  <p class="body-text">You get your own private page in the client portal, with a code to open it again whenever you like. We’ll email you when your report is ready.</p>
   <div class="g2">
     <label class="f">Work email<input id="email" type="email" autocomplete="email" maxlength="120"></label>
     <label class="f">Your name (optional)<input id="who" autocomplete="name" maxlength="80"></label>
     <label class="f">Your role (optional)<input id="role" autocomplete="organization-title" maxlength="80"></label>
   </div>
   <label class="chk"><input type="checkbox" id="ok"><span>You can contact me about my results. This is optional: you get your snapshot either way.</span></label>
-  <p class="note">Your details, answers and documents are sent to TransformOS when you press the button, not before. Our AI provider then reads your answers and documents to write the report. See our <a href="privacy.html">privacy notice</a>.</p>
+  <p class="note">Your details, answers and documents are sent to TransformOS when you press the button, not before. Our AI provider then reads your answers and documents to write the report, and a person at TransformOS checks it. See our <a href="privacy.html">privacy notice</a>.</p>
   <p class="err" role="alert"></p>
   <div class="row"><button class="btn-primary" id="get">Get my snapshot</button><button type="button" class="btn-secondary" data-back>Back</button><span class="note" id="sending" role="status"></span></div>
 </form>
@@ -142,6 +143,14 @@
   <input name="overall_score">
   <input name="main_constraint">
   <textarea name="answers"></textarea>
+</form>
+
+<!-- Sent by netlify/functions/snapshot-background.mjs when a report is waiting to be checked. Netlify needs it here too. -->
+<form name="snapshot-check" method="POST" data-netlify="true" hidden>
+  <input type="hidden" name="form-name" value="snapshot-check">
+  <input name="subject">
+  <input name="organisation">
+  <input name="link">
 </form>
 
 <footer>
