@@ -14,7 +14,7 @@ async function snapshots() {
   const store = results(), { blobs } = await store.list();
   const all = await Promise.all(blobs.map(async ({ key }) => {
     const s = await store.get(key, { type: 'json' });
-    return s && { id: key, type: 'snapshot', name: s.saved?.org, code: key, at: s.at, status: s.status, saved: s.saved, contact: s.contact };
+    return s && { id: key, type: 'snapshot', name: s.saved?.org, code: key, at: s.at, status: s.status, dollars: s.dollars, saved: s.saved, contact: s.contact };
   }));
   return all.filter(Boolean);
 }

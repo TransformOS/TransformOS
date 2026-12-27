@@ -1,7 +1,7 @@
 // The client portal page for one organisation, opened with its private code: clients/home.html#SNAP-....
-// Shows the snapshot now. Later stages of the journey will open from here too.
+// Shows the snapshot report now. Later stages of the journey will open from here too.
 
-const EVERY = 4000, GIVE_UP = 10 * 60 * 1000; // how often to ask for the assessment, and for how long
+const EVERY = 5000, GIVE_UP = 14 * 60 * 1000; // how often to ask for the report, and for how long
 
 // Saved answers can come from anywhere, so only well-formed ones are drawn.
 function clean(d) {
@@ -9,15 +9,23 @@ function clean(d) {
   return ok ? d : null;
 }
 
+// The report sits in its own shadow root, so its styles and the website's can't affect each other.
+function showReport(d) {
+  const host = $('report'), root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<link rel="stylesheet" href="../report/report.css">${snapshotReport(d, { light: '../assets/logo-light.svg', dark: '../assets/logo.svg' })}`;
+  $('result').innerHTML = '';
+  $('report-head').hidden = false;
+  document.body.classList.add('has-report');
+}
+
 function show(d, first) {
   $('message').hidden = true;
+  $('stage1').textContent = d.report ? 'Complete' : d.status === 'working' ? 'Being written' : 'Report not ready';
   $('page').hidden = false;
-  result(d, $('result'));
-  const ai = d.ai?.status === 'done' ? d.ai.result : null;
-  if (ai?.questions?.length) {
-    $('q-title').textContent = 'Questions it would answer for you';
-    $('questions').innerHTML = ai.questions.map(q => `<li>${esc(q)}</li>`).join('');
-  }
+  if (d.report) {
+    showReport(d.report);
+    $('report-note').textContent = d.unread?.length ? `We couldn’t use ${d.unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : 'Written by AI from your answers and documents. Check it against what you know before you act on it.';
+  } else result(d, $('result'));
   if (first) scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -27,29 +35,39 @@ async function ask(code) {
   return res.json();
 }
 
-async function open(code) {
-  if (sessionStorage.getItem('tos-clients')) { $('leave').textContent = 'All clients'; $('leave').href = 'all.html'; }
-  if (code === 'EXAMPLE') {
-    $('code-box').hidden = true;
+function example() {
+  const script = document.createElement('script');
+  script.src = '../report/example.js';
+  script.onload = () => {
+    $('code-box').hidden = $('journey').hidden = $('next').hidden = true;
     $('leave').textContent = 'Back to the snapshot'; $('leave').href = '../snapshot.html';
-    return show(EXAMPLE, true);
-  }
+    show({ report: EXAMPLE_REPORT }, true);
+    $('report-title').textContent = 'Example Business Snapshot';
+    $('report-note').textContent = 'A made-up company. Yours is written from your own answers and documents.';
+  };
+  document.body.append(script);
+}
+
+async function open(code) {
+  if (code === 'EXAMPLE') return example();
+  if (sessionStorage.getItem('tos-clients')) { $('leave').textContent = 'All clients'; $('leave').href = 'all.html'; }
   $('code').textContent = code;
   // The browser that filled it in already has the answers, so the scores appear at once.
   const mine = load(), local = mine.code === code ? clean(mine) : null;
-  if (local) { show(local, true); if (local.ai?.status === 'done') return; }
+  if (local) { show(local, true); if (local.report) return; }
   else $('message').textContent = 'Opening your page';
 
   const started = Date.now();
   let shown = local;
   const check = async () => {
-    let reply;
-    try { reply = await ask(code); } catch (e) { reply = { status: 'waiting' }; }
-    const d = shown || clean(reply.saved);
-    if (!d && reply.status === 'waiting') { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.'; return; }
-    const done = ['done', 'failed'].includes(reply.status), late = Date.now() - started > GIVE_UP;
+    let reply = null;
+    try { reply = await ask(code); } catch (e) {} // no connection just now, so try again
+    const d = shown || clean(reply?.saved), late = Date.now() - started > GIVE_UP;
+    if (!d && reply?.status === 'waiting') { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.'; return; }
+    const done = ['done', 'failed'].includes(reply?.status);
     if (d && (done || late || !shown)) {
-      d.ai = done ? { status: reply.status, result: reply.result, unread: reply.unread } : { status: late ? 'failed' : 'working' };
+      d.status = done ? reply.status : late ? 'failed' : 'working';
+      if (reply?.report) { d.report = reply.report; d.unread = reply.unread; }
       show(d, !shown);
       shown = d;
       if (local && done) store(d);
@@ -62,6 +80,7 @@ async function open(code) {
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch (e) { getSelection().selectAllChildren($('code')); }
 };
+$('pdf').onclick = () => print();
 addEventListener('hashchange', () => location.reload());
 
 const code = decodeURIComponent(location.hash.slice(1)).toUpperCase();

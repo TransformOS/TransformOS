@@ -1,39 +1,87 @@
-// Free Business Snapshot: reads the answers and any documents, and writes the assessment.
+// Free Business Snapshot: reads the answers and any documents, and writes the report.
 // Runs in the background (Netlify allows 15 minutes), and the page asks snapshot.mjs for the result.
 import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
-import { uploads, results, usage, goodId } from '../lib/snapshot-store.mjs';
-import { SYSTEM, SCHEMA, describe } from '../lib/snapshot-ai.mjs';
+import { uploads, results, usage, findings, goodId } from '../lib/snapshot-store.mjs';
+import { SYSTEM, SCHEMA, RESEARCH_SCHEMA, researchPrompt, checkedResearch, describe, toReport, cost } from '../lib/snapshot-ai.mjs';
 import { toContent } from '../lib/read-office.mjs';
 
-// The page is public and each assessment costs money, so these limits cap the bill.
-const PER_DAY = 100;
-const PER_VISITOR_PER_DAY = 5;
+// The page is public and each report costs money, so these limits cap the bill.
+const PER_DAY = 40;
+const PER_VISITOR_PER_DAY = 3;
+const DOLLARS_PER_DAY = 25; // no new report starts once the day's reports have cost this much
 
 const MODELS = ['claude-opus-5-6', 'claude-opus-5']; // the second is used only if the first isn't available
 const STALE = 60 * 60 * 1000; // an upload whose snapshot never ran is deleted after an hour
+const FRESH = 14 * 24 * 60 * 60 * 1000; // research on a sector is used again for two weeks
+const SECTORS = ['Technology', 'Professional services', 'Healthcare', 'Manufacturing', 'Retail and consumer', 'Construction and property', 'Education', 'Public sector', 'Not-for-profit or social enterprise', 'Financial services', 'Hospitality and leisure'];
+
+const today = () => new Date().toISOString().slice(0, 10);
+const longDate = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 
 async function underLimit(name, limit) {
-  const store = usage(), key = `${new Date().toISOString().slice(0, 10)}/${name}`;
-  const used = +(await store.get(key) || 0);
+  const store = usage(), key = `${today()}/${name}`, used = +(await store.get(key) || 0);
   if (used >= limit) return false;
   await store.set(key, String(used + 1));
   return true;
 }
+const spentToday = async () => +(await usage().get(`${today()}/dollars`) || 0);
+const addSpend = async dollars => usage().set(`${today()}/dollars`, String(await spentToday() + dollars));
 
-async function ask(content) {
-  const claude = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, ...(process.env.ANTHROPIC_BASE_URL ? { baseURL: process.env.ANTHROPIC_BASE_URL } : {}) });
+// Sends one request and gives back its JSON answer, everything the AI returned, and what it cost.
+async function ask(request, schema) {
+  const claude = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: 9 * 60 * 1000, maxRetries: 1, ...(process.env.ANTHROPIC_BASE_URL ? { baseURL: process.env.ANTHROPIC_BASE_URL } : {}) });
   for (const model of MODELS) {
+    const messages = [...request.messages], content = [];
+    let dollars = 0;
     try {
-      const msg = await claude.messages.create({
-        model, max_tokens: 12000, system: SYSTEM,
-        output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
-        messages: [{ role: 'user', content }]
-      });
-      if (msg.stop_reason !== 'end_turn') throw new Error('Stopped early: ' + msg.stop_reason);
-      return { model, result: JSON.parse(msg.content.filter(b => b.type === 'text').map(b => b.text).join('')) };
+      for (let turn = 0; turn < 5; turn++) {
+        const msg = await claude.messages.create({ ...request, model, messages, output_config: { effort: 'medium', format: { type: 'json_schema', schema } } });
+        content.push(...msg.content);
+        dollars += cost(model, msg.usage);
+        if (msg.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: msg.content }); continue; } // a long search carries on where it stopped
+        if (msg.stop_reason !== 'end_turn') throw new Error('Stopped early: ' + msg.stop_reason);
+        return { model, content, dollars, result: JSON.parse(msg.content.filter(b => b.type === 'text').at(-1).text) };
+      }
+      throw new Error('The search did not finish');
     } catch (e) {
+      e.dollars = dollars;
       if (!(e instanceof Anthropic.NotFoundError) || model === MODELS.at(-1)) throw e;
+    }
+  }
+}
+
+// What is heading towards the sector. The search is told the sector and nothing else about the company.
+async function sectorResearch(chosen) {
+  const sector = SECTORS.includes(chosen) ? chosen : 'all sectors', store = findings(), key = sector.toLowerCase().replace(/[^a-z]+/g, '-');
+  const saved = await store.get(key, { type: 'json' });
+  if (saved && Date.now() - saved.at < FRESH) return { items: saved.items, dollars: 0 };
+  try {
+    const { result, content, dollars } = await ask({
+      max_tokens: 16000, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 8, user_location: { type: 'approximate', country: 'GB' } }],
+      messages: [{ role: 'user', content: researchPrompt(sector, longDate()) }]
+    }, RESEARCH_SCHEMA);
+    const items = checkedResearch(result.items, content);
+    if (items.length >= 5) { await store.setJSON(key, { at: Date.now(), items }); return { items, dollars }; }
+    return { items: saved?.items || items, dollars };
+  } catch (e) { // the report is still worth having without this page, or with older findings
+    console.error('Sector research failed:', e.message);
+    return { items: saved?.items || [], dollars: e.dollars || 0 };
+  }
+}
+
+// Writes the report. If the documents are too long to read together, the biggest is left out until they fit.
+async function write(d, research, documents) {
+  const left = [...documents], dropped = [];
+  for (;;) {
+    try {
+      const answer = await ask({ max_tokens: 32000, system: SYSTEM, messages: [{ role: 'user', content: [...left.flatMap(x => x.content), { type: 'text', text: describe(d, research, left) }] }] }, SCHEMA);
+      return { ...answer, documents: left, dropped };
+    } catch (e) {
+      if (!left.length || !(e instanceof Anthropic.BadRequestError || e.status === 413)) throw e;
+      const biggest = left.reduce((a, b) => b.size > a.size ? b : a);
+      left.splice(left.indexOf(biggest), 1);
+      dropped.push(biggest.name);
     }
   }
 }
@@ -52,23 +100,31 @@ export default async (req, context) => {
   if (!modified) return; // already running or finished
 
   // Nothing may be thrown from here: Netlify would run the whole thing again.
+  let dollars = 0;
   try {
     const visitor = createHash('sha256').update(String(context?.ip)).digest('hex').slice(0, 16);
-    if (!await underLimit(visitor, PER_VISITOR_PER_DAY) || !await underLimit('all', PER_DAY)) throw new Error('Daily limit reached');
+    if (await spentToday() >= DOLLARS_PER_DAY || !await underLimit(visitor, PER_VISITOR_PER_DAY) || !await underLimit('all', PER_DAY)) throw new Error('Daily limit reached');
 
     const files = uploads(), { blobs } = await files.list({ prefix: d.id + '/' });
     const documents = [], unread = [];
     for (const { key } of blobs) {
       const { data, metadata } = await files.getWithMetadata(key, { type: 'arrayBuffer' });
-      try { documents.push(...toContent(metadata.name, metadata.kind, new Uint8Array(data))); } catch (e) { unread.push(metadata.name); }
+      const { name, kind } = metadata, id = `D${documents.length + 1}`;
+      try { documents.push({ id, name, kind, size: data.byteLength, content: toContent(name, `${id}. ${kind}`, new Uint8Array(data)) }); } catch (e) { unread.push(name); }
     }
-    const note = documents.length ? 'Their documents are above.' : 'They supplied no documents.';
-    const { model, result } = await ask([...documents, { type: 'text', text: `${describe(d)}\n\n${note}` }]);
-    await store.setJSON(d.id, { ...entry, status: 'done', result, unread, model });
+
+    const { items: research, dollars: spent } = await sectorResearch(d.about?.Sector);
+    dollars += spent;
+    const answer = await write(d, research, documents);
+    dollars += answer.dollars;
+    const report = toReport(answer.result, { company: String(d.saved?.org || 'Your business').slice(0, 100), date: longDate(), research, documents: answer.documents });
+    await store.setJSON(d.id, { ...entry, status: 'done', report, unread: [...unread, ...answer.dropped], model: answer.model, dollars });
   } catch (e) {
-    console.error('Snapshot assessment failed:', e.message);
-    await store.setJSON(d.id, { ...entry, status: 'failed' }).catch(() => {});
+    dollars += e.dollars || 0;
+    console.error('Snapshot report failed:', e.message);
+    await store.setJSON(d.id, { ...entry, status: 'failed', dollars }).catch(() => {});
   } finally {
+    await addSpend(dollars).catch(e => console.error('Could not record the cost:', e.message));
     await clearUploads(d.id).catch(e => console.error('Could not clear uploads:', e.message));
   }
 };

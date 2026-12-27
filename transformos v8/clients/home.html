@@ -24,17 +24,15 @@
   <p id="message" role="status"></p>
 
   <div id="page" hidden>
-    <div class="res-logo"></div>
-
     <div class="code no-print" id="code-box">
       <div><b>Your private code</b><span id="code"></span></div>
       <p>Keep it safe. Choose Client Portal on our website and enter it to come back here at any time. Anyone with the code can see this page.</p>
       <button type="button" class="btn-secondary" id="copy">Copy code</button>
     </div>
 
-    <section class="journey no-print" aria-label="Your journey">
+    <section class="journey no-print" id="journey" aria-label="Your journey">
       <ol>
-        <li class="done"><b>Business Snapshot</b><span>Complete</span></li>
+        <li class="done"><b>Business Snapshot</b><span id="stage1">Complete</span></li>
         <li class="now"><b>Business Diagnostic</b><span>£250</span><a class="btn-primary" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic">Start my diagnostic</a></li>
         <li><b>Transformation Business Case</b><span>Follows your diagnostic</span></li>
       </ol>
@@ -46,17 +44,18 @@
       </ul></details>
     </section>
 
-    <div id="result"></div>
+    <div class="report-head no-print" id="report-head" hidden><div><h1 class="hero-title" tabindex="-1" id="report-title">Your Business Snapshot</h1><p class="note" id="report-note"></p></div><button type="button" class="btn-primary" id="pdf">Save as PDF</button></div>
+    <div id="report"></div>
+    <div id="result" class="no-print"></div>
 
-    <div class="card key next" id="next"><div class="split">
-      <div><h2>Next: find out why, and what to do about it</h2><p>This snapshot is a first look. The Business Diagnostic goes through your own data to show what to fix first and where you could grow.</p>
-        <p class="no-print"><a class="btn-primary" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic, £250">Start my diagnostic, £250</a></p></div>
-      <div><h3 id="q-title">What it covers</h3><ul class="next-list" id="questions"><li>Where the business is heading, worked out from your accounts</li><li>What to fix first</li><li>Where you could grow, and what each option is worth</li></ul></div></div></div>
+    <div class="card key next no-print" id="next"><h2>Next: find out why, and what to do about it</h2><p>This snapshot is a first look. The Business Diagnostic goes through your own data to show the quick wins, where you could grow, and the routes open to you.</p>
+      <p><a class="btn-primary" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic, £250">Start my diagnostic, £250</a></p></div>
   </div>
 </main>
 
 <script src="../site.js"></script>
 <script src="../snapshot-result.js"></script>
+<script src="../report/report.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

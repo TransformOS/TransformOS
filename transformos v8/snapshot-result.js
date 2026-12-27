@@ -1,8 +1,8 @@
-// Free Business Snapshot: the questions, the scoring and the results page.
+// Free Business Snapshot: the questions, the scoring and the scores page.
 // The twelve questions, five readiness checks and scoring come from the TransformOS Growth Check.
 // snapshot.js (the form) and clients/home.js (the client portal) both use this file.
-// Scores and the three-year sums are worked out here. The written assessment comes from the AI, in
-// netlify/functions/snapshot-background.mjs, and is added when it arrives.
+// The scores page is worked out here, and shows while the report is being written. The report itself comes
+// from netlify/functions/snapshot-background.mjs, is drawn by report/report.js, and takes its place.
 
 const $ = id => document.getElementById(id);
 const all = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -59,25 +59,6 @@ const GOALS = {
   invest: { name: 'Get ready for investment', kind: 'invest' }, exit: { name: 'Prepare for a sale or exit', kind: 'exit' }
 };
 
-// Made-up company, the same one as the worked example on the TransformOS page.
-const EXAMPLE = {
-  example: true, org: 'Example engineering firm', sector: 'Manufacturing', size: '26 to 50', goal: 'growth',
-  ans: { commercial0: 3, commercial1: 3, operational0: 2, operational1: 3, financial0: 4, financial1: 3, people0: 2, people1: 1, innovation0: 3, innovation1: 2, market0: 4, market1: 4 },
-  ready: [2, 1, 1, 0, 1], s1: '6m', p1: '500k', s0: '5.88m', p0: '597k', top: '25',
-  ai: {
-    status: 'done', result: {
-      headline: 'Customers trust you. The business behind that trust is running out of people.',
-      today: 'You win work on reputation and keep a good eye on cash. But decisions wait for a few people at the top, hiring is a struggle, and delivery depends on who is doing the job. You named slow quotes as your biggest challenge. Your organisation chart suggests why: every quote goes through two people.',
-      strengths: [{ title: 'A name people come back to', detail: 'Repeat customers bring in most of your sales, and they can say why they chose you.' }, { title: 'A clear view of cash', detail: 'You know where cash stands three months out. Many decisions are easier because of it.' }],
-      pressures: [{ title: 'Everything goes through two people', detail: 'Quotes, hiring and customer problems all wait for the same two directors.' }, { title: 'Costs are outpacing sales', detail: 'Sales grew by about 2% last year. Costs grew by about 4%.' }, { title: 'Nothing set aside for change', detail: 'You want to grow, but no time or money has been put behind it.' }],
-      documents: [{ title: 'Profit fell while sales rose', detail: 'Profit went from £597k to £500k on slightly higher sales. (Accounts)' }, { title: 'Eleven people report to one director', detail: 'That is likely to be where decisions get stuck. (Organisation chart)' }, { title: 'Maintenance is barely mentioned', detail: 'It is one line on page six, though you already do the work. (Company brochure)' }],
-      outlook: 'Carry on as you are and sales keep edging up while profit drains away. The two directors get busier, quotes get slower, and the good people below them see no room to move up. You would still be a respected firm in three years, but with little left to invest and few choices about what to do next.',
-      questions: ['Which customers and jobs make money, and which only keep you busy?', 'What would it take to get quotes out in three days without the directors?', 'How much is maintenance worth if you sold it on purpose?'],
-      figures: { sales_latest: 6000000, profit_latest: 500000, sales_previous: 5880000, profit_previous: 597000, source: 'Accounts' }
-    }
-  }
-};
-
 /* ---------- Saved in the visitor's browser ---------- */
 
 const KEY = 'tos-snapshot-2';
@@ -114,19 +95,14 @@ function money(v) {
 }
 
 // Works only from the visitor's own two years: how sales and costs moved, carried forward.
-// Figures the AI read from their accounts come first, then any they typed in.
 const LIMIT = 30; // most a yearly change can be carried forward, in per cent
 function readFigures(d) {
-  const read = d.ai?.status === 'done' && d.ai.result.figures;
-  const fromAccounts = read ? [read.sales_latest, read.profit_latest, read.sales_previous, read.profit_previous] : [];
-  const usable = ([s1, p1, s0, p0]) => [s1, p1, s0, p0].every(Number.isFinite) && s1 > 0 && s0 > 0 && p1 < s1 && p0 < s0;
-  const typed = [d.s1, d.p1, d.s0, d.p0].map(readMoney), accounts = usable(fromAccounts);
-  if (!accounts && !usable(typed)) return null;
-  const [s1, p1, s0, p0] = accounts ? fromAccounts : typed;
+  const [s1, p1, s0, p0] = [d.s1, d.p1, d.s0, d.p0].map(readMoney);
+  if (![s1, p1, s0, p0].every(Number.isFinite) || s1 <= 0 || s0 <= 0 || p1 >= s1 || p0 >= s0) return null;
   const change = (now, before) => (now / before - 1) * 100;
   const hold = v => Math.round(Math.max(-LIMIT, Math.min(LIMIT, v)) * 10) / 10;
   const sales = change(s1, s0), costs = change(s1 - p1, s0 - p0);
-  return { s1, p1, p0, sales: hold(sales), costs: hold(costs), source: accounts ? read.source : '', held: Math.abs(sales) > LIMIT || Math.abs(costs) > LIMIT };
+  return { s1, p1, p0, sales: hold(sales), costs: hold(costs), held: Math.abs(sales) > LIMIT || Math.abs(costs) > LIMIT };
 }
 const project = (f, sales, costs) => [1, 2, 3].map(n => f.s1 * (1 + sales / 100) ** n - (f.s1 - f.p1) * (1 + costs / 100) ** n);
 
@@ -209,21 +185,15 @@ function projectionWords(f, sales, costs) {
   return { p, head, why };
 }
 
-// The AI's part of the page: a waiting message, the assessment, or a plain note if it didn't work.
-function assessment(d) {
-  const ai = d.ai || {};
-  if (ai.status === 'working') return `<div class="card wide key" role="status"><h2>${d.files ? 'Reading your documents' : 'Writing your assessment'}<span class="dots"><i></i><i></i><i></i></span></h2><p>Your scores are ready below. Your written assessment will appear here, usually within a couple of minutes. You can leave this page and come back with your code.</p></div>`;
-  if (ai.status !== 'done') return ai.status === 'failed' ? '<div class="card wide"><h2>Your written assessment isn’t ready</h2><p>Something went wrong on our side. Your scores below are complete. For your written assessment, email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a> with your code.</p></div>' : '';
-  const r = ai.result, list = items => `<ul class="points">${(items || []).map(x => `<li><b>${esc(x.title)}</b>${esc(x.detail)}</li>`).join('')}</ul>`;
-  return `<div class="card wide key"><h2 class="lead">${esc(r.headline)}</h2><p class="today">${esc(r.today)}</p>
-      <div class="split sides"><div><h3>Working in your favour</h3>${list(r.strengths)}</div><div><h3>Under pressure</h3>${list(r.pressures)}</div></div></div>
-    ${r.documents?.length ? `<div class="card wide"><h2>What your documents show</h2><div class="docs">${r.documents.map(x => `<div><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p></div>`).join('')}</div></div>` : ''}
-    ${ai.unread?.length ? `<p class="note wide">We couldn’t read ${esc(ai.unread.join(', '))}. Saving it as a PDF usually fixes this.</p>` : ''}`;
+// Where the report has got to: being written, or a plain note if it didn't work.
+function progress(d) {
+  if (d.status === 'working') return `<div class="card wide key" role="status"><h2>${d.files ? 'Reading your documents' : 'Writing your snapshot'}<span class="dots"><i></i><i></i><i></i></span></h2><p>Your report will appear here by itself, usually within about five minutes. You can leave this page and come back with your code. Until then, here is what your own answers show.</p></div>`;
+  return '<div class="card wide key"><h2>Your report isn’t ready</h2><p>Something went wrong on our side. What your answers show is below. For your report, email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a> with your code.</p></div>';
 }
 
-// Draws the whole results page into the element given. Safe to call again when the assessment arrives.
+// Draws the scores page into the element given. Safe to call again.
 function result(d, into) {
-  const r = score(d), f = readFigures(d), level = LEVELS[Math.round(r.overall)], ai = d.ai?.status === 'done' ? d.ai.result : null;
+  const r = score(d), f = readFigures(d), level = LEVELS[Math.round(r.overall)];
   const about = [d.sector, d.size && d.size + ' people', GOALS[d.goal] && 'Aim: ' + GOALS[d.goal].name.toLowerCase()].filter(Boolean).map(esc).join(' · ');
   const lowQ = QUESTIONS.filter(q => q.area.k === r.low.k);
   const missing = READY.filter((x, i) => d.ready[i] === 0), partly = READY.filter((x, i) => d.ready[i] === 1);
@@ -232,16 +202,13 @@ function result(d, into) {
   const share = +d.top || 0;
   const customer = f && share >= 25 ? `<p><b class="tname">One customer matters a great deal.</b> Your biggest is worth ${share === 50 ? `more than ${money(f.s1 / 2)}` : `roughly ${money(f.s1 / 4)} to ${money(f.s1 / 2)}`} a year in sales. The projection assumes you keep them.</p>` : '';
   const pattern = `<div class="years">${r.low.years.map((t, i) => `<div><h3>Year ${i + 1}</h3><p>${t}</p></div>`).join('')}</div>`;
-  const outlook = ai ? `<p class="today">${esc(ai.outlook)}</p>`
-    : r.min >= 4 ? '<p>By your own scores there is no weak area pulling the business down. The risk is standing still while the market moves.</p>'
+  const outlook = r.min >= 4 ? '<p>By your own scores there is no weak area pulling the business down. The risk is standing still while the market moves.</p>'
     : `<p>This is the usual pattern when ${r.low.name.toLowerCase()} is left alone:</p>${pattern}`;
 
   into.innerHTML = `
-  <div class="res-head"><div><h1 class="hero-title" tabindex="-1">${d.example ? 'Example snapshot' : esc(d.org || 'Your business')}</h1>
-    <p class="note">${d.example ? 'A made-up engineering firm with 48 people and £6m turnover. All figures are illustrative.' : about}</p></div>
-    ${d.example ? '' : '<button type="button" class="btn-secondary no-print" id="pdf">Save as PDF</button>'}</div>
+  <div class="res-head"><div><h1 class="hero-title" tabindex="-1">${esc(d.org || 'Your business')}</h1><p class="note">${about}</p></div></div>
   <div class="cards">
-    ${assessment(d)}
+    ${progress(d)}
     <div class="card overall">${gauge(r.overall)}<h2>${headline}</h2></div>
     <div class="card radar">${radar(r)}</div>
 
@@ -255,19 +222,17 @@ function result(d, into) {
         <div class="sliders no-print"><p>Move these to see what a different path would do to profit.</p>
           <label>Sales, each year<output id="o-sales"></output><input type="range" id="r-sales" min="-${LIMIT}" max="${LIMIT}" step="0.1"></label>
           <label>Costs, each year<output id="o-costs"></output><input type="range" id="r-costs" min="-${LIMIT}" max="${LIMIT}" step="0.1"></label>
-          <button type="button" class="link" id="p-reset">Back to ${d.example ? 'the starting' : 'my own'} path</button></div></div>
-      <p class="note">This carries last year’s change in sales and costs forward for three years. It is simple arithmetic on two years of figures${f.source && !d.example ? ` (${esc(f.source)})` : ''}, not a forecast, and one unusual year will skew it.${f.held ? ` Changes above ${LIMIT}% a year are held at ${LIMIT}%.` : ''}</p>${customer}` : ''}
+          <button type="button" class="link" id="p-reset">Back to my own path</button></div></div>
+      <p class="note">This carries last year’s change in sales and costs forward for three years. It is simple arithmetic on two years of figures, not a forecast, and one unusual year will skew it.${f.held ? ` Changes above ${LIMIT}% a year are held at ${LIMIT}%.` : ''}</p>${customer}` : ''}
       <div class="outlook">${outlook}</div></div>
 
-    ${ai ? '' : `<div class="card wide"><h2>What your answers say together</h2><div class="finds">${findings(d, r).map(x => `<div><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div></div>`}
+    <div class="card wide"><h2>What your answers say together</h2><div class="finds">${findings(d, r).map(x => `<div><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div></div>
 
     <div class="card wide"><h2>${missing.length ? 'You are not ready to change yet' : partly.length ? 'You are nearly ready to change' : 'You are ready to change'}</h2>
       <ul class="five">${READY.map((x, i) => `<li class="v${d.ready[i]}"><b>${x[0]}</b><span>${READY_WORDS[d.ready[i]]}</span></li>`).join('')}</ul>
       <p>${missing.length ? missing.map(m => `Without ${m[2]}, expect ${m[3]}.`).join(' ') : partly.length ? `Strengthen ${names(partly)} before you start.` : 'All five conditions are in place. The question is where to aim the effort.'}</p></div>
-    ${ai && !d.example ? '<p class="note wide">The written assessment is produced by AI from your answers and documents. Check it against what you know before you act on it.</p>' : ''}
   </div>`;
 
-  if ($('pdf')) $('pdf').onclick = () => print();
   if (!f) return;
   const pct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
   const draw = () => {
@@ -278,6 +243,5 @@ function result(d, into) {
   const reset = () => { $('r-sales').value = f.sales; $('r-costs').value = f.costs; draw(); };
   $('r-sales').oninput = $('r-costs').oninput = draw;
   $('p-reset').onclick = reset;
-  onbeforeprint = reset; // the PDF always shows the visitor's own path
   reset();
 }

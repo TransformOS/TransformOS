@@ -21,11 +21,14 @@
 .intro .hero-title{margin-bottom:1.4rem;font-size:clamp(2.1rem,4.4vw,3.4rem)}
 
 /* confidentiality promise */
+.listed{border-left:3px solid var(--gold2);padding-left:1rem;color:var(--mist);line-height:1.55}
+.listed b{color:var(--white);font-weight:500}
 .promise{display:flex;gap:1rem;border:1px solid var(--gold2);background:rgba(232,180,84,.06);padding:1.1rem 1.3rem;color:var(--mist);font-size:.95rem;line-height:1.55}
 .promise b{display:block;color:var(--white);font-weight:500;font-size:1.05rem;margin-bottom:.2rem}
 .promise svg{width:28px;height:28px;flex:none;color:var(--gold2)}
-.peek{margin-top:1.2rem}
-.peek .note{text-align:center;margin-top:1rem}
+.peek{display:block;text-decoration:none;margin-top:1.4rem}
+.peek img{display:block;width:100%;height:auto}
+.peek .note{display:block;text-align:center;margin-top:.6rem}
 .act+.note{margin-top:1.4rem}
 
 /* documents */
@@ -64,7 +67,6 @@
 /* result */
 .res-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;margin-bottom:1.8rem}
 .res-head .note{margin-top:.5rem}
-.res-logo{display:none}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
 .card{background:var(--navy2);border:1px solid var(--bdim);padding:clamp(1.4rem,3vw,2.2rem);color:var(--mist);min-width:0}
 .card.wide{grid-column:1/-1}
@@ -116,15 +118,8 @@
 .card a:not(.btn-primary){color:var(--gold2)}
 
 
-/* written assessment */
+/* while the report is being written */
 .wide{grid-column:1/-1}
-.card .lead{font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.15;max-width:22em}
-.today{font-size:1.08rem;line-height:1.75;color:var(--cream);max-width:46em}
-.sides{margin-top:1.8rem}
-.points{list-style:none}
-.points li{border-top:1px solid rgba(184,196,208,.2);padding:.8rem 0;line-height:1.55}
-.points b{display:block;color:var(--white);font-weight:500}
-.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.6rem 2.4rem}
 .outlook{margin-top:1.8rem}
 .card h2+.outlook{margin-top:0}
 .proj+.note{margin-top:1.2rem}
@@ -133,6 +128,9 @@
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 
 /* client portal page */
+.report-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;margin-bottom:1.6rem}
+.report-head .note{margin-top:.5rem}
+#report{display:block;overflow-x:clip}
 .portal-name{font-size:.95rem;color:var(--mist);margin-right:auto;border-left:1px solid var(--border);padding-left:1.2rem}
 .leave{font-size:.9rem;color:var(--mist);white-space:nowrap}
 .leave:hover{color:var(--gold2)}
@@ -184,6 +182,7 @@ button.leave{background:none;border:0;min-height:44px;cursor:pointer}
   .code{grid-template-columns:minmax(0,1fr) auto}.code p{grid-column:1/-1;grid-row:2}
   .journey ol{grid-template-columns:minmax(0,1fr)}
   .snap{padding:6.5rem 1.1rem 4rem}
+  #report{margin:0 -1.1rem}
   .intro,.cards,.split,.years,.proj{grid-template-columns:minmax(0,1fr)}
   .intro{gap:2.4rem}
   .years{gap:1.3rem}
@@ -199,22 +198,11 @@ button.leave{background:none;border:0;min-height:44px;cursor:pointer}
   .picks{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Save as PDF: two clean pages on white */
+/* Save as PDF: the report on its own, one A4 page to a sheet. Its own styles are in report/report.css */
 @media print{
-  @page{size:A4;margin:12mm}
-  :root{--navy:#fff;--navy2:#fff;--navy3:#FBF6EC;--white:#0D1B2A;--cream:#0D1B2A;--mist:#33475B;--gold2:#A06F12;--bdim:#CBD3DB}
-  body::before,nav,footer,.snap-bar,.no-print{display:none!important}
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{font-size:12px;line-height:1.5;background:#fff}
-  .snap{padding:0;max-width:none}
-  .res-logo{display:block;width:170px;filter:none;background:#0D1B2A url(assets/logo.svg) center/82% no-repeat;height:44px}
-  .cards{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .card{padding:14px 16px;break-inside:avoid}
-  .card h2{font-size:19px;margin-bottom:6px}.card h3{font-size:15px}
-  .snap .hero-title{font-size:26px}
-  .overall svg{max-width:190px}.radar svg{max-width:280px}
-  .years,.split{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.split{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .card .lead{font-size:22px}.today{font-size:12px}
-  .proj{grid-template-columns:minmax(0,420px)}
-  .five{grid-template-columns:repeat(5,minmax(0,1fr))}.five li{display:block;border:1px solid var(--bdim);padding:7px 9px;font-size:11px}
+  @page{size:A4;margin:0}
+  html,body{background:none!important}
+  body::before,nav,footer,#message,.no-print{display:none!important}
+  .snap.portal{padding:0;max-width:none;min-height:0}
+  #report{margin:0}
 }

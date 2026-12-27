@@ -1,5 +1,5 @@
 // Free Business Snapshot. POST takes one uploaded file at a time; GET gives back
-// a saved snapshot, and its assessment once that is ready, to anyone who has its private code.
+// a saved snapshot, and its report once that is ready, to anyone who has its private code.
 // Contact details are left out: only netlify/functions/clients.mjs returns those.
 import { uploads, results, goodId, reply } from '../lib/snapshot-store.mjs';
 import { ALLOWED, extension } from '../lib/read-office.mjs';
@@ -13,7 +13,7 @@ export default async req => {
 
   if (req.method === 'GET') {
     const saved = await results().get(id, { type: 'json' });
-    return reply(200, saved ? { status: saved.status, saved: saved.saved, result: saved.result, unread: saved.unread } : { status: 'waiting' });
+    return reply(200, saved ? { status: saved.status, saved: saved.saved, report: saved.report, unread: saved.unread } : { status: 'waiting' });
   }
   if (req.method !== 'POST') return reply(405, { error: 'Method not allowed' });
 

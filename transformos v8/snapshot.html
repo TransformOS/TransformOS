@@ -35,26 +35,27 @@
 <div class="screen intro" id="start">
   <div>
     <h1 class="hero-title" tabindex="-1">Get a free snapshot of your business</h1>
-    <p class="body-text">See how the business stands today, what is holding it back, and where it is heading if nothing changes.</p>
-    <p class="body-text"><b class="tname">The more you share, the sharper it gets.</b> Answer the questions in about six minutes. Add your accounts, a company brochure or an organisation chart and the assessment goes deeper.</p>
+    <p class="body-text">A report on your business, written for you in minutes: how it stands today, what is really driving it, what is coming over the hill, and where it leads if nothing changes.</p>
+    <p class="body-text"><b class="tname">The more you share, the sharper it gets.</b> Answer the questions in about six minutes. Add your accounts, a company brochure or an organisation chart and the report goes deeper.</p>
     <div class="row act"><button type="button" class="btn-primary" id="begin">Start my snapshot</button><a class="btn-secondary" href="clients/home.html#example">See an example</a></div>
     <p class="note" id="return" hidden>Already have a snapshot? <a id="return-link" href="clients/">Open it</a></p>
   </div>
   <div>
     <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Everything you share is confidential</b>We use it only to produce your snapshot. We never sell it or pass it on for marketing. Your documents are deleted from our system as soon as they have been read.</div></div>
-    <div class="card peek" id="peek"></div>
+    <a class="peek" href="clients/home.html#example"><img src="assets/example-snapshot.webp" width="900" height="560" alt="Three pages from an example Business Snapshot: the cover, the snapshot on one page, and Coming over the hill"><span class="note">From an example report. The company is made up.</span></a>
   </div>
 </div>
 
 <form class="screen" id="about" novalidate hidden>
   <h1 class="hero-title" tabindex="-1">Tell us about the business</h1>
   <label class="f">Organisation<input id="org" autocomplete="organization" maxlength="100"></label>
+  <label class="f">What does it do, and for whom? (optional)<input id="what" autocomplete="off" maxlength="200"></label>
   <div class="g2">
     <label class="f">Sector<select id="sector"><option value="">Choose one</option><option>Technology</option><option>Professional services</option><option>Healthcare</option><option>Manufacturing</option><option>Retail and consumer</option><option>Construction and property</option><option>Education</option><option>Public sector</option><option>Not-for-profit or social enterprise</option><option>Financial services</option><option>Hospitality and leisure</option><option>Other</option></select></label>
-    <label class="f">Annual turnover<select id="turnover"><option value="">Choose one</option><option>Under £500k</option><option>£500k to £1m</option><option>£1m to £3m</option><option>£3m to £10m</option><option>£10m to £25m</option><option>£25m to £50m</option><option>Over £50m</option></select></label>
-    <label class="f">People employed<select id="size"><option value="">Choose one</option><option>1 to 10</option><option>11 to 25</option><option>26 to 50</option><option>51 to 100</option><option>101 to 250</option><option>More than 250</option></select></label>
+    <label class="f">Annual turnover<select id="turnover"><option value="">Choose one</option><option>Under £500k</option><option>£500k to £1m</option><option>£1m to £3m</option><option>£3m to £10m</option><option>£10m to £25m</option><option>£25m to £50m</option><option>£50m to £100m</option><option>Over £100m</option></select></label>
+    <label class="f">People employed<select id="size"><option value="">Choose one</option><option>1 to 10</option><option>11 to 25</option><option>26 to 50</option><option>51 to 100</option><option>101 to 250</option><option>251 to 1,000</option><option>More than 1,000</option></select></label>
     <label class="f">Business stage<select id="stage"><option value="">Choose one</option><option>Start-up (0 to 2 years)</option><option>Early growth (2 to 5 years)</option><option>Scaling</option><option>Established</option><option>Turnaround</option><option>Preparing for exit</option></select></label>
-    <label class="f">Ownership<select id="ownership"><option value="">Choose one</option><option>Owner-managed</option><option>Family business</option><option>Partnership</option><option>Backed by private equity or venture capital</option><option>Board governed</option><option>Public sector or charity</option></select></label>
+    <label class="f">Ownership<select id="ownership"><option value="">Choose one</option><option>Owner-managed</option><option>Family business</option><option>Partnership</option><option>Backed by private equity or venture capital</option><option>Board governed</option><option>Listed company</option><option>Public sector or charity</option></select></label>
   </div>
   <fieldset><legend>What matters most right now?</legend><div class="picks" id="goals"></div></fieldset>
   <label class="f">Your biggest challenge, in your own words (optional)<textarea id="challenge" rows="4" maxlength="1000"></textarea></label>
@@ -65,6 +66,7 @@
 <form class="screen" id="documents" novalidate hidden>
   <h1 class="hero-title" tabindex="-1">The more you share, the sharper it gets</h1>
   <p class="body-text">Add whatever you have to hand. Accounts make the biggest difference: they show where profit is heading. All of this is optional.</p>
+  <p class="listed" id="listed" hidden><b>Your company is listed.</b> Please add published documents only, such as your annual report. Leave out anything the market has not been told.</p>
   <div class="drops">
     <div><label class="drop" data-kind="Accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span><b>Accounts</b>Profit and loss, management accounts, balance sheet</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
     <div><label class="drop" data-kind="Company brochure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span><b>Company brochure</b>Brochures, pitch decks, what you tell customers</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
@@ -110,7 +112,7 @@
     <label class="f">Your role (optional)<input id="role" autocomplete="organization-title" maxlength="80"></label>
   </div>
   <label class="chk"><input type="checkbox" id="ok"><span>You can contact me about my results. This is optional: you get your snapshot either way.</span></label>
-  <p class="note">Your details, answers and documents are sent to TransformOS when you press the button, not before. Our AI provider then reads your answers and documents to write the assessment. See our <a href="privacy.html">privacy notice</a>.</p>
+  <p class="note">Your details, answers and documents are sent to TransformOS when you press the button, not before. Our AI provider then reads your answers and documents to write the report. See our <a href="privacy.html">privacy notice</a>.</p>
   <p class="err" role="alert"></p>
   <div class="row"><button class="btn-primary" id="get">Get my snapshot</button><button type="button" class="btn-secondary" data-back>Back</button><span class="note" id="sending" role="status"></span></div>
 </form>
@@ -132,6 +134,7 @@
   <input name="ownership">
   <input name="goal">
   <input name="role">
+  <input name="what">
   <textarea name="challenge"></textarea>
   <input name="portal_code">
   <input name="documents">

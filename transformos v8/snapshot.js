@@ -1,7 +1,7 @@
 // The free Business Snapshot form (snapshot.html). Questions and scoring are in snapshot-result.js.
 // Nothing leaves the browser until the visitor asks for their snapshot. Then, in this order:
 //   1. each document goes to netlify/functions/snapshot.mjs
-//   2. the answers go to netlify/functions/snapshot-background.mjs, which writes the assessment
+//   2. the answers go to netlify/functions/snapshot-background.mjs, which writes the report
 //   3. contact details, answers and the private code go through the hidden "snapshot" form (Netlify Forms)
 //   4. the visitor is taken to their client portal page, clients/home.html, where the result appears.
 
@@ -47,7 +47,7 @@ addEventListener('keydown', e => {
 
 /* ---------- Form screens ---------- */
 
-const FIELDS = ['org', 'sector', 'turnover', 'size', 'stage', 'ownership', 'challenge', 's1', 'p1', 's0', 'p0', 'top', 'email', 'who', 'role'];
+const FIELDS = ['org', 'sector', 'turnover', 'what', 'size', 'stage', 'ownership', 'challenge', 's1', 'p1', 's0', 'p0', 'top', 'email', 'who', 'role'];
 const FIGURES = ['s1', 'p1', 's0', 'p0'];
 
 $('goals').innerHTML = Object.entries(GOALS).map(([k, g]) => `<button type="button" data-k="${k}">${g.name}</button>`).join('');
@@ -121,7 +121,7 @@ const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] != null && o[
 function brief(d) {
   const r = score(d), figures = FIGURES.every(i => d[i]);
   return {
-    about: { Sector: d.sector, Turnover: d.turnover, 'People employed': d.size, Stage: d.stage, Ownership: d.ownership, 'What matters most': GOALS[d.goal].name, 'Share of sales from biggest customer': d.top ? all(`#top option[value="${d.top}"]`)[0].textContent : 'Not given' },
+    about: { Sector: d.sector, ...(d.what && { 'What it does': d.what }), Turnover: d.turnover, 'People employed': d.size, Stage: d.stage, Ownership: d.ownership, 'What matters most': GOALS[d.goal].name, 'Share of sales from biggest customer': d.top ? all(`#top option[value="${d.top}"]`)[0].textContent : 'Not given' },
     challenge: d.challenge,
     scores: Object.fromEntries(r.areas.map(a => [a.name, a.v])),
     answers: Object.fromEntries(QUESTIONS.map(q => [q.text, `${d.ans[q.key]} of 5. ${q.answers[d.ans[q.key] - 1]}`])),
@@ -130,25 +130,25 @@ function brief(d) {
   };
 }
 
-// Sends the documents and answers, and starts the assessment.
-async function startAssessment(d) {
+// Sends the documents and answers, and starts the report.
+async function startReport(d) {
   for (const [i, { kind, file }] of files.entries()) {
     $('sending').textContent = `Sending document ${i + 1} of ${files.length}`;
     const res = await fetch('/api/snapshot?' + new URLSearchParams({ id: d.code, name: file.name, kind }), { method: 'POST', body: file });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'The document didn’t send');
   }
-  $('sending').textContent = 'Starting your assessment';
+  $('sending').textContent = 'Starting your report';
   const saved = pick(d, ['org', 'sector', 'size', 'goal', 'ans', 'ready', 's1', 'p1', 's0', 'p0', 'top']);
-  const contact = { ...pick(d, ['who', 'role', 'email', 'turnover', 'stage', 'ownership', 'challenge']), ok: !!d.ok };
+  const contact = { ...pick(d, ['who', 'role', 'email', 'turnover', 'stage', 'ownership', 'what', 'challenge']), ok: !!d.ok };
   const res = await fetch('/.netlify/functions/snapshot-background', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.code, saved: { ...saved, files: files.length }, contact, ...brief(d) }) });
-  if (!res.ok) throw new Error('The assessment didn’t start');
+  if (!res.ok) throw new Error('The report didn’t start');
 }
 
 async function sendDetails(d) {
   const r = score(d), e = $('lead').elements;
   const values = {
     name: d.who, role: d.role, email: d.email, organisation: d.org, sector: d.sector, people: d.size, turnover: d.turnover, stage: d.stage, ownership: d.ownership,
-    goal: GOALS[d.goal].name, challenge: d.challenge, can_contact: d.ok ? 'Yes' : 'No', portal_code: d.code, documents: files.length,
+    goal: GOALS[d.goal].name, what: d.what, challenge: d.challenge, can_contact: d.ok ? 'Yes' : 'No', portal_code: d.code, documents: files.length,
     overall_score: r.overall.toFixed(1) + ' out of 5', main_constraint: r.low.name,
     answers: [...QUESTIONS.map(q => `${q.text} ${d.ans[q.key]}/5: ${q.answers[d.ans[q.key] - 1]}`), ...READY.map((x, i) => `${x[0]}: ${READY_WORDS[d.ready[i]]}`)].join('\n')
   };
@@ -163,8 +163,8 @@ async function finish() {
   button.disabled = true;
   S.code = makeCode(); S.files = files.length; // a new code each time, so an earlier snapshot is never overwritten
   try {
-    await startAssessment(S);
-    S.ai = { status: 'working' };
+    await startReport(S);
+    S.status = 'working'; delete S.report;
   } catch (e) {
     $('sending').textContent = ''; button.disabled = false;
     error.textContent = `${e.message}. Please check your connection and try again.`;
@@ -180,7 +180,7 @@ const CHECKS = {
   about: () => !$('org').value.trim() ? 'Please add the name of your organisation.' : !S.goal && 'Choose what matters most, so the results fit your plans.',
   documents: () => {
     const given = FIGURES.filter(i => $(i).value.trim());
-    return given.length && (given.length < 4 ? 'Add all four figures, or clear them.' : !readFigures({ ...S, ai: null }) && 'Please check your figures. Sales must be above zero, and profit must be less than sales.');
+    return given.length && (given.length < 4 ? 'Add all four figures, or clear them.' : !readFigures(S) && 'Please check your figures. Sales must be above zero, and profit must be less than sales.');
   },
   ready: () => { const left = READY.filter((x, i) => S.ready[i] == null).length; return left && `${left} still to answer.`; },
   details: () => (!$('email').value.trim() || !$('email').checkValidity()) && 'Please add a valid email address.'
@@ -195,10 +195,12 @@ all('.snap form').forEach(form => form.addEventListener('submit', e => {
 all('.snap form').forEach(form => form.addEventListener('input', () => { all('.err', form)[0].textContent = ''; }));
 all('[data-back]').forEach(b => b.onclick = () => go(S.step - 1));
 
+const listed = () => { $('listed').hidden = S.ownership !== 'Listed company'; };
+$('ownership').addEventListener('input', listed);
 $('begin').onclick = () => go(1);
-$('peek').innerHTML = `<div class="radar">${radar(score(EXAMPLE))}</div><p class="note">Example: engineering firm, 48 people. Illustrative figures.</p>`;
 if (S.code) { $('return').hidden = false; $('return-link').href = 'clients/home.html#' + S.code; }
 
 fill();
+listed();
 showFiles();
 go(S.step < SCREENS.length ? S.step : 0, false);

@@ -31,7 +31,18 @@ Last tidied: October 2026.
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
 
-The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot-result.js` holds the snapshot questions, scoring and results page, and `snapshot.js` runs the form; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all nine.
+The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot-result.js` holds the snapshot questions, scoring and the scores page shown while the report is written, and `snapshot.js` runs the form; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all nine.
+
+## The snapshot report (`transformos v8/report/`)
+
+`report.js` turns one set of data into the report, and `report.css` is its design. The website and any report made by hand use the same two files. `example.js` is the made-up example, and shows the shape of the data.
+
+There are two ways to make one:
+
+1. **On the website.** The client fills in `snapshot.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. It appears on their page in the client portal.
+2. **By hand, for a listed company.** Put published facts into a data file shaped like `example.js`, with `basis: 'published'`, then run `node report/build.cjs data.cjs output-folder`. It makes a web page and a PDF, and prints how much space is left on each page. Kris checks every figure before it is sent.
+
+Each website report records what it cost in AI use, shown in the client list.
 
 ## Server functions (`transformos v8/netlify/functions/`)
 
@@ -50,7 +61,7 @@ The public pages share `site.css` (all styles), `site.js` (menu, contact form) a
 | `publish-portal.js` | workspace | Marks a portal live and creates its portal code |
 | `get-portal.js` | client portal | Serves a published portal by portal code |
 | `snapshot.mjs` | snapshot, clients/home | Takes one uploaded document at a time; returns a saved snapshot by its code |
-| `snapshot-background.mjs` | snapshot | Reads the answers and documents with Claude and writes the assessment. Daily limits are at the top of the file |
+| `snapshot-background.mjs` | snapshot | Reads the answers and documents with Claude and writes the report. Daily limits are at the top of the file |
 | `clients.mjs` | clients/all | The client list, behind `OPERATOR_PASSWORD` |
 | `ask.js` | workspace, client portal, BiF page | Ask-a-question panel (Claude) |
 
@@ -62,7 +73,7 @@ Model, length and web-search allowance per stage are set at the top of `run-stag
 ## Services and settings
 
 - **Supabase**: database tables `companies`, `transformation_stages`, `documents`, `company_models`, `access_codes`, `usage_log`. Storage bucket `company-documents`. Auth for client logins.
-- **Netlify Blobs**: snapshots and contact details (`snapshot-results`), Kris's notes (`client-notes`), and uploaded documents until they are read (`snapshot-uploads`). Stored in Frankfurt.
+- **Netlify Blobs**: snapshots and contact details (`snapshot-results`), Kris's notes (`client-notes`), and uploaded documents until they are read (`snapshot-uploads`), and sector research (`sector-research`). Stored in Frankfurt.
 - **Anthropic (Claude API)**: all analysis.
 - **Netlify environment variables** (values are stored in Netlify, never in this repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `OPERATOR_PASSWORD` (at least 12 characters; the client list stays off until it is set).
 - **Netlify Forms**: the `contact` and `snapshot` forms. Submissions are kept under Forms in Netlify and emailed to the address set in Forms > Submission notifications (should be `kris@transformos.co.uk`).

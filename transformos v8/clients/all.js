@@ -24,7 +24,8 @@ function facts(c) {
     const r = score(c.saved);
     if (r.overall) rows.push(['Snapshot score', `${r.overall.toFixed(1)} out of 5. Main constraint: ${r.low.name.toLowerCase()}`]);
   } catch (e) {} // no usable answers
-  if (c.status === 'failed') rows.push(['Written assessment', 'Did not complete']);
+  if (c.status === 'failed') rows.push(['Report', 'Did not complete']);
+  if (c.dollars) rows.push(['Cost to produce', `$${c.dollars.toFixed(2)} of AI use`]);
   if (c.type === 'workspace') rows.push(['Progress', `${c.done} of 8 stages complete`]);
   if (p.challenge) rows.push(['Biggest challenge', esc(p.challenge)]);
   const about = [c.saved?.sector || c.sector, c.saved?.size && c.saved.size + ' people', p.turnover, p.stage, p.ownership].filter(Boolean).map(esc).join(' · ');
