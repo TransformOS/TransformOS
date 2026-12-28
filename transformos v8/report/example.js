@@ -197,8 +197,8 @@ const EXAMPLE_REPORT = {
 // The answers and figures behind the example Snapshot, as the form saves them.
 const EXAMPLE_SNAPSHOT = {
  org: EXAMPLE_REPORT.company, sector: 'Manufacturing', turnover: '£50m to £100m', size: '251 to 1,000', ownership: 'Listed company', goal: 'growth', at: '2026-12-27',
- s1: '84.3m', p1: '4.6m', s0: '82.1m', p0: '6.2m', top: '10',
- ans: { commercial0: 3, commercial1: 3, operational0: 2, operational1: 3, financial0: 4, financial1: 2, people0: 3, people1: 3, innovation0: 2, innovation1: 3, market0: 4, market1: 4 }
+ s1: '84.3m', p1: '4.6m', s0: '82.1m', p0: '6.2m', top: '10', staff: '412', wages: '15.2m', left: '74',
+ ans: { commercial0: 3, commercial1: 3, operational0: 2, operational1: 3, financial0: 4, financial1: 2, people0: 3, people1: 3, innovation0: 2, innovation1: 3, market0: 4, market1: 4, strategy0: 3, governance0: 4, culture0: 2 }
 };
 
 if (typeof module === 'object') module.exports = EXAMPLE_REPORT;

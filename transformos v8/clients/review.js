@@ -37,7 +37,7 @@ function put(target, path, value) {
 
 function told() {
   const { saved = {}, contact = {}, unread = [], documents = [] } = client;
-  const rows = [['Sector', saved.sector], ['What it does', contact.what], ['People', saved.size], ['Turnover', saved.turnover || contact.turnover], ['Ownership', saved.ownership || contact.ownership], ['Biggest challenge', contact.challenge], ['Figures typed in', saved.s1 && `Sales ${saved.s1}, profit ${saved.p1}. Year before: sales ${saved.s0}, profit ${saved.p0}`], ['Wage bill', saved.wages && `${saved.wages} for ${saved.staff} people`], ['People helped', saved.people], ['Not used', unread.join(', ')],
+  const rows = [['Sector', saved.sector], ['What it does', contact.what], ['People', saved.size], ['Turnover', saved.turnover || contact.turnover], ['Ownership', saved.ownership || contact.ownership], ['Biggest challenge', contact.challenge], ['Figures typed in', saved.s1 && `Sales ${saved.s1}, profit ${saved.p1}. Year before: sales ${saved.s0}, profit ${saved.p0}`], ['Wage bill', saved.wages && `${saved.wages} for ${saved.staff} people`], ['People who left', saved.left], ['People helped', saved.people], ['Not used', unread.join(', ')],
     ...QUESTIONS.map(q => [q.text, saved.ans?.[q.key] && `${saved.ans[q.key]} of 5`])];
   return `<dl>${rows.filter(r => r[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${documents.length ? `<h3>Their documents</h3><p>Only you can open these.</p>${documentList(documents)}` : ''}`;
 }

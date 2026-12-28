@@ -45,8 +45,8 @@ addEventListener('keydown', e => {
 
 /* ---------- Form screens ---------- */
 
-const FIELDS = ['org', 'sector', 'turnover', 'size', 'stage', 'ownership', 's1', 'p1', 's0', 'p0', 'top', 'staff', 'wages', 'people', 'email', 'who', 'role'];
-const FIGURES = ['s1', 'p1', 's0', 'p0'], COUNTS = ['staff', 'people'], AMOUNTS = [...FIGURES, 'wages', ...COUNTS];
+const FIELDS = ['org', 'sector', 'turnover', 'size', 'stage', 'ownership', 's1', 'p1', 's0', 'p0', 'top', 'staff', 'wages', 'left', 'people', 'email', 'who', 'role'];
+const FIGURES = ['s1', 'p1', 's0', 'p0'], COUNTS = ['staff', 'left', 'people'], AMOUNTS = [...FIGURES, 'wages', ...COUNTS];
 
 $('goals').innerHTML = Object.entries(GOALS).map(([k, g]) => `<button type="button" data-k="${k}">${g.name}</button>`).join('');
 
@@ -115,7 +115,8 @@ const CHECKS = {
     if (given.length && given.length < 4) return 'Add all four figures, or clear them.';
     if (given.length && !readFigures(S)) return 'Please check your figures. The first of each pair must be above zero, and more than the second.';
     if (['staff', 'wages', 'people'].some(i => $(i).value.trim() && !(readMoney($(i).value) > 0))) return 'Please check the number of people and the wage bill, or clear them.';
-    return !!$('staff').value.trim() !== !!$('wages').value.trim() && 'Add both the number of people and the wage bill, or neither.';
+    if ($('left').value.trim() && !(readMoney($('left').value) >= 0)) return 'Please check the number of people who left, or clear it.';
+    return $('wages').value.trim() && !$('staff').value.trim() && 'Add the number of people you employ, or clear the wage bill.';
   },
   details: () => (!$('email').value.trim() || !$('email').checkValidity()) && 'Please add a valid email address.'
 };

@@ -98,6 +98,27 @@ const store = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch
 
 /* ---------- Scoring ---------- */
 
+// The TransformOS score, out of 10. The same sums as a snapshot run by hand, so change both together: scoring-method/score.cjs
+// in the project's files. Every answer is a level from 1 to 5. An area scores the average of its answers, times two. Each half,
+// the operating model and the six views, is the average of its areas, and the score is the average of the halves. Everything
+// counts equally. "could" is the same again with every answer below 4 raised to 4. Round only when showing a number.
+const DIMENSIONS = { // each part of the operating model, and the questions that cover it
+  'Strategy and direction': ['strategy0'], 'Operating model and structure': ['people0'], 'Processes and capabilities': ['operational0'],
+  'People and organisation': ['people1', 'operational1'], 'Technology and data': ['innovation1'], 'Governance and controls': ['governance0'],
+  'Culture and behaviours': ['culture0'], 'Customer experience': ['commercial1'], 'Commercial performance': ['commercial0', 'financial1'],
+  'Financial sustainability': ['financial0'], 'Innovation and future readiness': ['innovation0']
+};
+function transformScore(ans) {
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const item = (name, keys) => {
+    const known = keys.map(k => ans[k]).filter(Boolean); // older records have no answer for some
+    return known.length ? { name, today: mean(known) * 2, could: mean(known.map(v => Math.max(v, 4))) * 2 } : { name };
+  };
+  const half = items => { const known = items.filter(i => i.today); return { items, today: mean(known.map(i => i.today)), could: mean(known.map(i => i.could)) }; };
+  const model = half(Object.entries(DIMENSIONS).map(([name, keys]) => item(name, keys))), views = half(AREAS.map(a => item(a.name, [a.k + 0, a.k + 1])));
+  return { model, views, today: (model.today + views.today) / 2, could: (model.could + views.could) / 2 };
+}
+
 function score(d) {
   const areas = AREAS.map(a => ({ ...a, v: (d.ans[a.k + 0] + d.ans[a.k + 1]) / 2 }));
   const values = areas.map(a => a.v), min = Math.min(...values), max = Math.max(...values);

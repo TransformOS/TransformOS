@@ -24,8 +24,8 @@ function facts(c) {
   if (p.email) rows.push(['Contact', `${[p.who, p.role].filter(Boolean).map(esc).join(', ')} <a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`]);
   if (c.contact) rows.push(['Happy to be contacted', p.ok ? 'Yes' : 'No']);
   try {
-    const r = score(c.saved);
-    if (r.overall) rows.push(['Snapshot score', `${r.overall.toFixed(1)} out of 5. Main constraint: ${r.low.name.toLowerCase()}`]);
+    const T = c.saved.ans && transformScore(c.saved.ans);
+    if (T?.today) rows.push(['TransformOS score', `${T.today.toFixed(1)} out of 10 today, ${T.could.toFixed(1)} could be. Weakest view: ${score(c.saved).low.name.toLowerCase()}`]);
   } catch (e) {} // no usable answers
   if (c.type === 'snapshot') rows.push(['Business Insight', REPORT[progressOf(c)]]);
   if (c.dollars) rows.push(['Cost of the Insight', `$${c.dollars.toFixed(2)} of AI use`]);
