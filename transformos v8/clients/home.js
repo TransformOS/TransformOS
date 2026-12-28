@@ -1,6 +1,7 @@
 // The client portal page for one organisation, opened with its private code: clients/home.html#SNAP-....
-// The Business Snapshot is worked out here from the saved answers. The Business Insight, once the operator has approved it,
-// comes from the server. Later stages of the journey will open from here too.
+// The TransformOS Snapshot is worked out here from the saved answers. The TransformOS Insight, once the operator has approved it,
+// comes from the server. A company can start its Insight once the server says it is open; until then the buttons lead to
+// the order link, or to the enquiry form while payments are off. Later stages of the journey will open from here too.
 
 const EVERY = 60 * 1000, FOR = 2 * 60 * 60 * 1000; // while an Insight is being prepared: how often to look for it, and for how long
 let client, showing;
@@ -9,30 +10,33 @@ let client, showing;
 const clean = d => d && CORE.every(q => [1, 2, 3, 4, 5].includes(d.ans?.[q.key])) ? d : null;
 
 function show(which) {
-  const { saved, status, report, unread, code } = client, insight = 'insight.html#' + code, asked = status !== 'snapshot';
+  const { saved, status, report, unread, code } = client, insight = 'insight.html#' + code, asked = status !== 'snapshot', start = !asked && client.open;
   showing = which;
   $('message').hidden = true;
   $('page').hidden = false;
-  if (which === 'insight') drawReport(report); else drawSnapshot(saved, asked ? '' : insight);
-  $('report-title').textContent = `Your Business ${which === 'insight' ? 'Insight' : 'Snapshot'}`;
+  if (which === 'insight') drawReport(report); else drawSnapshot(saved, asked ? '' : start ? insight : $('buy-insight').getAttribute('href'));
+  $('report-title').textContent = `Your TransformOS ${which === 'insight' ? 'Insight' : 'Snapshot'}`;
   $('report-note').textContent = which === 'insight' ? (unread?.length ? `We couldn’t use ${unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : `Written by TransformOS from ${report.basis === 'published' ? 'published information' : 'your answers and documents'}, and checked by a person before you saw it.`)
-    : asked && !report && status !== 'failed' ? 'We’re preparing your Business Insight. A person checks every one, and we’ll email you when yours is ready, within one working day.'
-    : status === 'failed' ? 'Something went wrong on our side with your Business Insight. Email kris@transformos.co.uk with your code and we’ll put it right.'
+    : asked && !report && status !== 'failed' ? 'We’re preparing your TransformOS Insight. A person checks every one, and we’ll email you when yours is ready, within one working day.'
+    : status === 'failed' ? 'Something went wrong on our side with your TransformOS Insight. Email kris@transformos.co.uk with your code and we’ll put it right.'
     : 'Worked out from your own answers and figures.';
 
   $('stage-snapshot').hidden = !clean(saved); // a company whose Insight was made from published information has no Snapshot
   $('see-snapshot').hidden = !report || which === 'snapshot';
   $('see-insight').hidden = !report || which === 'insight';
   $('stage-insight').className = report ? 'done' : 'now';
-  $('stage2').textContent = report ? 'Ready' : status === 'failed' ? 'Not ready' : asked ? 'Being prepared' : 'Free';
-  $('stage-diagnostic').className = report ? 'now' : '';
-  $('get-insight').hidden = $('next-insight').hidden = asked;
+  $('stage2').textContent = report ? 'Ready' : status === 'failed' ? 'Not ready' : asked ? 'Being prepared' : start ? 'Ready to start' : '£250';
+  $('stage-case').className = report ? 'now' : '';
+  $('get-insight').hidden = $('next-insight').hidden = !start;
+  $('buy-insight').hidden = $('next-buy').hidden = asked || start;
   $('get-insight').href = $('next-insight').href = insight;
-  $('next-diagnostic').hidden = !report;
+  $('ask-case').hidden = $('next-case').hidden = !report;
   $('next').hidden = asked && !report;
-  $('next-title').textContent = report ? 'Next: the full picture, from your own data' : 'Next: the answers for your own business';
-  $('next-text').textContent = report ? 'Your Insight says what needs to change. The Business Diagnostic goes through your own data to show the quick wins, where you could grow, and the routes open to you.' : 'Your Snapshot shows where you’re heading and what the difference is worth. Your Business Insight says what to change, why, and what leaving it alone would cost.';
+  $('next-title').textContent = report ? 'Next: the plan to make it happen' : 'Next: how to get there';
+  $('next-text').textContent = report ? 'Your Insight says what needs to change. The Transformation Business Case turns it into a roadmap, a target operating model and a costed case your board can decide on.' : 'Your Snapshot shows where you’re heading and what the difference is worth. Your TransformOS Insight is the full diagnostic, and shows you how to get there: your strategic opportunities, operational excellence and the options open to you.';
 }
+// The report is drawn apart from the page, so its button is told here which product the enquiry form should choose.
+$('report').addEventListener('click', e => { if (e.composedPath()[0].closest?.('.who .btn') && !client.open) try { sessionStorage.setItem('product', 'diagnostic'); } catch (err) {} });
 $('see-snapshot').onclick = () => { show('snapshot'); $('report-title').focus(); };
 $('see-insight').onclick = () => { show('insight'); $('report-title').focus(); };
 
@@ -42,7 +46,8 @@ async function ask(code) {
   return res.json();
 }
 
-// clients/home.html#example is a made-up Snapshot, and #example-insight a made-up Insight.
+// clients/home.html#example is a made-up Snapshot, and #example-insight the parked report that the Insight will
+// be built from, which no page links to.
 function example(which) {
   const script = document.createElement('script');
   script.src = '../report/example.js';
@@ -51,8 +56,8 @@ function example(which) {
     show(which);
     $('code-box').hidden = $('journey').hidden = $('next').hidden = true;
     $('leave').textContent = 'Back to the snapshot'; $('leave').href = '../snapshot.html';
-    $('report-title').textContent = `Example Business ${which === 'insight' ? 'Insight' : 'Snapshot'}`;
-    $('report-note').innerHTML = which === 'insight' ? 'A made-up company. Yours is written from your own answers and documents. <a href="#example">See its Snapshot</a>' : 'A made-up company. Yours is worked out from your own answers and figures. <a href="#example-insight">See an example Insight</a>';
+    $('report-title').textContent = `Example TransformOS ${which === 'insight' ? 'Insight' : 'Snapshot'}`;
+    $('report-note').innerHTML = which === 'insight' ? 'A made-up company. Yours is written from your own answers and documents. <a href="#example">See its Snapshot</a>' : 'A made-up company. Yours is worked out from your own answers and figures.';
   };
   document.body.append(script);
 }
@@ -76,7 +81,7 @@ async function open(code) {
       const saved = clean(reply.saved);
       if (!saved && !reply.report) $('message').textContent = 'This page isn’t ready yet. Please come back to it later.';
       else if (client?.status === 'working' && reply.status === 'snapshot') return setTimeout(check, EVERY); // just asked for, and not started yet
-      else if (!client || client.status !== reply.status) {
+      else if (!client || client.status !== reply.status || !!client.open !== !!reply.open) {
         const had = client?.report;
         client = { ...reply, saved: saved && { ...saved, at: reply.at }, code };
         show(reply.report && !had ? 'insight' : showing || 'snapshot');

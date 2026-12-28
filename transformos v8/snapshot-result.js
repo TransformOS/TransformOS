@@ -1,4 +1,4 @@
-// The questions and scoring behind the free Business Snapshot and Business Insight, used by the forms and the client portal.
+// The questions and scoring behind the TransformOS Snapshot and Insight, used by the forms and the client portal.
 // The first twelve questions, five readiness checks and scoring come from the TransformOS Growth Check.
 // The Snapshot itself is worked out and drawn by report/snapshot.js, and the Insight by report/report.js.
 
@@ -157,7 +157,7 @@ function readFigures(d) {
 /* ---------- Drawing a report on the page ---------- */
 
 // Draws a report into the page's #report. It sits in its own shadow root, so its styles and the website's can't affect
-// each other. drawReport shows a Business Insight and needs report/report.js; drawSnapshot needs report/snapshot.js.
+// each other. drawReport shows a TransformOS Insight and needs report/report.js; drawSnapshot needs report/snapshot.js.
 const LOGOS = { light: '../assets/logo-light.svg', dark: '../assets/logo.svg' };
 const drawReport = d => draw('report', insightReport(d, LOGOS));
 const drawSnapshot = (d, next) => draw('snapshot', snapshotPages(d, LOGOS, next));

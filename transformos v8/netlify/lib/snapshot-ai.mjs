@@ -1,4 +1,4 @@
-// What the AI is asked for in the free Business Insight, and how its answer becomes the report.
+// What the AI is asked for in the TransformOS Insight, and how its answer becomes the report.
 // Used by functions/snapshot-background.mjs. There are two separate requests:
 //   1. research(): what is heading towards this sector, from a web search. It is told the sector only,
 //      never the company's name, answers or documents, so nothing confidential reaches a search engine.
@@ -114,7 +114,7 @@ export const SCHEMA = object({
   })
 });
 
-export const SYSTEM = `You write the TransformOS Business Insight, a report for the chief executive or chair of a business, and their board. They have answered a short set of questions and may have supplied accounts, brochures, plans or an organisation chart. They have already seen a two-page Snapshot of where profit is heading and where it could be. This report gives them the answers. It must be good enough to put in front of a board: a sharp, honest picture of the business today, what is really driving it, what is coming, and where it leads if nothing changes. It should tell them something they had not put into words.
+export const SYSTEM = `You write the TransformOS TransformOS Insight, a report for the chief executive or chair of a business, and their board. They have answered a short set of questions and may have supplied accounts, brochures, plans or an organisation chart. They have already seen a short Snapshot, with a score, of where profit is heading and where it could be. This report gives them the answers. It must be good enough to put in front of a board: a sharp, honest picture of the business today, what is really driving it, what is coming, and where it leads if nothing changes. It should tell them something they had not put into words.
 
 How to write
 - British English. Plain, direct and calm. Full sentences. No jargon, buzzwords, flattery or long dashes.

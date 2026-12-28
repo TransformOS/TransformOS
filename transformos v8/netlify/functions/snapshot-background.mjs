@@ -1,9 +1,9 @@
-// Free Business Insight, asked for by a company that already has its Snapshot: reads its answers, figures and any
+// TransformOS Insight, asked for by a company that already has its Snapshot: reads its answers, figures and any
 // documents, and writes the report.
 // Runs in the background (Netlify allows 15 minutes). The finished report has the status 'review', and the company
 // can't see it until the operator approves it in clients/review.html, which makes it 'done'.
 import Anthropic from '@anthropic-ai/sdk';
-import { uploads, results, usage, findings, goodId, today, underLimit, visitor, alertOperator } from '../lib/snapshot-store.mjs';
+import { uploads, results, usage, findings, goodId, today, underLimit, visitor, alertOperator, canStartInsight } from '../lib/snapshot-store.mjs';
 import { SYSTEM, SCHEMA, RESEARCH_SCHEMA, researchPrompt, checkedResearch, describe, toReport, cost } from '../lib/snapshot-ai.mjs';
 import { toContent } from '../lib/read-office.mjs';
 
@@ -90,6 +90,7 @@ export default async (req, context) => {
   if (!d || !goodId(d.id) || JSON.stringify(d).length > 30000) return;
   const store = results(), found = goodId(d.id) && await store.getWithMetadata(d.id, { type: 'json' }), before = found?.data;
   if (before?.status !== 'snapshot') return; // no Snapshot yet, or its Insight is already running or finished
+  if (!await canStartInsight(d.id)) return; // not built, or not bought yet
   // The time it was asked for replaces the time of the Snapshot, so everything is kept for the full period from here.
   const text = (v, max) => String(v || '').slice(0, max);
   const entry = { saved: { ...before.saved, ready: Array.isArray(d.readiness) ? d.readiness.slice(0, 5) : [] }, contact: { ...before.contact, what: text(d.what, 200), challenge: text(d.challenge, 1000) }, at: new Date().toISOString(), documents: await library(d.id) };
@@ -116,10 +117,10 @@ export default async (req, context) => {
     written = true;
   } catch (e) {
     dollars += e.dollars || 0;
-    console.error('Business Insight failed:', e.message);
+    console.error('TransformOS Insight failed:', e.message);
     await store.setJSON(d.id, { ...entry, status: 'failed', dollars }).catch(() => {});
   } finally {
     await addSpend(dollars).catch(e => console.error('Could not record the cost:', e.message));
-    await alertOperator(new URL(req.url).origin, written ? 'A Business Insight is ready for you to check' : 'A Business Insight could not be written', text(before.saved.org, 100) || 'No name given', written ? '/clients/review.html#' + d.id : '/clients/all.html').catch(e => console.error('Could not send the alert:', e.message));
+    await alertOperator(new URL(req.url).origin, written ? 'A TransformOS Insight is ready for you to check' : 'A TransformOS Insight could not be written', text(before.saved.org, 100) || 'No name given', written ? '/clients/review.html#' + d.id : '/clients/all.html').catch(e => console.error('Could not send the alert:', e.message));
   }
 };

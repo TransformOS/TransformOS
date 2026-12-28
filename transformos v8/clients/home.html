@@ -32,10 +32,9 @@
 
     <section class="journey no-print" id="journey" aria-label="Your journey">
       <ol>
-        <li class="done" id="stage-snapshot"><b>Business Snapshot</b><span>Ready</span><button type="button" class="link" id="see-snapshot" hidden>Read it</button></li>
-        <li class="now" id="stage-insight"><b>Business Insight</b><span id="stage2">Free</span><button type="button" class="link" id="see-insight" hidden>Read it</button><a class="btn-primary" id="get-insight">Get my Insight</a></li>
-        <li id="stage-diagnostic"><b>Business Diagnostic</b><span>£250</span><a class="btn-primary" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic">Start my diagnostic</a></li>
-        <li><b>Transformation Business Case</b><span>Follows your diagnostic</span></li>
+        <li class="done" id="stage-snapshot"><b>TransformOS Snapshot</b><span>Ready</span><button type="button" class="link" id="see-snapshot" hidden>Read it</button></li>
+        <li class="now" id="stage-insight"><b>TransformOS Insight</b><span id="stage2">£250</span><button type="button" class="link" id="see-insight" hidden>Read it</button><a class="btn-primary" id="get-insight" hidden>Start my Insight</a><a class="btn-primary" id="buy-insight" href="../contact.html" data-product="diagnostic" data-pay-label="Get my Insight">Get my Insight</a></li>
+        <li id="stage-case"><b>Transformation Business Case</b><span>Follows your Insight</span><a class="btn-primary" id="ask-case" href="../contact.html" data-product="business-case" hidden>Ask about my business case</a></li>
       </ol>
       <details class="more"><summary>Where it can take you next</summary><ul class="routes">
         <li><a href="../enterprise-transformation.html"><b>Enterprise Transformation</b>Your data analysed, and an advisor beside you</a></li>
@@ -45,11 +44,11 @@
       </ul></details>
     </section>
 
-    <div class="report-head no-print" id="report-head"><div><h1 class="hero-title" tabindex="-1" id="report-title">Your Business Snapshot</h1><p class="note" id="report-note"></p></div><button type="button" class="btn-primary" id="pdf">Save as PDF</button></div>
+    <div class="report-head no-print" id="report-head"><div><h1 class="hero-title" tabindex="-1" id="report-title">Your TransformOS Snapshot</h1><p class="note" id="report-note"></p></div><button type="button" class="btn-primary" id="pdf">Save as PDF</button></div>
     <div id="report"></div>
 
     <div class="card key next no-print" id="next"><h2 id="next-title"></h2><p id="next-text"></p>
-      <p><a class="btn-primary" id="next-insight">Get my free Insight</a><a class="btn-primary" id="next-diagnostic" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic, £250" hidden>Start my diagnostic, £250</a></p></div>
+      <p><a class="btn-primary" id="next-insight" hidden>Start my Insight</a><a class="btn-primary" id="next-buy" href="../contact.html" data-product="diagnostic" data-pay-label="Get my Insight, £250">Get my Insight, £250</a><a class="btn-primary" id="next-case" href="../contact.html" data-product="business-case" hidden>Ask about my business case</a></p></div>
   </div>
 </main>
 

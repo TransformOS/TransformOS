@@ -6,7 +6,7 @@
 // server, because this returns every client's contact details.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { uploads, results, notes, goodId, reply, keptUntil, deleteDocuments, deleteSnapshot } from '../lib/snapshot-store.mjs';
+import { uploads, results, notes, noteOf, SNAPSHOT, goodId, reply, keptUntil, deleteDocuments, deleteSnapshot } from '../lib/snapshot-store.mjs';
 
 const MIN_PASSWORD = 12;
 const isCompany = id => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id || '');
@@ -16,7 +16,7 @@ async function snapshots() {
   const store = results(), { blobs } = await store.list();
   const all = await Promise.all(blobs.map(async ({ key }) => {
     const s = await store.get(key, { type: 'json' });
-    return s && { id: key, type: 'snapshot', name: s.saved?.org, code: key, at: s.at, status: s.status, dollars: s.dollars, saved: s.saved, contact: s.contact, documents: s.documents };
+    return s && { id: key, type: 'snapshot', name: s.saved?.org, code: key, at: s.at, status: s.status, stage: SNAPSHOT, dollars: s.dollars, saved: s.saved, contact: s.contact, documents: s.documents };
   }));
   return all.filter(Boolean);
 }
@@ -89,12 +89,12 @@ export default async req => {
   }
 
   if (req.method === 'GET') {
-    const store = notes(), missing = [];
+    const missing = [];
     const [a, b] = await Promise.all([
       snapshots(),
       companies().catch(e => { console.error('Could not list workspaces:', e.message); missing.push('eight-stage workspaces'); return []; })
     ]);
-    const clients = await Promise.all([...a, ...b].map(async c => ({ ...c, record: await store.get(c.id, { type: 'json' }) })));
+    const clients = await Promise.all([...a, ...b].map(async c => ({ ...c, record: await noteOf(c.id) })));
     clients.forEach(c => { if (c.type === 'snapshot') c.keptUntil = keptUntil(c.at, c.record?.stage); });
     return reply(200, { clients, missing });
   }

@@ -1,4 +1,4 @@
-// The free Business Snapshot form (snapshot.html). Questions and scoring are in snapshot-result.js.
+// The free TransformOS Snapshot form (snapshot.html). Questions and scoring are in snapshot-result.js.
 // Nothing leaves the browser until the visitor asks for their Snapshot. Then their details, figures and answers go to
 // netlify/functions/snapshot.mjs, and they are taken to their client portal page, clients/home.html, where it is
 // worked out and shown at once. Documents are asked for later, in clients/insight.html.

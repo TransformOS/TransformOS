@@ -1,4 +1,4 @@
-// Draws the Business Insight report. insightReport(d) gives back the report as HTML, styled by report.css.
+// Draws the TransformOS Insight report. insightReport(d) gives back the report as HTML, styled by report.css.
 // The words and figures all come from the data (see example.js for the shape). Totals, trends and the
 // titles that describe them are worked out here, so they always agree with the figures.
 // Used by the client portal, and by build.cjs for reports TransformOS runs itself.
@@ -192,7 +192,7 @@ const insightReport = (() => {
     const src = ids => { const n = [...new Set([].concat(ids ?? []).map(id => place[id]).filter(Boolean))]; return n.length ? `<sup>${n.join(',')}</sup>` : ''; };
     const say = (text, ids) => esc(text).replace(/\s*\[([\w, ]+)\]/g, (m, x) => src(x.split(/[, ]+/)) || m) + src(ids); // [4] in the text is source 4
     // The company's own page in the client portal, opened by its private code.
-    const insight = /^SNAP(-[A-Z2-9]{4}){3}$/.test(d.portal || '') ? link('clients/home.html#' + d.portal, 'Business Insight', 1) : 'Business Insight';
+    const insight = /^SNAP(-[A-Z2-9]{4}){3}$/.test(d.portal || '') ? link('clients/home.html#' + d.portal, 'TransformOS Insight', 1) : 'TransformOS Insight';
     const foot = d.example ? 'Example report. The company and its figures are made up.' : `${insight}. ${own ? 'Confidential. Prepared from the answers and documents supplied.' : 'Prepared from published information.'}`;
     const basis = own ? 'Prepared from the answers and documents supplied' : 'Prepared from published information';
     const panel = (t, sub, g, s) => `<figure class="panel"><figcaption><b>${esc(t)}</b><span>${esc(sub)}${src(s)}</span></figcaption>${g}</figure>`;
@@ -227,7 +227,7 @@ const insightReport = (() => {
       d.answers?.length && ['answers', 'What needs to change', d.answersTitle],
       ['next', 'Further analysis and action', 'A deeper dive into the business']
     ].filter(Boolean).map(([key, name, title], i) => [key, { name, title, at: i + 4 }]));
-    const brief = { ...d.brief, answers: `${number((d.answers || []).length)} answers, and what leaving each one alone would cost.`, next: 'What a Business Diagnostic and a Transformation Business Case would give you.' };
+    const brief = { ...d.brief, answers: `${number((d.answers || []).length)} answers, and what leaving each one alone would cost.`, next: `What a TransformOS Insight and a Transformation Business Case would give you.` };
     const go = key => `<p class="pg">Page ${titles[key].at}</p>`;
 
     const lines = t => esc(t).replace(/\. /, '.<br>');
@@ -297,8 +297,8 @@ const insightReport = (() => {
       <p class="intro tight">These are the answers. Which parts to change, in what order and at what cost is the work that comes next.</p>`, 'snug') : ''}
 
     ${part('next', `
-      <p class="intro deep">This is only a first look at your business, taken from ${own ? 'the answers and documents supplied' : 'published information'}. We can carry out a much deeper dive, using your own data. A <b>Business Diagnostic</b> will give you a complete picture across eleven dimensions: the quick wins to act on now, the opportunities worth pursuing and the routes open to you. A <b>Transformation Business Case</b> will give you the system to alter the outcome: a sequenced roadmap, a target operating model and a costed case your board can decide on.</p>
-      <h3 class="sec">${link('transformos.html#diagnostic', 'Business Diagnostic')}</h3>
+      <p class="intro deep">This is only a first look at your business, taken from ${own ? 'the answers and documents supplied' : 'published information'}. We can carry out a much deeper dive, using your own data. A <b>TransformOS Insight</b> will give you a complete picture across eleven dimensions: the quick wins to act on now, the opportunities worth pursuing and the routes open to you. A <b>Transformation Business Case</b> will give you the system to alter the outcome: a sequenced roadmap, a target operating model and a costed case your board can decide on.</p>
+      <h3 class="sec">${link('transformos.html#diagnostic', 'TransformOS Insight')}</h3>
       <div class="hints">${[[wins, 'Operational excellence', 'Quick wins: changes the business can make straight away, and the results it could expect to see.'], [ranked, 'Strategic opportunities', 'Where to grow, and which opportunities are worth pursuing. At least eleven options, ranked.'], [routes, 'Growth and transformation options', 'The routes open to the business, compared side by side, and what each would ask of it.']].map(([g, t, x]) => `<figure class="panel"><figcaption><b>${link('transformos.html#diagnostic', t, 1)}</b><span>${x}</span></figcaption>${g()}</figure>`).join('')}</div>
       <h3 class="sec case">${link('transformos.html#business-case', 'Transformation Business Case')}</h3>
       <div class="gantt"><p class="gt">36-month growth roadmap</p><div class="g head"><span></span><div class="lane">${[['Steady', 1, 3], ['Shift', 4, 12], ['Scale', 13, 36]].map(([t, a, b]) => `<i style="grid-column:${a}/${b + 1}">${t}</i>`).join('')}</div></div>

@@ -1,4 +1,4 @@
-/* The Business Insight report. Drawn by report.js, on A4 pages, and as one column on a phone. */
+/* The TransformOS Insight report. Drawn by report.js, on A4 pages, and as one column on a phone. */
 :where(.report,.report *){box-sizing:border-box;margin:0;padding:0}
 .report{--navy:#0D1B2A;--panel:#142236;--gold:#E8B454;--dk:#8A6114;--ink:#16263A;--soft:#4A5B6E;--rule:#DCD5C6;--paper:#FCFAF5}
 .report{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:var(--ink);font:400 9.6pt/1.5 'DM Sans',system-ui,sans-serif}

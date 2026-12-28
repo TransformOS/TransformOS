@@ -109,7 +109,7 @@
 .code span{font-size:1.25rem;letter-spacing:.03em;color:var(--gold2);white-space:nowrap}
 .code+.note{margin-top:1rem}
 .journey{margin:1.6rem 0 2.8rem}
-.journey ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.journey ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
 .journey li{color:var(--mist)}
 .journey ol li{background:var(--navy2);border-top:3px solid rgba(184,196,208,.3);padding:1.1rem 1.3rem 1.3rem}
 .journey ol b{display:block;font-family:var(--serif);font-size:1.4rem;font-weight:400;line-height:1.2;color:var(--white)}

@@ -1,4 +1,4 @@
-// Where the free Snapshot and Insight keep things, in Netlify Blobs. The answers and finished Insight are kept under the visitor's
+// Where the Snapshot and Insight keep things, in Netlify Blobs. The answers and finished Insight are kept under the visitor's
 // private code, so they can come back to them through the client portal. The documents they uploaded are kept with them
 // as a library for the operator, and only netlify/functions/clients.mjs, behind the password, ever returns those.
 import { createHash } from 'node:crypto';
@@ -31,9 +31,22 @@ export async function alertOperator(origin, subject, organisation, path) {
 // How long a snapshot and its documents are kept. snapshot-tidy.mjs deletes them after this, unless the client has gone on
 // to a paid stage. The same period is promised in snapshot.html, clients/insight.html and the privacy notice, so change those too.
 export const KEEP_MONTHS = 12;
-const NOT_CLIENTS = ['Business Snapshot', 'Business Insight', 'Not going ahead'];
+
+// The TransformOS Insight, £250, is still to be built, so nobody can start one. The full report here is its parked outline.
+// Once it is ready, set this to true: a company can then start one after the operator moves it to a paid stage in the client list.
+const INSIGHT_BUILT = false;
+export const SNAPSHOT = 'TransformOS Snapshot';
+const INSIGHT = 'TransformOS Insight';
+const RENAMED = { 'Business Snapshot': SNAPSHOT, 'Business Insight': INSIGHT, 'Business Diagnostic': INSIGHT }; // names saved before then
+export async function noteOf(id) {
+  const n = await notes().get(id, { type: 'json' });
+  return n && { ...n, stage: RENAMED[n.stage] || n.stage };
+}
+const NOT_CLIENTS = [SNAPSHOT, 'Not going ahead'];
+const isClient = stage => !!stage && !NOT_CLIENTS.includes(stage);
+export const canStartInsight = async id => INSIGHT_BUILT && isClient((await noteOf(id))?.stage);
 export function keptUntil(at, stage) {
-  if (stage && !NOT_CLIENTS.includes(stage)) return null; // kept for as long as they are a client
+  if (isClient(stage)) return null; // kept for as long as they are a client
   const date = new Date(at);
   date.setUTCMonth(date.getUTCMonth() + KEEP_MONTHS);
   return date.toISOString();

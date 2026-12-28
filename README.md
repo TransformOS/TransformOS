@@ -10,13 +10,13 @@ Last tidied: October 2026.
 
 | Page | Who uses it | What it does |
 |---|---|---|
-| `index.html` | Public | Homepage: free snapshot button, what each stage gives, five products with their prices |
-| `transformos.html` | Public | TransformOS: free snapshot, diagnostic, business case, worked example |
+| `index.html` | Public | Homepage: free snapshot button, what each product gives, five products with their prices |
+| `transformos.html` | Public | TransformOS: Snapshot, Insight, business case, worked example |
 | `enterprise-transformation.html` | Public | Enterprise Transformation (consultancy) |
 | `investment-readiness.html` | Public | Investment Readiness |
 | `exit-readiness.html` | Public | Exit Readiness |
 | `board-simulation.html` | Public | Board Simulation & Sandbox |
-| `snapshot.html` | Public | Free Business Snapshot: business details, optional figures and 15 questions |
+| `snapshot.html` | Public | Free TransformOS Snapshot: business details, optional figures and 15 questions |
 | `contact.html` | Public | Request a briefing form (enquiries for every product) |
 | `privacy.html` | Public | Privacy notice (draft) |
 | `gate.html` | Client | Enter access code |
@@ -26,10 +26,10 @@ Last tidied: October 2026.
 | `stage.html` | Client | View / run a single stage |
 | `workspace.html` | Kris (operator) | Run stages, run model sets, ask questions, publish portal |
 | `clients/index.html` | Client | Enter portal code. `SNAP-` codes open `home.html`; all others open `portal.html` |
-| `clients/home.html` | Client | One client's portal: Snapshot, Insight, journey, start the diagnostic |
-| `clients/insight.html` | Client | Ask for the free Business Insight: optional documents and a few more answers |
+| `clients/home.html` | Client | One client's portal: Snapshot, Insight, journey, order the Insight |
+| `clients/insight.html` | Client | Start a TransformOS Insight, once it is open to them: optional documents and a few more answers |
 | `clients/all.html` | Kris (operator) | Every client A to Z, with stage, next step and private notes |
-| `clients/review.html` | Kris (operator) | Read, correct and approve one Business Insight before the company sees it |
+| `clients/review.html` | Kris (operator) | Read, correct and approve one TransformOS Insight before the company sees it |
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
 
@@ -37,17 +37,17 @@ The public pages share `site.css` (all styles), `site.js` (menu, contact form) a
 
 ## Snapshot, then Insight (`transformos v8/report/`)
 
-Both are free. They open with what the hindsight is worth in money, and then say what it could mean for people. Both say what to change, never how: that is the paid work.
+The Snapshot is the only free product. The Insight is the £250 full diagnostic, and the business case comes after it. Both open with what the hindsight is worth in money, and then say what it could mean for people.
 
-**Business Snapshot**: three pages (the money, the TransformOS score, the impact of getting there), seen the moment the form is sent. Nobody checks it, so `snapshot.js` works it out with fixed sums from the company's own figures and answers. It uses no AI. Every amount can be repeated from what they typed, the page says how it was reached, and where there isn't enough to work one out it says so. The rules for each case are in `outlook()` in that file. The score out of 10 is worked out by `transformScore()` in `snapshot-result.js`: every area counts the same, and any change to what counts most belongs there. Scores are private to the company, and how they are reached is not explained on the page. `snapshot.css` is its design.
+**TransformOS Snapshot**: three pages (the money, the TransformOS score, the impact of getting there), seen the moment the form is sent. Nobody checks it, so `snapshot.js` works it out with fixed sums from the company's own figures and answers. It uses no AI. Every amount can be repeated from what they typed, the page says how it was reached, and where there isn't enough to work one out it says so. The rules for each case are in `outlook()` in that file. The score out of 10 is worked out by `transformScore()` in `snapshot-result.js`: every area counts the same, and any change to what counts most belongs there. Scores are private to the company, and how they are reached is not explained on the page. `snapshot.css` is its design.
 
-**Business Insight**: the full report, asked for from the portal page. `report.js` turns one set of data into it, and `report.css` is its design. The website and any report made by hand use the same two files. `example.js` is the made-up example of both, and shows the shape of the data. The layout is the one Kris chose on 27 December 2026, plus what it is worth on the cover and a page of answers, "What needs to change". A report whose data has no `answers` is drawn without that page.
+**TransformOS Insight**: £250, and still to be built. It will show the client its strategic opportunities, operational excellence and options. Their button opens the enquiry form. The full report that used to be free is parked as its outline: its code is all here, but no page leads to it, and the server refuses to start one while `INSIGHT_BUILT` in `netlify/lib/snapshot-store.mjs` is `false`. Reports made before then still open. The rest of this section describes that parked report. `report.js` turns one set of data into it, and `report.css` is its design. The website and any report made by hand use the same two files. `example.js` is the made-up example of both, and shows the shape of the data. The layout is the one Kris chose on 27 December 2026, plus what it is worth on the cover and a page of answers, "What needs to change". A report whose data has no `answers` is drawn without that page.
 
 The rules on social value in public contracts that the Insight can use are in `RULES` in `netlify/lib/snapshot-ai.mjs`, with the date they were checked. They change, so check them again from time to time.
 
-There are two ways to make an Insight:
+There are two ways to make that report:
 
-1. **On the website.** The client has its Snapshot, then asks in `clients/insight.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. The report then waits in the client list until Kris approves it in `clients/review.html`; until then the server does not send it to the company. A `snapshot-check` form submission tells Kris one is waiting, and another is sent when a company gets its Snapshot. After approval, the page prepares the email to the company for Kris to send.
+1. **On the website.** The client has its Snapshot and has bought its Insight, then starts it in `clients/insight.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. The report then waits in the client list until Kris approves it in `clients/review.html`; until then the server does not send it to the company. A `snapshot-check` form submission tells Kris one is waiting, and another is sent when a company gets its Snapshot. After approval, the page prepares the email to the company for Kris to send.
 2. **By hand, for a listed company.** Put published facts into a data file shaped like `example.js`, with `basis: 'published'`, then run `node report/build.cjs data.cjs output-folder`. It makes a web page and a PDF, and prints how much space is left on each page. A listed company can also have its own charts (`panels`), its own page titles, `[4]` in the text to cite source 4, and `figures.outlook`, which compares two margins on the same sales when the company's guidance says more than its trend. Kris checks every figure before it is sent. It also writes `snapshot.json`: add that in the client list and approve it, and the company has its own portal page, which the links in the PDF open.
 
 **Documents** a company uploads are kept with its record in the client list, as a library that only Kris can open; the company's portal page never shows them. They and the snapshot are deleted after 12 months, unless Kris has moved the client on to a later stage. The period is `KEEP_MONTHS` in `netlify/lib/snapshot-store.mjs`; the same number is in the wording of `snapshot.html`, `clients/insight.html` and the privacy notice. If a company asks for deletion, use Delete on its entry in the client list.

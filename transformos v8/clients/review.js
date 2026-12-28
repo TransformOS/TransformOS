@@ -1,4 +1,4 @@
-// Where the operator reads a finished Business Insight, corrects it and approves it: clients/review.html#SNAP-....
+// Where the operator reads a finished TransformOS Insight, corrects it and approves it: clients/review.html#SNAP-....
 // The company can't see its report until then. netlify/functions/clients.mjs checks the password and holds the report back.
 
 const PASS = 'tos-clients', code = decodeURIComponent(location.hash.slice(1)).toUpperCase();
@@ -48,9 +48,9 @@ function state() {
   $('advice').textContent = done && !p.email ? 'The links in their PDF now open this report on their own page.' : done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : `They can’t see this report until you approve it. Read it through, check the figures ${published ? 'against the published sources on the last page' : `against what they told us${client.documents?.length ? ' and the documents they sent' : ''}`}, and correct anything that is wrong.${published ? ' If you change anything here, save a new PDF to send.' : ''}`;
   $('approve').hidden = done;
   $('email').hidden = !done || !p.email;
-  $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent('Your Business Insight is ready')}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},
+  $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent('Your TransformOS Insight is ready')}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},
 
-The Business Insight for ${client.name} is ready. You can read it here and save it as a PDF:
+The TransformOS Insight for ${client.name} is ready. You can read it here and save it as a PDF:
 ${new URL('home.html#' + code, location.href)}
 
 Your private code is ${code}. Anyone with the code can open the page, so keep it safe.

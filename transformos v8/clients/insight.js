@@ -1,4 +1,4 @@
-// Asks for the free Business Insight: clients/insight.html#SNAP-....
+// Starts the TransformOS Insight: clients/insight.html#SNAP-....
 // The company already has its Snapshot. Here it can add documents and a few more answers. In this order:
 //   1. each document goes to netlify/functions/snapshot.mjs
 //   2. the answers go to netlify/functions/snapshot-background.mjs, which writes the report for the operator to check
@@ -97,7 +97,7 @@ $('insight').onsubmit = async e => {
   if (!code) { location.replace('./'); return; }
   try {
     const reply = await (await fetch('/api/snapshot?id=' + encodeURIComponent(code), { cache: 'no-store' })).json();
-    if (reply.status !== 'snapshot') { location.replace(home); return; } // already asked for, or no such code
+    if (reply.status !== 'snapshot' || !reply.open) { location.replace(home); return; } // already asked for, not open to them yet, or no such code
     S = reply.saved;
   } catch (e) { $('message').textContent = 'This page didn’t load. Please check your connection and try again.'; return; }
   $('listed').hidden = S.ownership !== 'Listed company';

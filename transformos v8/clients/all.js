@@ -1,7 +1,7 @@
 // The operator's working list of every client, A to Z. The password is checked by
 // netlify/functions/clients.mjs and kept only until this browser tab is closed.
 
-const STAGES = ['Business Snapshot', 'Business Insight', 'Business Diagnostic', 'Transformation Business Case', 'Enterprise Transformation', 'Investment Readiness', 'Exit Readiness', 'Board Simulation & Sandbox', 'Not going ahead'];
+const STAGES = ['TransformOS Snapshot', 'TransformOS Insight', 'Transformation Business Case', 'Enterprise Transformation', 'Investment Readiness', 'Exit Readiness', 'Board Simulation & Sandbox', 'Not going ahead'];
 const PASS = 'tos-clients';
 let clients = [];
 
@@ -13,10 +13,10 @@ async function api(options = {}, query = '') {
 }
 
 const day = at => at ? new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-const REPORT = { snapshot: 'Not asked for yet', working: 'Being written', review: 'Waiting for you to check it', done: 'Approved, they can see it', failed: 'Did not complete' };
+const REPORT = { working: 'Being written', review: 'Waiting for you to check it', done: 'Approved, they can see it', failed: 'Did not complete' };
 const progressOf = c => c.status === 'working' && Date.now() - new Date(c.at) > 20 * 60 * 1000 ? 'failed' : c.status; // Netlify stops it after 15 minutes
-// A client moves from Snapshot to Insight by asking for one, whatever was saved with their notes before that.
-const stageOf = c => c.type === 'snapshot' && (!c.record?.stage || c.record.stage === STAGES[0]) ? STAGES[c.status === 'snapshot' ? 0 : 1] : c.record?.stage || 'Eight-stage workspace';
+// The stage the operator chose or, until then, the one the server gives.
+const stageOf = c => c.record?.stage || c.stage || 'Eight-stage workspace';
 const initial = name => /^[a-z]/i.test(name) ? name[0].toUpperCase() : '0–9';
 
 function facts(c) {
@@ -27,7 +27,7 @@ function facts(c) {
     const T = c.saved.ans && transformScore(c.saved.ans);
     if (T?.today) rows.push(['TransformOS score', `${T.today.toFixed(1)} out of 10 today, ${T.could.toFixed(1)} could be. Weakest view: ${score(c.saved).low.name.toLowerCase()}`]);
   } catch (e) {} // no usable answers
-  if (c.type === 'snapshot') rows.push(['Business Insight', REPORT[progressOf(c)]]);
+  if (c.type === 'snapshot' && c.status !== 'snapshot') rows.push(['Full report', REPORT[progressOf(c)]]);
   if (c.dollars) rows.push(['Cost of the Insight', `$${c.dollars.toFixed(2)} of AI use`]);
   if (c.type === 'workspace') rows.push(['Progress', `${c.done} of 8 stages complete`]);
   if (p.challenge) rows.push(['Biggest challenge', esc(p.challenge)]);
@@ -72,7 +72,7 @@ $('list').addEventListener('input', e => {
   const field = e.target.dataset.f, box = e.target.closest('.client');
   if (!field) return;
   const c = clients[box.dataset.i], saved = all('[data-saved]', box)[0];
-  c.record = { stage: stageOf(c), ...c.record, [field]: e.target.value };
+  c.record = { ...c.record, [field]: e.target.value };
   all('.at', box)[0].textContent = stageOf(c);
   all('.next-step', box)[0].textContent = c.record.next || '';
   saved.textContent = 'Saving';
@@ -106,7 +106,7 @@ addEventListener('beforeunload', e => { if (Object.keys(waiting).length) e.preve
 function showWaiting() {
   const ready = clients.filter(c => c.status === 'review');
   $('to-check').hidden = !ready.length;
-  $('to-check').innerHTML = `<h2>${ready.length === 1 ? 'One Business Insight is' : ready.length + ' Business Insights are'} waiting for you to check</h2><ul>${ready.map(c => `<li><a href="review.html#${esc(c.code)}">${esc(c.name)}</a> <span class="note">${day(c.at)}</span></li>`).join('')}</ul>`;
+  $('to-check').innerHTML = `<h2>${ready.length === 1 ? 'One TransformOS Insight is' : ready.length + ' TransformOS Insights are'} waiting for you to check</h2><ul>${ready.map(c => `<li><a href="review.html#${esc(c.code)}">${esc(c.name)}</a> <span class="note">${day(c.at)}</span></li>`).join('')}</ul>`;
 }
 
 async function openList() {

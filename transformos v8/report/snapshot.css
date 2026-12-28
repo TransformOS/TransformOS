@@ -1,4 +1,4 @@
-/* The free Business Snapshot: three A4 pages, and one column on a phone. Drawn by snapshot.js. */
+/* The free TransformOS Snapshot: three A4 pages, and one column on a phone. Drawn by snapshot.js. */
 :where(.snapshot,.snapshot *){box-sizing:border-box;margin:0;padding:0}
 .snapshot{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#16263A;font:400 10pt/1.5 'DM Sans',system-ui,sans-serif}
 .page{scroll-margin-top:64px;width:210mm;height:297mm;margin:0 auto 8mm;padding:15mm 18mm 0;background:#FCFAF5;position:relative;overflow:hidden;break-after:page}

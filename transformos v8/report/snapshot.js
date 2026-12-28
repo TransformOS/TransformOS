@@ -1,4 +1,4 @@
-// Draws the free Business Snapshot: three pages, worked out here from the company's own answers and figures.
+// Draws the free TransformOS Snapshot: three pages, worked out here from the company's own answers and figures.
 // Nobody checks it before the company sees it, so it follows three rules:
 //   - every amount is a sum the reader can repeat from what they typed in, and the page says how it was reached;
 //   - where there isn't enough to work out an amount, it says so in words;
@@ -89,7 +89,7 @@ const snapshotPages = (() => {
 
   const link = (path, html) => `<a href="${SITE}${path}" target="_blank" rel="noopener">${html}</a>`;
 
-  // next: where the button for the Business Insight leads, or nothing once it has been asked for.
+  // next: where the button for the TransformOS Insight leads, or nothing once it has been asked for.
   return function snapshotPages(d, logos, next) {
     const kind = isSocial(d), w = kind ? { profit: 'surplus', Profit: 'Surplus', sales: 'income', Sales: 'Income', customer: 'funder', hold: 'holds', grow: 'grows as it did last year it reaches' } : { profit: 'profit', Profit: 'Profit', sales: 'sales', Sales: 'Sales', customer: 'customer', hold: 'hold', grow: 'grow as they did last year they reach' };
     const f = readFigures(d), r = score(d), o = f && outlook(f, w), org = esc(d.org || 'Your business'), list = changes(d, f, o, w), steady = r.min >= 4;
@@ -133,7 +133,7 @@ const snapshotPages = (() => {
     const top = `<div class="top">${link('', `<img src="${logos.light}" alt="TransformOS">`)}<p>${org}</p></div>`;
     return `<div class="snapshot">
     <section class="page front${o ? '' : ' noted'}" id="p1">
-      <div class="top">${link('', `<img src="${logos.dark}" alt="TransformOS">`)}<p>Business Snapshot<b>${org}</b></p></div>
+      <div class="top">${link('', `<img src="${logos.dark}" alt="TransformOS">`)}<p>TransformOS Snapshot<b>${org}</b></p></div>
       ${front}
       <footer><span>Worked out from what you told us</span><span>${date}</span></footer>
     </section>
@@ -154,9 +154,9 @@ const snapshotPages = (() => {
       ${list.length ? `<h3 class="four">${count} ${list.length === 1 ? 'change' : 'changes'} that would get you there</h3>
       <ol>${list.map(x => `<li><b>${x.title}</b><p>${x.value ? `<strong>${x.value}</strong> ${x.unit}. ` : ''}${x.why}</p></li>`).join('')}</ol>` : '<p class="only">You scored four or five on every question. That is rare, and it is your own view. Would your customers, your team and your accounts score it the same way?</p>'}
       <p class="adds">${o ? `<b>How we worked it out.</b> ${o.how} ${list.length > 1 ? 'We can’t tell from this how much each change would add. ' : ''}It uses only the figures you typed in, so one unusual year would skew it. A higher score does not guarantee a profit.`
-        : `<b>What we couldn’t work out.</b> You didn’t give ${w.sales} and ${w.profit} for two years, so there isn’t enough here to say where ${w.profit} is heading. Your Business Insight can read your accounts and answer that.`}</p>
+        : `<b>What we couldn’t work out.</b> You didn’t give ${w.sales} and ${w.profit} for two years, so there isn’t enough here to say where ${w.profit} is heading. Your TransformOS Insight goes deeper, using your own accounts.`}</p>
       <div class="who"><div><h2>Knowing what to change is one thing. Making it happen is what I do.</h2>
-        <p>Your Business Insight comes next, and it’s free. It reads your documents and says what to change, why, and what leaving it alone would cost. I check every one before you see it.</p></div>
+        <p>Your TransformOS Insight comes next. It is the full diagnostic, and shows you how to get there: your strategic opportunities, operational excellence and the options open to you.</p></div>
         <div class="sig"><b>Kris Hicks</b>Executive Director<br>TransformOS<br><a href="tel:+447891174550">07891 174550</a>${next ? `<a class="btn" href="${esc(next)}">Get my Insight</a>` : ''}</div></div>
       <div class="src"><p>This Snapshot was worked out automatically from your answers${f ? ' and figures' : ''} on ${date}. Nobody at TransformOS has checked it. It is not a forecast, a valuation or financial advice.</p></div>
     </section></div>`;
