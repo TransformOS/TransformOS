@@ -1,5 +1,5 @@
-// Draws the free TransformOS Snapshot: three pages, worked out here from the company's own answers and figures.
-// Nobody checks it before the company sees it, so it follows three rules:
+// Draws the free TransformOS Snapshot: three pages, from the company's own answers and figures and
+// from d.card, the scores the operator has checked (netlify/lib/snapshot-score.mjs). It follows three rules:
 //   - every amount is a sum the reader can repeat from what they typed in, and the page says how it was reached;
 //   - where there isn't enough to work out an amount, it says so in words;
 //   - it names what would need to change, never how to do it.
@@ -80,10 +80,10 @@ const snapshotPages = (() => {
 
   const one = v => v.toFixed(1), better = x => one(x.could) !== one(x.today);
   const bar = (x, big) => `<span class="bar${big ? ' big' : ''}"><i class="c" style="width:${x.could * 10}%"></i><i class="t" style="width:${x.today * 10}%"></i></span>`;
-  const card = (title, half) => `<div class="card"><div class="ch"><h3>${title}</h3><p><strong>${one(half.today)}</strong> today<strong class="to">${one(half.could)}</strong> could be</p></div>${half.items.map(x => x.today ? `<div class="r"><span>${x.name}</span>${bar(x)}<b>${one(x.today)}</b><u>${one(x.could)}</u></div>` : `<div class="r"><span>${x.name}</span><em>Not scored yet</em></div>`).join('')}</div>`;
+  const card = (title, half) => `<div class="card"><div class="ch"><h3>${title}</h3><p><strong>${one(half.today)}</strong> today<strong class="to">${one(half.could)}</strong> could be</p></div>${half.items.map(x => x.today != null ? `<div class="r"><span>${x.name}</span>${bar(x)}<b>${one(x.today)}</b><u>${one(x.could)}</u></div>` : `<div class="r"><span>${x.name}</span><em>Not scored yet</em></div>`).join('')}</div>`;
   // Where the operating model is strongest and where it has furthest to go, in words.
   function verdict(model) {
-    const known = model.items.filter(x => x.today), by = [...known].sort((a, b) => b.today - a.today), high = by[0], low = known.reduce((a, b) => b.today < a.today ? b : a);
+    const known = model.items.filter(x => x.today != null), by = [...known].sort((a, b) => b.today - a.today), high = by[0], low = known.reduce((a, b) => b.today < a.today ? b : a);
     return high.today === low.today ? 'An even picture across the operating model.' : `Strongest in ${high.name.toLowerCase()}. Furthest to go in ${low.name.toLowerCase()}.`;
   }
 
@@ -98,7 +98,7 @@ const snapshotPages = (() => {
     const share = (cost, number) => cost > 0 && number > 0 && o?.gain >= cost / number ? { each: cost / number, more: Math.floor(o.gain / (cost / number)) } : null;
     const helped = kind && f && share(f.s1 - f.p1, readMoney(d.people)), staff = readMoney(d.staff), jobs = f && share(readMoney(d.wages), staff);
     const about = n => n.toLocaleString('en-GB'), people = helped && `${about(helped.more)} more ${helped.more === 1 ? 'person' : 'people'}`;
-    const T = transformScore(d.ans), work = QUESTIONS.find(q => q.key === 'operational0'), level = d.ans.operational0, left = readMoney(d.left);
+    const T = d.card, work = QUESTIONS.find(q => q.key === 'operational0'), level = d.ans.operational0, left = readMoney(d.left);
     // The impact: [kind, measure, today, could be, note]. A figure is shown only where it follows from what they typed in.
     const TAX = 0.25, FULL = 25e4; // the main rate of corporation tax, and the profit above which all of it is due. Checked 28 December 2026
     const taxed = !kind && d.ownership !== 'Partnership' && o && f.p1 > FULL && o.to > FULL;
@@ -135,16 +135,16 @@ const snapshotPages = (() => {
     <section class="page front${o ? '' : ' noted'}" id="p1">
       <div class="top">${link('', `<img src="${logos.dark}" alt="TransformOS">`)}<p>TransformOS Snapshot<b>${org}</b></p></div>
       ${front}
-      <footer><span>Worked out from what you told us</span><span>${date}</span></footer>
+      <footer><span>From what you told us, checked by a person</span><span>${date}</span></footer>
     </section>
     <section class="page" id="p2">
       ${top}
       <p class="title">Your TransformOS score</p>
-      <h2>${verdict(T.model)}</h2>
+      <h2>${verdict(T.groups[0])}</h2>
       <p class="key"><span><i class="t"></i>Today</span><span><i class="c"></i>What it could be</span></p>
-      ${card('Operating model', T.model)}${card('Six views of the business', T.views)}
-      <p class="note">“Could be” is every area brought up to a well-managed standard. The scores come from your own answers on ${date}, and are private to you. If you’d like to know how your competitors would score, ask for a private competitor analysis: <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.</p>
-      <footer><span>Worked out from what you told us</span><span>${date}</span></footer>
+      ${T.groups.map(g => card(g.name, g)).join('')}
+      <p class="note">“Could be” is every area brought up to a well-managed standard. The scores start from your own answers on ${date}. A person at TransformOS has checked them, and may have moved some up or down. They are private to you. If you’d like to know how your competitors would score, ask for a private competitor analysis: <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.</p>
+      <footer><span>From what you told us, checked by a person</span><span>${date}</span></footer>
     </section>
     <section class="page" id="p3">
       ${top}
@@ -152,13 +152,13 @@ const snapshotPages = (() => {
       <h2>What would change, and what it is worth</h2>
       <div class="imp"><div class="ih"><span></span><span></span><span>Today</span><span>Could be</span><span></span></div>${impact.map(([k, x, a, b, n]) => `<div><h3>${k}</h3><p>${x}</p><strong${a ? '' : ' class="q"'}>${a || 'To measure'}</strong><strong class="g${b && b !== 'Break even' ? '' : ' q'}">${b || 'To agree'}</strong><p class="n">${n}</p></div>`).join('')}</div>
       ${list.length ? `<h3 class="four">${count} ${list.length === 1 ? 'change' : 'changes'} that would get you there</h3>
-      <ol>${list.map(x => `<li><b>${x.title}</b><p>${x.value ? `<strong>${x.value}</strong> ${x.unit}. ` : ''}${x.why}</p></li>`).join('')}</ol>` : '<p class="only">You scored four or five on every question. That is rare, and it is your own view. Would your customers, your team and your accounts score it the same way?</p>'}
+      <ol>${list.map(x => `<li><b>${x.title}</b><p>${x.value ? `<strong>${x.value}</strong> ${x.unit}. ` : ''}${x.why}</p></li>`).join('')}</ol>` : '<p class="only">You chose the top two answers on every question. That is rare, and it is your own view. Would your customers, your team and your accounts score it the same way?</p>'}
       <p class="adds">${o ? `<b>How we worked it out.</b> ${o.how} ${list.length > 1 ? 'We can’t tell from this how much each change would add. ' : ''}It uses only the figures you typed in, so one unusual year would skew it. A higher score does not guarantee a profit.`
         : `<b>What we couldn’t work out.</b> You didn’t give ${w.sales} and ${w.profit} for two years, so there isn’t enough here to say where ${w.profit} is heading. Your TransformOS Insight goes deeper, using your own accounts.`}</p>
       <div class="who"><div><h2>Knowing what to change is one thing. Making it happen is what I do.</h2>
         <p>Your TransformOS Insight comes next. It is the full diagnostic, and shows you how to get there: your strategic opportunities, operational excellence and the options open to you.</p></div>
         <div class="sig"><b>Kris Hicks</b>Executive Director<br>TransformOS<br><a href="tel:+447891174550">07891 174550</a>${next ? `<a class="btn" href="${esc(next)}">Get my Insight</a>` : ''}</div></div>
-      <div class="src"><p>This Snapshot was worked out automatically from your answers${f ? ' and figures' : ''} on ${date}. Nobody at TransformOS has checked it. It is not a forecast, a valuation or financial advice.</p></div>
+      <div class="src"><p>This Snapshot was worked out from your answers${f ? ' and figures' : ''} on ${date}, and a person at TransformOS checked the scores before you saw it. Your figures are as you gave them. It is not a forecast, a valuation or financial advice.</p></div>
     </section></div>`;
   };
 })();

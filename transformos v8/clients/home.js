@@ -1,25 +1,36 @@
 // The client portal page for one organisation, opened with its private code: clients/home.html#SNAP-....
-// The TransformOS Snapshot is worked out here from the saved answers. The TransformOS Insight, once the operator has approved it,
-// comes from the server. A company can start its Insight once the server says it is open; until then the buttons lead to
+// Nothing about a Snapshot arrives here until the operator has checked its scores. Until then the page says it is on its way.
+// A TransformOS Insight comes from the server in the same way. A company can start its Insight once the server says it is open; until then the buttons lead to
 // the order link, or to the enquiry form while payments are off. Later stages of the journey will open from here too.
 
-const EVERY = 60 * 1000, FOR = 2 * 60 * 60 * 1000; // while an Insight is being prepared: how often to look for it, and for how long
+const EVERY = 60 * 1000, FOR = 2 * 60 * 60 * 1000; // while something is being checked: how often to look for it, and for how long
 let client, showing;
 
-// Saved answers can come from anywhere, so only well-formed ones are drawn.
-const clean = d => d && CORE.every(q => [1, 2, 3, 4, 5].includes(d.ans?.[q.key])) ? d : null;
+// Only a Snapshot whose scores have been checked is drawn.
+const clean = d => d?.card ? d : null;
+
+function wait() {
+  $('message').hidden = true;
+  $('page').hidden = false;
+  $('report-title').textContent = 'Your TransformOS score is on its way';
+  $('report-note').textContent = 'Thank you, we have everything we need. A person checks every score. We’ll email you when yours is ready, within one working day, and it will be on this page.';
+  $('stage-snapshot').className = 'now'; $('stage1').textContent = 'Being checked';
+  $('stage-insight').className = '';
+  $('pdf').hidden = $('next').hidden = $('buy-insight').hidden = true;
+}
 
 function show(which) {
   const { saved, status, report, unread, code } = client, insight = 'insight.html#' + code, asked = status !== 'snapshot', start = !asked && client.open;
   showing = which;
   $('message').hidden = true;
-  $('page').hidden = false;
+  $('page').hidden = $('pdf').hidden = false;
+  $('stage-snapshot').className = 'done'; $('stage1').textContent = 'Ready';
   if (which === 'insight') drawReport(report); else drawSnapshot(saved, asked ? '' : start ? insight : $('buy-insight').getAttribute('href'));
   $('report-title').textContent = `Your TransformOS ${which === 'insight' ? 'Insight' : 'Snapshot'}`;
   $('report-note').textContent = which === 'insight' ? (unread?.length ? `We couldn’t use ${unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : `Written by TransformOS from ${report.basis === 'published' ? 'published information' : 'your answers and documents'}, and checked by a person before you saw it.`)
     : asked && !report && status !== 'failed' ? 'We’re preparing your TransformOS Insight. A person checks every one, and we’ll email you when yours is ready, within one working day.'
     : status === 'failed' ? 'Something went wrong on our side with your TransformOS Insight. Email kris@transformos.co.uk with your code and we’ll put it right.'
-    : 'Worked out from your own answers and figures.';
+    : 'From your own answers and figures. A person at TransformOS checked the scores.';
 
   $('stage-snapshot').hidden = !clean(saved); // a company whose Insight was made from published information has no Snapshot
   $('see-snapshot').hidden = !report || which === 'snapshot';
@@ -66,21 +77,19 @@ async function open(code) {
   if (code.startsWith('EXAMPLE')) return example(code === 'EXAMPLE' ? 'snapshot' : 'insight');
   if (sessionStorage.getItem('tos-clients')) { $('leave').textContent = 'All clients'; $('leave').href = 'all.html'; }
   $('code').textContent = code;
-  // The browser that filled it in already has the answers, so the Snapshot appears at once.
-  const mine = load(), local = mine.code === code && clean(mine);
-  if (local) { client = { saved: local, status: sessionStorage.getItem('tos-asked') === code ? 'working' : 'snapshot', code }; show('snapshot'); }
-  else $('message').textContent = 'Opening your page';
+  $('message').textContent = 'Opening your page';
 
-  // An Insight arrives once it has been checked, which can be a day later, so most people come back for it.
+  // Checking can take a day, so most people come back for it.
   const started = Date.now();
   const check = async () => {
     let reply = null;
     try { reply = await ask(code); } catch (e) {} // no connection just now, so try again
-    if (reply?.status === 'waiting' && !local) { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.'; return; }
-    if (reply && reply.status !== 'waiting') {
+    if (reply?.status === 'waiting') { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.'; return; }
+    if (reply?.status === 'scoring') wait();
+    else if (reply) {
       const saved = clean(reply.saved);
       if (!saved && !reply.report) $('message').textContent = 'This page isn’t ready yet. Please come back to it later.';
-      else if (client?.status === 'working' && reply.status === 'snapshot') return setTimeout(check, EVERY); // just asked for, and not started yet
+      else if (reply.status === 'snapshot' && !client?.asked && sessionStorage.getItem('tos-asked') === code) { client = { ...reply, saved, status: 'working', asked: true, code }; show('snapshot'); return setTimeout(check, 5000); } // just asked for, and not started yet
       else if (!client || client.status !== reply.status || !!client.open !== !!reply.open) {
         const had = client?.report;
         client = { ...reply, saved: saved && { ...saved, at: reply.at }, code };
@@ -88,7 +97,7 @@ async function open(code) {
       }
       if (['snapshot', 'done', 'failed'].includes(reply.status)) return;
     }
-    if (Date.now() - started < FOR) setTimeout(check, client ? EVERY : 5000);
+    if (Date.now() - started < FOR) setTimeout(check, client || reply?.status === 'scoring' ? EVERY : 5000);
   };
   check();
 }

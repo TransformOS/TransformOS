@@ -1,5 +1,6 @@
-// Where the operator reads a finished TransformOS Insight, corrects it and approves it: clients/review.html#SNAP-....
-// The company can't see its report until then. netlify/functions/clients.mjs checks the password and holds the report back.
+// Where the operator checks a client's results and approves them: clients/review.html#SNAP-....
+// For a Snapshot that means the scores, in scores.js. For a full report, the wording and figures.
+// The company can't see any of it until then. netlify/functions/clients.mjs checks the password and holds the report back.
 
 const PASS = 'tos-clients', code = decodeURIComponent(location.hash.slice(1)).toUpperCase();
 const PARTS = { // the report's data, in page order, by the title of the page it is on
@@ -43,14 +44,14 @@ function told() {
 }
 
 function state() {
-  const done = client.status === 'done', p = client.contact || {}, published = client.report.basis === 'published';
+  const done = client.status === (client.report ? 'done' : 'snapshot'), p = client.contact || {}, published = client.report?.basis === 'published', name = client.report ? 'TransformOS Insight' : 'TransformOS Snapshot';
   $('state').textContent = done ? 'Approved. They can see it now' : 'Waiting for you';
-  $('advice').textContent = done && !p.email ? 'The links in their PDF now open this report on their own page.' : done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : `They can’t see this report until you approve it. Read it through, check the figures ${published ? 'against the published sources on the last page' : `against what they told us${client.documents?.length ? ' and the documents they sent' : ''}`}, and correct anything that is wrong.${published ? ' If you change anything here, save a new PDF to send.' : ''}`;
+  $('advice').textContent = done && !p.email ? 'The links in their PDF now open this report on their own page.' : done && !client.report ? 'Tell them it’s ready. The button opens an email for you to read and send. If you move a score now, their page changes too.' : !client.report ? 'They can’t see their score until you approve it. Open any score below to see why it was given, and move it up or down.' : done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : `They can’t see this report until you approve it. Read it through, check the figures ${published ? 'against the published sources on the last page' : `against what they told us${client.documents?.length ? ' and the documents they sent' : ''}`}, and correct anything that is wrong.${published ? ' If you change anything here, save a new PDF to send.' : ''}`;
   $('approve').hidden = done;
   $('email').hidden = !done || !p.email;
-  $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent('Your TransformOS Insight is ready')}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},
+  $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent(`Your ${name} is ready`)}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},
 
-The TransformOS Insight for ${client.name} is ready. You can read it here and save it as a PDF:
+The ${name} for ${client.name} is ready. You can read it here and save it as a PDF:
 ${new URL('home.html#' + code, location.href)}
 
 Your private code is ${code}. Anyone with the code can open the page, so keep it safe.
@@ -85,7 +86,10 @@ $('edits').addEventListener('input', e => {
   clearTimeout(timer);
   timer = setTimeout(() => drawReport(client.report), 500);
 });
-$('approve').onclick = () => send(true);
+$('approve').onclick = () => {
+  if (typing.size) { $('error').textContent = 'You have typed a score and not saved it. Save it first, or reload the page to drop it.'; return; }
+  send(true);
+};
 $('save').onclick = () => send(false);
 $('pdf').onclick = () => print();
 addEventListener('beforeunload', e => { if (Object.keys(edits).length) e.preventDefault(); });
@@ -98,7 +102,13 @@ addEventListener('hashchange', () => location.reload());
     $('who').textContent = client.name;
     $('about').textContent = [client.contact?.who, client.contact?.role, client.contact?.email].filter(Boolean).join(', ');
     $('told').innerHTML = told();
-    $('told').parentElement.hidden = client.report.basis === 'published';
+    $('told').parentElement.hidden = client.report?.basis === 'published';
+    if (!client.report) {
+      $('edits').parentElement.hidden = $('save').hidden = true;
+      showScores(); state();
+      $('message').hidden = true; $('page').hidden = false;
+      return;
+    }
     $('edits').innerHTML = '<p>The report below changes as you type. Save or approve to keep it.</p>' + Object.entries(PARTS).map(([title, keys]) => {
       const fields = keys.flatMap(k => client.report[k] ? leaves(client.report[k], k) : []);
       return fields.length ? `<h3>${title}</h3>` + fields.map(([p, v]) => `<label class="f">${esc(label(p))}${typeof v === 'number' ? `<input type="number" step="any" data-path="${p}" value="${v}">` : `<textarea rows="${Math.min(6, Math.ceil(v.length / 60))}" data-path="${p}">${esc(v)}</textarea>`}</label>`).join('') : '';

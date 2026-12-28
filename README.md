@@ -29,7 +29,7 @@ Last tidied: October 2026.
 | `clients/home.html` | Client | One client's portal: Snapshot, Insight, journey, order the Insight |
 | `clients/insight.html` | Client | Start a TransformOS Insight, once it is open to them: optional documents and a few more answers |
 | `clients/all.html` | Kris (operator) | Every client A to Z, with stage, next step and private notes |
-| `clients/review.html` | Kris (operator) | Read, correct and approve one TransformOS Insight before the company sees it |
+| `clients/review.html` | Kris (operator) | Check, change and approve one client's scores, or a full report, before the company sees them |
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
 
@@ -39,7 +39,9 @@ The public pages share `site.css` (all styles), `site.js` (menu, contact form) a
 
 The Snapshot is the only free product. The Insight is the £250 full diagnostic, and the business case comes after it. Both open with what the hindsight is worth in money, and then say what it could mean for people.
 
-**TransformOS Snapshot**: three pages (the money, the TransformOS score, the impact of getting there), seen the moment the form is sent. Nobody checks it, so `snapshot.js` works it out with fixed sums from the company's own figures and answers. It uses no AI. Every amount can be repeated from what they typed, the page says how it was reached, and where there isn't enough to work one out it says so. The rules for each case are in `outlook()` in that file. The score out of 10 is worked out by `transformScore()` in `snapshot-result.js`: every area counts the same, and any change to what counts most belongs there. Scores are private to the company, and how they are reached is not explained on the page. `snapshot.css` is its design.
+**TransformOS Snapshot**: three pages (the money, the TransformOS score, the impact of getting there). Nobody gets a score straight away: the server works out a first score for each area, Kris checks it, and only then does the company see anything. It uses no AI. `netlify/lib/snapshot-score.mjs` holds the scoring, which stays on the server; every area counts the same, and any change to what counts most belongs there. Scores are private to the company, and how they are reached is not explained to it. `report/snapshot.js` draws the pages, and works out the money from the company's own figures: every amount can be repeated from what they typed, and where there isn't enough to work one out it says so. The rules for each case are in `outlook()` in that file. `snapshot.css` is its design.
+
+To check one, open it from the client list, or from the `snapshot-check` email (`clients/review.html`, `clients/scores.js`). Each score opens to show the answer behind it, and can be moved up or down with a reason. There is no upper limit other than 10. The first score and the reasons are kept with the client's record and never sent to the company. After approval, the page prepares the email for Kris to send.
 
 **TransformOS Insight**: £250, and still to be built. It will show the client its strategic opportunities, operational excellence and options. Their button opens the enquiry form. The full report that used to be free is parked as its outline: its code is all here, but no page leads to it, and the server refuses to start one while `INSIGHT_BUILT` in `netlify/lib/snapshot-store.mjs` is `false`. Reports made before then still open. The rest of this section describes that parked report. `report.js` turns one set of data into it, and `report.css` is its design. The website and any report made by hand use the same two files. `example.js` is the made-up example of both, and shows the shape of the data. The layout is the one Kris chose on 27 December 2026, plus what it is worth on the cover and a page of answers, "What needs to change". A report whose data has no `answers` is drawn without that page.
 

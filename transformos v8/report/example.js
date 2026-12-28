@@ -198,7 +198,28 @@ const EXAMPLE_REPORT = {
 const EXAMPLE_SNAPSHOT = {
  org: EXAMPLE_REPORT.company, sector: 'Manufacturing', turnover: '£50m to £100m', size: '251 to 1,000', ownership: 'Listed company', goal: 'growth', at: '2026-12-27',
  s1: '84.3m', p1: '4.6m', s0: '82.1m', p0: '6.2m', top: '10', staff: '412', wages: '15.2m', left: '74',
- ans: { commercial0: 3, commercial1: 3, operational0: 2, operational1: 3, financial0: 4, financial1: 2, people0: 3, people1: 3, innovation0: 2, innovation1: 3, market0: 4, market1: 4, strategy0: 3, governance0: 4, culture0: 2 }
+ ans: { commercial0: 3, commercial1: 3, operational0: 2, operational1: 3, financial0: 4, financial1: 2, people0: 3, people1: 3, innovation0: 2, innovation1: 3, market0: 4, market1: 4, strategy0: 3, governance0: 4, culture0: 2 },
+ card: {
+  today: 5.864, could: 8, groups: [
+   { name: 'Operating model', today: 5.727, could: 8, items: [
+    { name: 'Strategy and direction', today: 6, could: 8 },
+    { name: 'Operating model and structure', today: 6, could: 8 },
+    { name: 'Processes and capabilities', today: 4, could: 8 },
+    { name: 'People and organisation', today: 6, could: 8 },
+    { name: 'Technology and data', today: 6, could: 8 },
+    { name: 'Governance and controls', today: 8, could: 8 },
+    { name: 'Culture and behaviours', today: 4, could: 8 },
+    { name: 'Customer experience', today: 6, could: 8 },
+    { name: 'Commercial performance', today: 5, could: 8 },
+    { name: 'Financial sustainability', today: 8, could: 8 },
+    { name: 'Innovation and future readiness', today: 4, could: 8 } ] },
+   { name: 'Six views of the business', today: 6, could: 8, items: [
+    { name: 'Commercial health', today: 6, could: 8 },
+    { name: 'Operational capability', today: 5, could: 8 },
+    { name: 'Financial management', today: 6, could: 8 },
+    { name: 'People and organisation', today: 6, could: 8 },
+    { name: 'Innovation and future-readiness', today: 5, could: 8 },
+    { name: 'Market position', today: 8, could: 8 } ] } ] }
 };
 
 if (typeof module === 'object') module.exports = EXAMPLE_REPORT;

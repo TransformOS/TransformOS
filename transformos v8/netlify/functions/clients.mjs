@@ -1,12 +1,13 @@
 // The operator's list of every client, for clients/all.html. GET returns the list, or one client
 // with its Insight report, or one document the company uploaded; POST corrects a report, approves it for the company
-// to see, or adds one made by hand; PUT saves the operator's stage, next step and notes for one client;
+// to see, changes one score on a Snapshot, or adds a report made by hand; PUT saves the operator's stage, next step and notes for one client;
 // DELETE removes one snapshot's documents, or everything held about it.
 // The password is OPERATOR_PASSWORD in Netlify's environment variables. It is checked here, on the
 // server, because this returns every client's contact details.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { uploads, results, notes, noteOf, SNAPSHOT, goodId, reply, keptUntil, deleteDocuments, deleteSnapshot } from '../lib/snapshot-store.mjs';
+import { scoreCard, changeScore } from '../lib/snapshot-score.mjs';
 
 const MIN_PASSWORD = 12;
 const isCompany = id => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id || '');
@@ -16,7 +17,7 @@ async function snapshots() {
   const store = results(), { blobs } = await store.list();
   const all = await Promise.all(blobs.map(async ({ key }) => {
     const s = await store.get(key, { type: 'json' });
-    return s && { id: key, type: 'snapshot', name: s.saved?.org, code: key, at: s.at, status: s.status, stage: SNAPSHOT, dollars: s.dollars, saved: s.saved, contact: s.contact, documents: s.documents };
+    return s && { id: key, type: 'snapshot', name: s.saved?.org, code: key, at: s.at, status: s.status, stage: SNAPSHOT, dollars: s.dollars, saved: s.saved, contact: s.contact, documents: s.documents, card: s.score && scoreCard(s.score, s.changes) };
   }));
   return all.filter(Boolean);
 }
@@ -74,18 +75,24 @@ export default async req => {
   if (req.method === 'GET' && asked.has('document')) return download(asked.get('document'));
   if (req.method === 'GET' && one) {
     const s = goodId(one) && await results().get(one, { type: 'json' });
-    if (!s?.report) return reply(404, { error: 'There is no finished report with that code.' });
-    return reply(200, { status: s.status, name: s.saved?.org || 'No name given', saved: s.saved, contact: s.contact, report: s.report, unread: s.unread, documents: s.documents });
+    if (!s?.report && !s?.score) return reply(404, { error: 'There is nothing to check with that code.' });
+    return reply(200, { status: s.status, at: s.at, name: s.saved?.org || 'No name given', scores: s.score, changes: s.changes, card: s.score && scoreCard(s.score, s.changes), saved: s.saved, contact: s.contact, report: s.report, unread: s.unread, documents: s.documents });
   }
 
   if (req.method === 'POST') {
     const d = await req.json().catch(() => null), store = results(), s = goodId(d?.id) && await store.get(d.id, { type: 'json' });
     if (d?.add) return add(store, d.add);
-    if (!s?.report) return reply(404, { error: 'There is no finished report with that code.' });
-    correct(s.report, d.edits);
+    if (!s?.report && !s?.score) return reply(404, { error: 'There is nothing to check with that code.' });
+    if (d.score) {
+      const { changes, error } = s.score ? changeScore(s.score, s.changes, d.score) : { error: 'This one has no scores to change.' };
+      if (error) return reply(400, { error });
+      s.changes = changes;
+    }
+    if (s.report) correct(s.report, d.edits);
+    if (d.release === true && s.status === 'scoring') { s.status = 'snapshot'; s.checked = new Date().toISOString(); }
     if (d.release === true && s.status === 'review') { s.status = 'done'; s.approved = new Date().toISOString(); }
     await store.setJSON(d.id, s);
-    return reply(200, { status: s.status });
+    return reply(200, { status: s.status, ...(s.score && { changes: s.changes, card: scoreCard(s.score, s.changes) }) });
   }
 
   if (req.method === 'GET') {

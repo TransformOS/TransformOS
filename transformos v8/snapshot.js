@@ -94,7 +94,7 @@ const openPortal = code => { location.href = 'clients/home.html#' + code; };
 async function finish() {
   const button = $('get'), error = all('.err', $('details'))[0];
   button.disabled = true;
-  $('sending').textContent = 'Working it out';
+  $('sending').textContent = 'Sending it to us';
   S.code = makeCode(); // a new code each time, so an earlier Snapshot is never overwritten
   try { await send(S); }
   catch (e) {
@@ -102,7 +102,6 @@ async function finish() {
     error.textContent = e instanceof TypeError ? 'That didn’t send. Please check your connection and try again.' : e.message;
     return;
   }
-  S.status = 'snapshot'; S.at = new Date().toISOString();
   S.step = 0; save();
   openPortal(S.code);
 }
