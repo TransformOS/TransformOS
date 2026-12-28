@@ -525,3 +525,6 @@ footer .nav-mark{width:190px}
 .get-row{align-items:start}
 .get-row .case svg{max-width:480px}
 .get-row .case figcaption{text-align:center;margin-top:.7rem}
+/* product names carry the coloured word TransformOS, also inside price lines and bold labels */
+.stage-list .tname,.stage-list .tos,.ph-price .tname,.ph-price .tos{display:inline;font:inherit;color:var(--white)}
+.stage-list .tos,.ph-price .tos{color:var(--gold2)}

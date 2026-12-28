@@ -4,7 +4,7 @@
 // enquiry form with that product already chosen. To switch one on, paste its Stripe payment
 // link between the quotes. Its buttons then go to Stripe and change to their order wording.
 const PAYMENT_LINKS = {
-  diagnostic: '',   // Business Diagnostic, £250
+  diagnostic: '',   // TransformOS Insight, £250
   investment: '',   // Investment Readiness, £1,000
   exit: '',         // Exit Readiness, £1,000
   board: ''         // Board Simulation, £2,000 for 50 credits
