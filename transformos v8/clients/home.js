@@ -13,7 +13,7 @@ function wait() {
   $('message').hidden = true;
   $('page').hidden = false;
   $('report-title').textContent = 'Your TransformOS score is on its way';
-  $('report-note').textContent = 'Thank you, we have everything we need. A person checks every score. We’ll email you when yours is ready, within one working day, and it will be on this page.';
+  $('report-note').textContent = 'Thank you, we have everything we need. A transformation expert checks every score. We’ll email you when yours is ready, within one working day, and it will be on this page.';
   $('stage-snapshot').className = 'now'; $('stage1').textContent = 'Being checked';
   $('stage-insight').className = '';
   $('pdf').hidden = $('next').hidden = $('buy-insight').hidden = true;
@@ -27,10 +27,10 @@ function show(which) {
   $('stage-snapshot').className = 'done'; $('stage1').textContent = 'Ready';
   if (which === 'insight') drawReport(report); else drawSnapshot(saved, asked ? '' : start ? insight : $('buy-insight').getAttribute('href'));
   $('report-title').textContent = `Your TransformOS ${which === 'insight' ? 'Insight' : 'Snapshot'}`;
-  $('report-note').textContent = which === 'insight' ? (unread?.length ? `We couldn’t use ${unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : `Written by TransformOS from ${report.basis === 'published' ? 'published information' : 'your answers and documents'}, and checked by a person before you saw it.`)
-    : asked && !report && status !== 'failed' ? 'We’re preparing your TransformOS Insight. A person checks every one, and we’ll email you when yours is ready, within one working day.'
+  $('report-note').textContent = which === 'insight' ? (unread?.length ? `We couldn’t use ${unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : `Written by TransformOS from ${report.basis === 'published' ? 'published information' : 'your answers and documents'}, and checked by a transformation expert before you saw it.`)
+    : asked && !report && status !== 'failed' ? 'We’re preparing your TransformOS Insight. A transformation expert checks every one, and we’ll email you when yours is ready, within one working day.'
     : status === 'failed' ? 'Something went wrong on our side with your TransformOS Insight. Email kris@transformos.co.uk with your code and we’ll put it right.'
-    : 'From your own answers and figures. A person at TransformOS checked the scores.';
+    : 'From your own answers and figures. A transformation expert at TransformOS checked the scores.';
 
   $('stage-snapshot').hidden = !clean(saved); // a company whose Insight was made from published information has no Snapshot
   $('see-snapshot').hidden = !report || which === 'snapshot';

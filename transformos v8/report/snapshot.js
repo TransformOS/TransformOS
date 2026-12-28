@@ -135,7 +135,7 @@ const snapshotPages = (() => {
     <section class="page front${o ? '' : ' noted'}" id="p1">
       <div class="top">${link('', `<img src="${logos.dark}" alt="TransformOS">`)}<p>TransformOS Snapshot<b>${org}</b></p></div>
       ${front}
-      <footer><span>From what you told us, checked by a person</span><span>${date}</span></footer>
+      <footer><span>From what you told us, checked by a transformation expert</span><span>${date}</span></footer>
     </section>
     <section class="page" id="p2">
       ${top}
@@ -143,8 +143,8 @@ const snapshotPages = (() => {
       <h2>${verdict(T.groups[0])}</h2>
       <p class="key"><span><i class="t"></i>Today</span><span><i class="c"></i>What it could be</span></p>
       ${T.groups.map(g => card(g.name, g)).join('')}
-      <p class="note">“Could be” is every area brought up to a well-managed standard. The scores start from your own answers on ${date}. A person at TransformOS has checked them, and may have moved some up or down. They are private to you. If you’d like to know how your competitors would score, ask for a private competitor analysis: <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.</p>
-      <footer><span>From what you told us, checked by a person</span><span>${date}</span></footer>
+      <p class="note">“Could be” is every area brought up to a well-managed standard. The scores start from your own answers on ${date}. A transformation expert at TransformOS has checked them, and may have moved some up or down. They are private to you. If you’d like to know how your competitors would score, ask for a private competitor analysis: <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.</p>
+      <footer><span>From what you told us, checked by a transformation expert</span><span>${date}</span></footer>
     </section>
     <section class="page" id="p3">
       ${top}
@@ -158,7 +158,7 @@ const snapshotPages = (() => {
       <div class="who"><div><h2>Knowing what to change is one thing. Making it happen is what I do.</h2>
         <p>Your TransformOS Insight comes next. It is the full diagnostic, and shows you how to get there: your strategic opportunities, operational excellence and the options open to you.</p></div>
         <div class="sig"><b>Kris Hicks</b>Executive Director<br>TransformOS<br><a href="tel:+447891174550">07891 174550</a>${next ? `<a class="btn" href="${esc(next)}">Get my Insight</a>` : ''}</div></div>
-      <div class="src"><p>This Snapshot was worked out from your answers${f ? ' and figures' : ''} on ${date}, and a person at TransformOS checked the scores before you saw it. Your figures are as you gave them. It is not a forecast, a valuation or financial advice.</p></div>
+      <div class="src"><p>This Snapshot was worked out from your answers${f ? ' and figures' : ''} on ${date}, and a transformation expert at TransformOS checked the scores before you saw it. Your figures are as you gave them. It is not a forecast, a valuation or financial advice.</p></div>
     </section></div>`;
   };
 })();
