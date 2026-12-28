@@ -32,9 +32,9 @@
 
     <section class="journey no-print" id="journey" aria-label="Your journey">
       <ol>
-        <li class="done"><b>Business Snapshot</b><span id="stage1">Complete</span></li>
-        <li class="now"><b>Business Diagnostic</b><span>£250</span><a class="btn-primary" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic">Start my diagnostic</a></li>
-        <li><b>Transformation Business Case</b><span>Follows your diagnostic</span></li>
+        <li class="done" id="stage-snapshot"><b>TransformOS Snapshot</b><span id="stage1">Ready</span><button type="button" class="link" id="see-snapshot" hidden>Read it</button></li>
+        <li class="now" id="stage-insight"><b>TransformOS Insight</b><span id="stage2">£250</span><button type="button" class="link" id="see-insight" hidden>Read it</button><a class="btn-primary" id="get-insight" hidden>Start my Insight</a><a class="btn-primary" id="buy-insight" href="../contact.html" data-product="diagnostic" data-pay-label="Get my Insight">Get my Insight</a></li>
+        <li id="stage-case"><b>Transformation Business Case</b><span>Follows your Insight</span><a class="btn-primary" id="ask-case" href="../contact.html" data-product="business-case" hidden>Ask about my business case</a></li>
       </ol>
       <details class="more"><summary>Where it can take you next</summary><ul class="routes">
         <li><a href="../enterprise-transformation.html"><b>Enterprise Transformation</b>Your data analysed, and an advisor beside you</a></li>
@@ -44,17 +44,17 @@
       </ul></details>
     </section>
 
-    <div class="report-head no-print" id="report-head" hidden><div><h1 class="hero-title" tabindex="-1" id="report-title">Your Business Snapshot</h1><p class="note" id="report-note"></p></div><button type="button" class="btn-primary" id="pdf">Save as PDF</button></div>
+    <div class="report-head no-print" id="report-head"><div><h1 class="hero-title" tabindex="-1" id="report-title">Your TransformOS Snapshot</h1><p class="note" id="report-note"></p></div><button type="button" class="btn-primary" id="pdf">Save as PDF</button></div>
     <div id="report"></div>
-    <div id="result" class="no-print"></div>
 
-    <div class="card key next no-print" id="next"><h2>Next: find out why, and what to do about it</h2><p>This snapshot is a first look. The Business Diagnostic goes through your own data to show the quick wins, where you could grow, and the routes open to you.</p>
-      <p><a class="btn-primary" href="../contact.html" data-product="diagnostic" data-pay-label="Start my diagnostic, £250">Start my diagnostic, £250</a></p></div>
+    <div class="card key next no-print" id="next"><h2 id="next-title"></h2><p id="next-text"></p>
+      <p><a class="btn-primary" id="next-insight" hidden>Start my Insight</a><a class="btn-primary" id="next-buy" href="../contact.html" data-product="diagnostic" data-pay-label="Get my Insight, £250">Get my Insight, £250</a><a class="btn-primary" id="next-case" href="../contact.html" data-product="business-case" hidden>Ask about my business case</a></p></div>
   </div>
 </main>
 
 <script src="../site.js"></script>
 <script src="../snapshot-result.js"></script>
+<script src="../report/snapshot.js"></script>
 <script src="../report/report.js"></script>
 <script src="home.js"></script>
 </body>

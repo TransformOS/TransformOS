@@ -1,9 +1,9 @@
-// Draws the Business Snapshot report. snapshotReport(d) gives back the report as HTML, styled by report.css.
+// Draws the TransformOS Insight report. insightReport(d) gives back the report as HTML, styled by report.css.
 // The words and figures all come from the data (see example.js for the shape). Totals, trends and the
 // titles that describe them are worked out here, so they always agree with the figures.
 // Used by the client portal, and by build.cjs for reports TransformOS runs itself.
 
-const snapshotReport = (() => {
+const insightReport = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const GOLD = '#E8B454', GREY = '#7F93A8', INK = '#0D1B2A', W = '#F2EDE4', MIST = '#B8C4D0';
   const MOST = 0.3; // the biggest yearly change that is carried forward, up or down
@@ -185,15 +185,15 @@ const snapshotReport = (() => {
 
   const track = (label, cls) => `<div class="track" role="img" aria-label="${esc(label)}">${[1, 2, 3, 4, 5].map(i => `<i class="${cls(i)}"></i>`).join('')}</div>`;
 
-  return function snapshotReport(d, logos) {
+  return function insightReport(d, logos) {
     const own = d.basis === 'own', f = d.figures && complete(d.figures.sales) && complete(d.figures.profit) ? { profitName: 'operating profit', ...d.figures } : null, o = f && (f.outlook ? compare(f.outlook) : forecast(f));
     // Source numbers: only sources that exist are shown, numbered by their place in the list.
     const place = Object.fromEntries((d.sources || []).map((s, i) => [s.id ?? i + 1, i + 1]));
     const src = ids => { const n = [...new Set([].concat(ids ?? []).map(id => place[id]).filter(Boolean))]; return n.length ? `<sup>${n.join(',')}</sup>` : ''; };
     const say = (text, ids) => esc(text).replace(/\s*\[([\w, ]+)\]/g, (m, x) => src(x.split(/[, ]+/)) || m) + src(ids); // [4] in the text is source 4
     // The company's own page in the client portal, opened by its private code.
-    const snapshot = /^SNAP(-[A-Z2-9]{4}){3}$/.test(d.portal || '') ? link('clients/home.html#' + d.portal, 'Business Snapshot', 1) : 'Business Snapshot';
-    const foot = d.example ? 'Example report. The company and its figures are made up.' : `${snapshot}. ${own ? 'Confidential. Prepared from the answers and documents supplied.' : 'Prepared from published information.'}`;
+    const insight = /^SNAP(-[A-Z2-9]{4}){3}$/.test(d.portal || '') ? link('clients/home.html#' + d.portal, 'TransformOS Insight', 1) : 'TransformOS Insight';
+    const foot = d.example ? 'Example report. The company and its figures are made up.' : `${insight}. ${own ? 'Confidential. Prepared from the answers and documents supplied.' : 'Prepared from published information.'}`;
     const basis = own ? 'Prepared from the answers and documents supplied' : 'Prepared from published information';
     const panel = (t, sub, g, s) => `<figure class="panel"><figcaption><b>${esc(t)}</b><span>${esc(sub)}${src(s)}</span></figcaption>${g}</figure>`;
     const call = c => c?.text ? `<div class="call"><h3>${esc(c.title)}</h3><p>${say(c.text, c.src)}</p></div>` : '';
@@ -216,7 +216,7 @@ const snapshotReport = (() => {
     const path = (d.path || []).map((x, i) => `<div><p class="kick">${esc(o ? o.labels[i] : `Year ${i + 1}`)}</p><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p></div>`).join('');
     const pc = v => (v * 100).toFixed(1) + '%';
 
-    // The pages after the snapshot, in order: what each is called, and the headline on it. The snapshot repeats them and links to each one.
+    // The pages after the opening ones, in order: what each is called, and the headline on it. The report in brief repeats them and links to each one.
     const titles = Object.fromEntries([
       ['model', 'The operating model today', d.tomTitle],
       ['drivers', 'What is really driving it', d.driversTitle],
@@ -224,9 +224,10 @@ const snapshotReport = (() => {
       f && ['numbers', 'The numbers', d.numbersTitle],
       ['areas', 'Six views of the business', d.areasTitle],
       ['path', 'If nothing changes', f?.outlook || !o ? d.pathTitle : forecastTitle(f, o)],
+      d.answers?.length && ['answers', 'What needs to change', d.answersTitle],
       ['next', 'Further analysis and action', 'A deeper dive into the business']
     ].filter(Boolean).map(([key, name, title], i) => [key, { name, title, at: i + 4 }]));
-    const brief = { ...d.brief, next: 'What a Business Diagnostic and a Transformation Business Case would give you.' };
+    const brief = { ...d.brief, answers: `${number((d.answers || []).length)} answers, and what leaving each one alone would cost.`, next: `What a TransformOS Insight and a Transformation Business Case would give you.` };
     const go = key => `<p class="pg">Page ${titles[key].at}</p>`;
 
     const lines = t => esc(t).replace(/\. /, '.<br>');
@@ -235,18 +236,19 @@ const snapshotReport = (() => {
       <div class="body"><p class="title">${name}</p><h2>${title === d.headline ? lines(title) : esc(title)}</h2>${body}</div><footer><span>${foot}</span><b>${n}</b></footer></section>`;
     const part = (key, body, cls) => page(titles[key].name, titles[key].title, body, cls);
 
-    // The headline is two short sentences, on a line each. Each half is a heading on the snapshot, with the evidence for it underneath.
+    // The headline is two short sentences, on a line each. Each half is a heading on page 2, with the evidence for it underneath.
     const halves = String(d.headline).match(/^(.+?)\.\s+(.+?)\.?$/)?.slice(1) || ['Working in its favour', 'Under pressure'];
     const sums = o && stakes(f, o), numbered = !d.drivers.every(x => x.value);
 
     return `<div class="report">
     <section class="page cover">${d.example ? '<div class="flag">Example report. The company and its figures are made up.</div>' : ''}
       ${link('', `<img class="logo" src="${logos.dark}" alt="TransformOS">`)}<p class="tag">Tomorrow’s Hindsight. Today.</p>
-      <div class="mid"><p class="kick">${snapshot}</p><h1>${esc(d.company)}</h1><p class="strap">${esc(d.strap)}</p></div>
-      <div class="find"><p class="kick">What we found</p><p class="big">${lines(d.headline)}</p></div>
+      <div class="mid"><p class="kick">${insight}</p><h1>${esc(d.company)}</h1><p class="strap">${esc(d.strap)}</p></div>
+      <div class="find"><p class="kick">What we found</p><p class="big">${lines(d.headline)}</p>
+        ${sums || d.worth ? `<div class="worth"><p class="kick">What it is worth</p>${sums ? `<div class="duo">${sums.slice(0, 2).map(([t, v, x]) => `<div><p>${t}</p><strong>${v}</strong><span>${esc(x)}</span></div>`).join('')}</div>` : `<p>${say(d.worth)}</p>`}</div>` : ''}</div>
       <div class="foot"><span>${basis}</span><span>${esc(d.date)}</span></div></section>
 
-    ${page('Snapshot', d.headline, `
+    ${page('Insight', d.headline, `
       <p class="intro">${say(d.summary, d.summarySrc)}</p>
       <div class="two facts"><div class="up"><h3 class="sec">${esc(halves[0])}</h3>${facts(d.good || [])}</div><div class="dn"><h3 class="sec">${esc(halves[1])}</h3>${facts(d.bad || [])}</div></div>
       <div class="stake"><h3>What is at stake</h3>
@@ -254,9 +256,9 @@ const snapshotReport = (() => {
       ${d.gains?.length ? `<h3 class="gain">What the ${esc(d.called || 'business')} could gain</h3><div class="gains">${d.gains.map(x => `<div><b>${esc(x.title)}</b><p>${say(x.text, x.src)}</p></div>`).join('')}</div>` : ''}
       ${sums ? `<p class="note">This is arithmetic, not a forecast. The workings are on page ${titles.path.at}. ${say(d.stake)}</p>` : ''}</div>`)}
 
-    ${page('Snapshot', 'The report in brief', `
+    ${page('Insight', 'The report in brief', `
       <a class="lead" href="#p${titles.drivers.at}"><p class="kick">${titles.drivers.name}</p><h3>${esc(titles.drivers.title)}</h3><div class="five" style="--n:${d.drivers.length}">${d.drivers.map((x, i) => `<div><strong>${numbered ? i + 1 : esc(x.value)}</strong><span>${esc(x.title)}</span></div>`).join('')}</div>${go('drivers')}</a>
-      <div class="brief">${Object.keys(titles).filter(k => k !== 'drivers').map(k => `<a href="#p${titles[k].at}"><p class="kick">${titles[k].name}</p><h3>${esc(titles[k].title)}</h3>${brief[k] ? `<p>${esc(brief[k])}</p>` : ''}${go(k)}</a>`).join('')}</div>`)}
+      <div class="brief">${Object.keys(titles).filter(k => k !== 'drivers' && !(k === 'next' && titles.answers)).map(k => `<a href="#p${titles[k].at}"><p class="kick">${titles[k].name}</p><h3>${esc(titles[k].title)}</h3>${brief[k] ? `<p>${esc(brief[k])}</p>` : ''}${go(k)}</a>`).join('')}</div>`)}
 
     ${part('model', `
       <p class="intro">${say(d.tomIntro)}</p>
@@ -289,9 +291,14 @@ const snapshotReport = (() => {
       <p class="intro">${esc(d.pathIntro)}</p><div class="three">${path}</div>
       ${own ? '<div class="call"><h3>What two years of accounts would add</h3><p>With sales and profit for two full years, this page shows where profit is heading and what each point of margin is worth.</p></div>' : ''}`, 'snug')}
 
+    ${d.answers?.length ? part('answers', `
+      <ol class="drive answers">${d.answers.map(x => `<li><div><h3>${esc(x.title)}</h3><p>${say(x.why, x.src)}</p><p><b>If it is left alone</b> ${esc(x.cost)}</p></div>${x.value ? `<p class="num"><strong>${esc(x.value)}</strong>${esc(x.unit)}</p>` : ''}</li>`).join('')}</ol>
+      ${d.social ? call({ title: 'What it means beyond the money', text: d.social, src: d.socialSrc }) : ''}
+      <p class="intro tight">These are the answers. Which parts to change, in what order and at what cost is the work that comes next.</p>`, 'snug') : ''}
+
     ${part('next', `
-      <p class="intro deep">This is only a snapshot of your business, taken from ${own ? 'the answers and documents supplied' : 'published information'}. We can carry out a much deeper dive, using your own data. A <b>Business Diagnostic</b> will give you a complete picture across eleven dimensions: the quick wins to act on now, the opportunities worth pursuing and the routes open to you. A <b>Transformation Business Case</b> will give you the system to alter the outcome: a sequenced roadmap, a target operating model and a costed case your board can decide on.</p>
-      <h3 class="sec">${link('transformos.html#diagnostic', 'Business Diagnostic')}</h3>
+      <p class="intro deep">This is only a first look at your business, taken from ${own ? 'the answers and documents supplied' : 'published information'}. We can carry out a much deeper dive, using your own data. A <b>TransformOS Insight</b> will give you a complete picture across eleven dimensions: the quick wins to act on now, the opportunities worth pursuing and the routes open to you. A <b>Transformation Business Case</b> will give you the system to alter the outcome: a sequenced roadmap, a target operating model and a costed case your board can decide on.</p>
+      <h3 class="sec">${link('transformos.html#diagnostic', 'TransformOS Insight')}</h3>
       <div class="hints">${[[wins, 'Operational excellence', 'Quick wins: changes the business can make straight away, and the results it could expect to see.'], [ranked, 'Strategic opportunities', 'Where to grow, and which opportunities are worth pursuing. At least eleven options, ranked.'], [routes, 'Growth and transformation options', 'The routes open to the business, compared side by side, and what each would ask of it.']].map(([g, t, x]) => `<figure class="panel"><figcaption><b>${link('transformos.html#diagnostic', t, 1)}</b><span>${x}</span></figcaption>${g()}</figure>`).join('')}</div>
       <h3 class="sec case">${link('transformos.html#business-case', 'Transformation Business Case')}</h3>
       <div class="gantt"><p class="gt">36-month growth roadmap</p><div class="g head"><span></span><div class="lane">${[['Steady', 1, 3], ['Shift', 4, 12], ['Scale', 13, 36]].map(([t, a, b]) => `<i style="grid-column:${a}/${b + 1}">${t}</i>`).join('')}</div></div>
@@ -302,11 +309,11 @@ const snapshotReport = (() => {
 
     ${page('Further analysis and action', 'Beyond the business case', `
       <div class="more">${NEXT.map(([t, x, page]) => `<div><h3>${link(page, t)}</h3><p>${x}</p></div>`).join('')}</div>
-      <h3 class="sec based">What this snapshot is based on, and what it is not</h3>
+      <h3 class="sec based">What this Insight is based on, and what it is not</h3>
       <ol class="srcs all">${d.sources.map(s => { const url = /^https:\/\//.test(s.url || ''); return `<li>${url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">` : ''}${esc(s.text ?? s)}${url ? '</a>' : ''}</li>`; }).join('')}</ol><p class="small">Small numbers in the text point to this list.</p>
       <div class="two about end"><div><p>${own ? 'It uses the answers and documents supplied to us, and published sources for what is happening outside. It has not been tested against anything else' : 'It uses published information only. No one at the company has been interviewed'}, so it may miss work already under way. Percentages are rounded. Where we infer rather than report, we say “suggests”, “could” or “likely”.</p><p>It is not investment advice, a valuation or an audit. It was produced by ${link('', 'TransformOS', 1)}, an integrated AI operating system with a human in the loop.</p></div>
       <div><p class="sign"><span><b>Kris Hicks</b></span><span>Executive Director</span><span>${link('', 'TransformOS')}<br>07891 174550</span></p></div></div>`)}</div>`;
   };
 })();
 
-if (typeof module === 'object') module.exports = snapshotReport;
+if (typeof module === 'object') module.exports = insightReport;

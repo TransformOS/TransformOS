@@ -1,4 +1,4 @@
-/* The Business Snapshot report. Drawn by report.js, on A4 pages, and as one column on a phone. */
+/* The TransformOS Insight report. Drawn by report.js, on A4 pages, and as one column on a phone. */
 :where(.report,.report *){box-sizing:border-box;margin:0;padding:0}
 .report{--navy:#0D1B2A;--panel:#142236;--gold:#E8B454;--dk:#8A6114;--ink:#16263A;--soft:#4A5B6E;--rule:#DCD5C6;--paper:#FCFAF5}
 .report{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:var(--ink);font:400 9.6pt/1.5 'DM Sans',system-ui,sans-serif}
@@ -123,4 +123,13 @@ b{font-weight:600}
  .gains{grid-template-columns:1fr;gap:14px}.gains b{font-size:17px}.stake .gain{margin-top:20px;padding-top:18px;font-size:19px}.stake .note{font-size:14.5px;margin-top:18px;padding-top:16px}
  .lead{padding:20px}.lead h3{font-size:27px}.five{grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;padding-top:16px}.five strong{font-size:29px}.five span,.pg{font-size:15px}.pg{margin-top:12px}
  .brief{grid-template-columns:1fr;margin-top:22px}.brief a{padding:18px 0}.brief h3{font-size:25px}.brief a>p:not(.kick):not(.pg){font-size:16px}
+}
+/* what it is worth, on the cover, and the answers */
+.cover .mid{margin-top:46mm}.cover .find{margin-top:22mm}
+.worth{margin-top:9mm;border-top:.3mm solid rgba(232,180,84,.45);padding-top:5mm}.worth>p:last-child{font-size:12pt;line-height:1.5;max-width:140mm}.worth sup{color:var(--gold)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:9mm;max-width:150mm}.duo strong{display:block;font:500 34pt/1.05 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:#C5D0DB}.duo div+div strong{color:var(--gold)}.duo span{font-size:9.4pt;line-height:1.45;color:#D5DCE4;display:block;margin-top:1mm}
+.answers li p+p{margin-top:1.2mm}.answers b{font-weight:600;color:var(--navy)}
+@media screen and (max-width:820px){
+ .cover .mid,.cover .find{margin-top:0}.worth{margin-top:26px;padding-top:18px}.worth>p:last-child{font-size:18px}
+ .duo{grid-template-columns:1fr;gap:20px}.duo strong{font-size:46px}.duo span{font-size:16px;margin-top:2px}.answers li p+p{margin-top:8px}
 }

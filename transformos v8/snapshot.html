@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Business Snapshot — TransformOS</title>
-<meta name="description" content="Get a free snapshot of your business. See where it stands today and where it is heading if nothing changes.">
+<title>Free TransformOS Snapshot — TransformOS</title>
+<meta name="description" content="Get a free snapshot of your business. See where it is heading if nothing changes, and where it could be instead.">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
@@ -35,22 +35,21 @@
 <div class="screen intro" id="start">
   <div>
     <h1 class="hero-title" tabindex="-1">Get a free snapshot of your business</h1>
-    <p class="body-text">A report on your business, checked by a person before you see it: how it stands today, what is really driving it, what is coming over the hill, and where it leads if nothing changes.</p>
-    <p class="body-text"><b class="tname">The more you share, the sharper it gets.</b> Answer the questions in about six minutes. Add your accounts, a company brochure or an organisation chart and the report goes deeper.</p>
-    <p class="body-text">You see your scores straight away. Your full report follows, within one working day.</p>
+    <p class="body-text">See where the business is heading if nothing changes, where it could be instead, and what the difference is worth.</p>
+    <p class="body-text"><b class="tname">You get a TransformOS score out of 10.</b> A transformation expert checks every one, and we’ll email you when yours is ready, within one working day. The questions take about seven minutes. Have your sales and profit for the last two years to hand, and it is worked out in pounds.</p>
+    <p class="body-text">Want to go further? A TransformOS Insight is the next step. For £250, it is the full diagnostic of your own business, and shows you how to get there.</p>
     <div class="row act"><button type="button" class="btn-primary" id="begin">Start my snapshot</button><a class="btn-secondary" href="clients/home.html#example">See an example</a></div>
     <p class="note" id="return" hidden>Already have a snapshot? <a id="return-link" href="clients/">Open it</a></p>
   </div>
   <div>
-    <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Everything you share is confidential</b>We use it only for your snapshot and any work you go on to ask us for. We never sell it or pass it on for marketing. We keep it for 12 months, or for as long as you’re a client, and delete it sooner if you ask.</div></div>
-    <a class="peek" href="clients/home.html#example"><img src="assets/example-snapshot.webp" width="900" height="560" alt="Three pages from an example Business Snapshot: the cover and the two Snapshot pages"><span class="note">From an example report. The company is made up.</span></a>
+    <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Everything you share is confidential</b>We use it only for your Snapshot, your Insight and any work you go on to ask us for. We never sell it or pass it on for marketing. We keep it for 12 months, or for as long as you’re a client, and delete it sooner if you ask.</div></div>
+    <a class="peek" href="clients/home.html#example"><img src="assets/example-snapshot.webp" width="900" height="560" alt="The first two pages of an example TransformOS Snapshot"><span class="note">An example. The company is made up.</span></a>
   </div>
 </div>
 
 <form class="screen" id="about" novalidate hidden>
   <h1 class="hero-title" tabindex="-1">Tell us about the business</h1>
   <label class="f">Organisation<input id="org" autocomplete="organization" maxlength="100"></label>
-  <label class="f">What does it do, and for whom? (optional)<input id="what" autocomplete="off" maxlength="200"></label>
   <div class="g2">
     <label class="f">Sector<select id="sector"><option value="">Choose one</option><option>Technology</option><option>Professional services</option><option>Healthcare</option><option>Manufacturing</option><option>Retail and consumer</option><option>Construction and property</option><option>Education</option><option>Public sector</option><option>Not-for-profit or social enterprise</option><option>Financial services</option><option>Hospitality and leisure</option><option>Other</option></select></label>
     <label class="f">Annual turnover<select id="turnover"><option value="">Choose one</option><option>Under £500k</option><option>£500k to £1m</option><option>£1m to £3m</option><option>£3m to £10m</option><option>£10m to £25m</option><option>£25m to £50m</option><option>£50m to £100m</option><option>Over £100m</option></select></label>
@@ -59,34 +58,29 @@
     <label class="f">Ownership<select id="ownership"><option value="">Choose one</option><option>Owner-managed</option><option>Family business</option><option>Partnership</option><option>Backed by private equity or venture capital</option><option>Board governed</option><option>Listed company</option><option>Public sector or charity</option></select></label>
   </div>
   <fieldset><legend>What matters most right now?</legend><div class="picks" id="goals"></div></fieldset>
-  <label class="f">Your biggest challenge, in your own words (optional)<textarea id="challenge" rows="4" maxlength="1000"></textarea></label>
   <p class="err" role="alert"></p>
   <div class="row"><button class="btn-primary">Next</button><button type="button" class="btn-secondary" data-back>Back</button></div>
 </form>
 
-<form class="screen" id="documents" novalidate hidden>
-  <h1 class="hero-title" tabindex="-1">The more you share, the sharper it gets</h1>
-  <p class="body-text">Add whatever you have to hand. Accounts make the biggest difference: they show where profit is heading. All of this is optional.</p>
-  <p class="listed" id="listed" hidden><b>Your company is listed.</b> Please add published documents only, such as your annual report. Leave out anything the market has not been told.</p>
-  <div class="drops">
-    <div><label class="drop" data-kind="Accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span><b>Accounts</b>Profit and loss, management accounts, balance sheet</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
-    <div><label class="drop" data-kind="Company brochure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span><b>Company brochure</b>Brochures, pitch decks, what you tell customers</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
-    <div><label class="drop" data-kind="Organisation chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5"/><rect x="2" y="16" width="6" height="5"/><rect x="16" y="16" width="6" height="5"/><path d="M12 8v4M5 16v-4h14v4"/></svg><span><b>Organisation chart</b>Who does what, and who reports to whom</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
-    <div><label class="drop" data-kind="Plan or other document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/></svg><span><b>Plans and anything else</b>Business plan, forecast, board paper</span><input type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.png,.jpg,.jpeg"></label><ul class="files"></ul></div>
+<form class="screen" id="money" novalidate hidden>
+  <h1 class="hero-title" tabindex="-1">Four figures show where you’re heading</h1>
+  <p class="body-text">With two years of sales and profit, your Snapshot shows where profit is going if nothing changes, and where it could be instead. Rough figures are fine, such as 850k or 2.4m. Use a minus sign for a loss.</p>
+  <p class="listed" id="listed" hidden><b>Your company is listed.</b> Please use published figures only. Leave out anything the market has not been told.</p>
+  <div class="g2">
+    <label class="f"><span><span data-word="Sales">Sales</span>, last full year</span><input id="s1" autocomplete="off" maxlength="20"><span class="echo"></span></label>
+    <label class="f"><span><span data-word="Profit">Profit</span>, last full year</span><input id="p1" autocomplete="off" maxlength="20"><span class="echo"></span></label>
+    <label class="f"><span><span data-word="Sales">Sales</span>, the year before</span><input id="s0" autocomplete="off" maxlength="20"><span class="echo"></span></label>
+    <label class="f"><span><span data-word="Profit">Profit</span>, the year before</span><input id="p0" autocomplete="off" maxlength="20"><span class="echo"></span></label>
   </div>
-  <p class="note">PDF, Word, PowerPoint, Excel, CSV or a picture. Up to 8 documents, 4MB each.</p>
-  <div class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Confidential</b>Your documents are read by our AI provider to write your snapshot. We then keep them privately for 12 months, or for as long as you’re a client, and delete them sooner if you ask. They never appear on your portal page. Please leave out personal details, such as individual salaries.</div></div>
-  <details class="more" id="figures"><summary>No accounts to hand? Type in four figures</summary><div class="more-in">
-    <p>Rough figures are fine, such as 850k or 2.4m. Use a minus sign for a loss.</p>
-    <div class="g2">
-    <label class="f">Sales, last full year<input id="s1" autocomplete="off" maxlength="20"><span class="echo"></span></label>
-    <label class="f">Profit, last full year<input id="p1" autocomplete="off" maxlength="20"><span class="echo"></span></label>
-    <label class="f">Sales, the year before<input id="s0" autocomplete="off" maxlength="20"><span class="echo"></span></label>
-    <label class="f">Profit, the year before<input id="p0" autocomplete="off" maxlength="20"><span class="echo"></span></label>
-    </div></div></details>
-  <label class="f">How much of your sales comes from your biggest customer?<select id="top"><option value="">Choose a range</option><option value="0">Under 10%</option><option value="10">10% to 25%</option><option value="25">25% to 50%</option><option value="50">Over 50%</option></select></label>
+  <label class="f"><span>How much of your <span data-word="sales">sales</span> comes from your biggest <span data-word="customer">customer</span>?</span><select id="top"><option value="">Choose a range</option><option value="0">Under 10%</option><option value="10">10% to 25%</option><option value="25">25% to 50%</option><option value="50">Over 50%</option></select></label>
+  <fieldset><legend>To show what it could mean for people, not only money (optional)</legend><div class="g2">
+    <label class="f">People you employ, as a number<input id="staff" autocomplete="off" inputmode="numeric" maxlength="12"><span class="echo"></span></label>
+    <label class="f">Total wage bill, last full year<input id="wages" autocomplete="off" maxlength="20"><span class="echo"></span></label>
+    <label class="f">People who left, last full year<input id="left" autocomplete="off" inputmode="numeric" maxlength="12"><span class="echo"></span></label>
+    <label class="f" id="helped" hidden>People you helped, last full year<input id="people" autocomplete="off" inputmode="numeric" maxlength="12"><span class="echo"></span></label>
+  </div></fieldset>
   <p class="err" role="alert"></p>
-  <div class="row"><button class="btn-primary" id="docs-next">Next</button><button type="button" class="btn-secondary" data-back>Back</button></div>
+  <div class="row"><button class="btn-primary" id="money-next">Next</button><button type="button" class="btn-secondary" data-back>Back</button></div>
 </form>
 
 <div class="screen" id="question" hidden>
@@ -96,31 +90,23 @@
   <div class="row"><button type="button" class="btn-secondary" data-back>Back</button><button type="button" class="btn-primary" id="q-next">Next</button></div>
 </div>
 
-<form class="screen" id="ready" novalidate hidden>
-  <h1 class="hero-title" tabindex="-1">Are you ready to change?</h1>
-  <p class="body-text">Change tends to succeed when all five of these are in place.</p>
-  <div id="ready-rows"></div>
-  <p class="err" role="alert"></p>
-  <div class="row"><button class="btn-primary">Next</button><button type="button" class="btn-secondary" data-back>Back</button></div>
-</form>
-
 <form class="screen" id="details" novalidate hidden>
   <h1 class="hero-title" tabindex="-1">Where should we save your snapshot?</h1>
-  <p class="body-text">You get your own private page in the client portal, with a code to open it again whenever you like. We’ll email you when your report is ready.</p>
+  <p class="body-text">You get your own private page in the client portal, with a code to open it again whenever you like. A transformation expert checks your score first. We’ll email you when it’s ready, within one working day.</p>
   <div class="g2">
     <label class="f">Work email<input id="email" type="email" autocomplete="email" maxlength="120"></label>
     <label class="f">Your name (optional)<input id="who" autocomplete="name" maxlength="80"></label>
     <label class="f">Your role (optional)<input id="role" autocomplete="organization-title" maxlength="80"></label>
   </div>
   <label class="chk"><input type="checkbox" id="ok"><span>You can contact me about my results. This is optional: you get your snapshot either way.</span></label>
-  <p class="note">Your details, answers and documents are sent to TransformOS when you press the button, not before. Our AI provider then reads your answers and documents to write the report, and a person at TransformOS checks it. See our <a href="privacy.html">privacy notice</a>.</p>
+  <p class="note">Your details, figures and answers are sent to TransformOS when you press the button, not before. Your score starts as a fixed calculation, with no AI. A transformation expert at TransformOS then checks it before you see it. See our <a href="privacy.html">privacy notice</a>.</p>
   <p class="err" role="alert"></p>
   <div class="row"><button class="btn-primary" id="get">Get my snapshot</button><button type="button" class="btn-secondary" data-back>Back</button><span class="note" id="sending" role="status"></span></div>
 </form>
 </section>
 
 
-<!-- Sent by netlify/functions/snapshot-background.mjs when a report is waiting to be checked. Netlify needs it here in the HTML to accept the submission. -->
+<!-- Sent by the server when a company gets its Snapshot, and when a TransformOS Insight is waiting to be checked. Netlify needs it here in the HTML to accept the submission. -->
 <form name="snapshot-check" method="POST" data-netlify="true" hidden>
   <input type="hidden" name="form-name" value="snapshot-check">
   <input name="subject">

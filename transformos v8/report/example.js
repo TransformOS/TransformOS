@@ -1,4 +1,4 @@
-// The example report: a made-up listed company. The outside facts under "hill" are real, with their sources.
+// The example Insight and the example Snapshot behind it: a made-up listed company. The outside facts under "hill" are real, with their sources.
 // This is also the shape of data that report.js draws.
 // src: numbers (or ids) of entries in sources. tom: the eleven dimensions in order, 0 for today means it cannot be judged.
 const EXAMPLE_REPORT = {
@@ -170,6 +170,14 @@ const EXAMPLE_REPORT = {
   ["£6.0m", "once", "Working capital back at its FY23 level", "It was 16.8% of sales and is now 23.8%. The difference is cash that could fund the next stage."],
   ["£0.9m", "a year", "Another £5m of service sales", "At today’s 18.8% divisional margin. Components would need about £34m of new sales to earn the same."]
  ],
+ answersTitle: "Put the group behind the part that earns",
+ answers: [
+  { title: "Make service the lead division", why: "It earns 75% of divisional profit and receives 13% of capital spending.", src: [1, 3], cost: "The best division goes three more years without the investment it earned.", value: "+£1.8m", unit: "profit added by service since FY23" },
+  { title: "Reprice components, or stop selling it", why: "It sold £5.8m more and earned £4.7m less, which suggests work was taken on at too low a price.", src: 1, cost: "Every new order adds work and stock, but little profit.", value: "£4.7m", unit: "less profit from components" },
+  { title: "Bring overheads back in line with the business", why: "They rose by £3.5m in three years while gross profit rose by £0.3m.", src: 1, cost: "Overheads keep taking what service adds.", value: "£3.5m", unit: "more in overheads since FY23" },
+  { title: "Release the cash held in stock and unpaid invoices", why: "Each extra £1 of sales has tied up about 62p.", src: 1, cost: "Growth has to be paid for with borrowing.", value: "£6.0m", unit: "once, at the FY23 level" }
+ ],
+ social: "A group that invests in service needs more field engineers, which means skilled jobs and training places near its customers. Public buyers often score bidders on jobs and skills, so being able to show them could help the group win contracts.",
  sources: [
   { text: "Annual report and accounts, year to 31 March 2026, with comparatives from the 2023 to 2025 reports" },
   { text: "Half-year results, six months to 30 September 2026, published November 2026" },
@@ -184,6 +192,34 @@ const EXAMPLE_REPORT = {
   { text: "London Chamber of Commerce and Industry, YouGov survey, September 2026" },
   { text: "Bank of England, Monetary Policy Summary, December 2026" }
  ]
+};
+
+// The answers and figures behind the example Snapshot, as the form saves them.
+const EXAMPLE_SNAPSHOT = {
+ org: EXAMPLE_REPORT.company, sector: 'Manufacturing', turnover: '£50m to £100m', size: '251 to 1,000', ownership: 'Listed company', goal: 'growth', at: '2026-12-27',
+ s1: '84.3m', p1: '4.6m', s0: '82.1m', p0: '6.2m', top: '10', staff: '412', wages: '15.2m', left: '74',
+ ans: { commercial0: 3, commercial1: 3, operational0: 2, operational1: 3, financial0: 4, financial1: 2, people0: 3, people1: 3, innovation0: 2, innovation1: 3, market0: 4, market1: 4, strategy0: 3, governance0: 4, culture0: 2 },
+ card: {
+  today: 5.864, could: 8, groups: [
+   { name: 'Operating model', today: 5.727, could: 8, items: [
+    { name: 'Strategy and direction', today: 6, could: 8 },
+    { name: 'Operating model and structure', today: 6, could: 8 },
+    { name: 'Processes and capabilities', today: 4, could: 8 },
+    { name: 'People and organisation', today: 6, could: 8 },
+    { name: 'Technology and data', today: 6, could: 8 },
+    { name: 'Governance and controls', today: 8, could: 8 },
+    { name: 'Culture and behaviours', today: 4, could: 8 },
+    { name: 'Customer experience', today: 6, could: 8 },
+    { name: 'Commercial performance', today: 5, could: 8 },
+    { name: 'Financial sustainability', today: 8, could: 8 },
+    { name: 'Innovation and future readiness', today: 4, could: 8 } ] },
+   { name: 'Six views of the business', today: 6, could: 8, items: [
+    { name: 'Commercial health', today: 6, could: 8 },
+    { name: 'Operational capability', today: 5, could: 8 },
+    { name: 'Financial management', today: 6, could: 8 },
+    { name: 'People and organisation', today: 6, could: 8 },
+    { name: 'Innovation and future-readiness', today: 5, could: 8 },
+    { name: 'Market position', today: 8, could: 8 } ] } ] }
 };
 
 if (typeof module === 'object') module.exports = EXAMPLE_REPORT;

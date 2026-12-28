@@ -1,9 +1,9 @@
-// Free Business Snapshot: reads the answers and any documents, and writes the report.
+// TransformOS Insight, asked for by a company that already has its Snapshot: reads its answers, figures and any
+// documents, and writes the report.
 // Runs in the background (Netlify allows 15 minutes). The finished report has the status 'review', and the company
 // can't see it until the operator approves it in clients/review.html, which makes it 'done'.
 import Anthropic from '@anthropic-ai/sdk';
-import { createHash } from 'node:crypto';
-import { uploads, results, usage, findings, goodId } from '../lib/snapshot-store.mjs';
+import { uploads, results, usage, findings, goodId, today, underLimit, visitor, alertOperator, canStartInsight } from '../lib/snapshot-store.mjs';
 import { SYSTEM, SCHEMA, RESEARCH_SCHEMA, researchPrompt, checkedResearch, describe, toReport, cost } from '../lib/snapshot-ai.mjs';
 import { toContent } from '../lib/read-office.mjs';
 
@@ -16,15 +16,8 @@ const MODELS = ['claude-opus-5-6', 'claude-opus-5']; // the second is used only 
 const FRESH = 14 * 24 * 60 * 60 * 1000; // research on a sector is used again for two weeks
 const SECTORS = ['Technology', 'Professional services', 'Healthcare', 'Manufacturing', 'Retail and consumer', 'Construction and property', 'Education', 'Public sector', 'Not-for-profit or social enterprise', 'Financial services', 'Hospitality and leisure'];
 
-const today = () => new Date().toISOString().slice(0, 10);
 const longDate = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 
-async function underLimit(name, limit) {
-  const store = usage(), key = `${today()}/${name}`, used = +(await store.get(key) || 0);
-  if (used >= limit) return false;
-  await store.set(key, String(used + 1));
-  return true;
-}
 const spentToday = async () => +(await usage().get(`${today()}/dollars`) || 0);
 const addSpend = async dollars => usage().set(`${today()}/dollars`, String(await spentToday() + dollars));
 
@@ -86,14 +79,6 @@ async function write(d, research, documents) {
   }
 }
 
-// Tells the operator a report is waiting, through a Netlify form, so it is emailed like every other form.
-async function alertOperator(origin, name, id, written) {
-  const res = await fetch(origin + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({
-    'form-name': 'snapshot-check', subject: written ? 'A snapshot is ready for you to check' : 'A snapshot could not be written', organisation: name, link: `${origin}/clients/${written ? 'review' : 'all'}.html${written ? '#' + id : ''}`
-  }) });
-  if (!res.ok) throw new Error('The form answered ' + res.status);
-}
-
 // What the company uploaded, listed with its snapshot so the operator can open each one from the client list.
 async function library(id) {
   const store = uploads(), { blobs } = await store.list({ prefix: id + '/' });
@@ -103,15 +88,19 @@ async function library(id) {
 export default async (req, context) => {
   const d = await req.json().catch(() => null);
   if (!d || !goodId(d.id) || JSON.stringify(d).length > 30000) return;
-  const store = results(), entry = { saved: d.saved, contact: d.contact, at: new Date().toISOString(), documents: await library(d.id) };
-  const { modified } = await store.setJSON(d.id, { ...entry, status: 'working' }, { onlyIfNew: true });
-  if (!modified) return; // already running or finished
+  const store = results(), found = goodId(d.id) && await store.getWithMetadata(d.id, { type: 'json' }), before = found?.data;
+  if (before?.status !== 'snapshot') return; // no Snapshot yet, or its Insight is already running or finished
+  if (!await canStartInsight(d.id)) return; // not built, or not bought yet
+  // The time it was asked for replaces the time of the Snapshot, so everything is kept for the full period from here.
+  const text = (v, max) => String(v || '').slice(0, max);
+  const entry = { saved: { ...before.saved, ready: Array.isArray(d.readiness) ? d.readiness.slice(0, 5) : [] }, contact: { ...before.contact, what: text(d.what, 200), challenge: text(d.challenge, 1000) }, at: new Date().toISOString(), documents: await library(d.id) };
+  const { modified } = await store.setJSON(d.id, { ...entry, status: 'working' }, { onlyIfMatch: found.etag });
+  if (!modified) return; // asked for twice at the same moment
 
   // Nothing may be thrown from here: Netlify would run the whole thing again.
   let dollars = 0, written = false;
   try {
-    const visitor = createHash('sha256').update(String(context?.ip)).digest('hex').slice(0, 16);
-    if (await spentToday() >= DOLLARS_PER_DAY || !await underLimit(visitor, PER_VISITOR_PER_DAY) || !await underLimit('all', PER_DAY)) throw new Error('Daily limit reached');
+    if (await spentToday() >= DOLLARS_PER_DAY || !await underLimit(visitor(context), PER_VISITOR_PER_DAY) || !await underLimit('all', PER_DAY)) throw new Error('Daily limit reached');
 
     const documents = [], unread = [];
     for (const { key, name, kind } of entry.documents) {
@@ -123,15 +112,15 @@ export default async (req, context) => {
     dollars += spent;
     const answer = await write(d, research, documents);
     dollars += answer.dollars;
-    const report = toReport(answer.result, { company: String(d.saved?.org || 'Your business').slice(0, 100), date: longDate(), portal: d.id, research, documents: answer.documents });
+    const report = toReport(answer.result, { company: String(before.saved.org || 'Your business').slice(0, 100), date: longDate(), portal: d.id, research, documents: answer.documents });
     await store.setJSON(d.id, { ...entry, status: 'review', report, unread: [...unread, ...answer.dropped], model: answer.model, dollars });
     written = true;
   } catch (e) {
     dollars += e.dollars || 0;
-    console.error('Snapshot report failed:', e.message);
+    console.error('TransformOS Insight failed:', e.message);
     await store.setJSON(d.id, { ...entry, status: 'failed', dollars }).catch(() => {});
   } finally {
     await addSpend(dollars).catch(e => console.error('Could not record the cost:', e.message));
-    await alertOperator(new URL(req.url).origin, String(d.saved?.org || 'No name given').slice(0, 100), d.id, written).catch(e => console.error('Could not send the alert:', e.message));
+    await alertOperator(new URL(req.url).origin, written ? 'A TransformOS Insight is ready for you to check' : 'A TransformOS Insight could not be written', text(before.saved.org, 100) || 'No name given', written ? '/clients/review.html#' + d.id : '/clients/all.html').catch(e => console.error('Could not send the alert:', e.message));
   }
 };

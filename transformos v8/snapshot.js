@@ -1,17 +1,16 @@
-// The free Business Snapshot form (snapshot.html). Questions and scoring are in snapshot-result.js.
-// Nothing leaves the browser until the visitor asks for their snapshot. Then, in this order:
-//   1. each document goes to netlify/functions/snapshot.mjs
-//   2. the answers and contact details go to netlify/functions/snapshot-background.mjs, which writes the report
-//   3. the visitor is taken to their client portal page, clients/home.html, where the result appears.
+// The free TransformOS Snapshot form (snapshot.html). Questions and scoring are in snapshot-result.js.
+// Nothing leaves the browser until the visitor asks for their Snapshot. Then their details, figures and answers go to
+// netlify/functions/snapshot.mjs, and they are taken to their client portal page, clients/home.html, where it is
+// worked out and shown at once. Documents are asked for later, in clients/insight.html.
 
 let S = load();
 const save = () => store(S);
 
 /* ---------- Moving between screens ---------- */
 
-const SCREENS = ['start', 'about', 'documents', ...QUESTIONS.map(() => 'question'), 'ready', 'details'];
+const SCREENS = ['start', 'about', 'money', ...QUESTIONS.map(() => 'question'), 'details'];
 const Q1 = SCREENS.indexOf('question'), LAST = SCREENS.length;
-const LABELS = { about: 'About the business', documents: 'Your documents (optional)', ready: 'Ready to change?', details: 'Last step' };
+const LABELS = { about: 'About the business', money: 'Your figures (optional)', details: 'Last step' };
 
 function go(n, focus = true) {
   S.step = n; save();
@@ -46,67 +45,34 @@ addEventListener('keydown', e => {
 
 /* ---------- Form screens ---------- */
 
-const FIELDS = ['org', 'sector', 'turnover', 'what', 'size', 'stage', 'ownership', 'challenge', 's1', 'p1', 's0', 'p0', 'top', 'email', 'who', 'role'];
-const FIGURES = ['s1', 'p1', 's0', 'p0'];
+const FIELDS = ['org', 'sector', 'turnover', 'size', 'stage', 'ownership', 's1', 'p1', 's0', 'p0', 'top', 'staff', 'wages', 'left', 'people', 'email', 'who', 'role'];
+const FIGURES = ['s1', 'p1', 's0', 'p0'], COUNTS = ['staff', 'left', 'people'], AMOUNTS = [...FIGURES, 'wages', ...COUNTS];
 
 $('goals').innerHTML = Object.entries(GOALS).map(([k, g]) => `<button type="button" data-k="${k}">${g.name}</button>`).join('');
-$('ready-rows').innerHTML = READY.map(x => `<div class="ready-row"><div><b>${x[0]}</b><span>${x[1]}</span></div><div class="tri" role="group" aria-label="${x[0]}">${[2, 1, 0].map(v => `<button type="button" data-v="${v}">${READY_WORDS[v]}</button>`).join('')}</div></div>`).join('');
 
 function echo(id) {
   const v = readMoney($(id).value), out = $(id).nextElementSibling;
-  out.textContent = v === null ? '' : Number.isNaN(v) ? 'Use a number, such as 850k or 2.4m' : v && Math.abs(v) < 1000 ? `That reads as £${v}. Add k or m if you mean more.` : money(v);
+  out.textContent = v === null ? '' : Number.isNaN(v) ? `Use a number, such as ${COUNTS.includes(id) ? '48' : '850k or 2.4m'}` : COUNTS.includes(id) ? '' : v && Math.abs(v) < 1000 ? `That reads as £${v}. Add k or m if you mean more.` : money(v);
+}
+// Public bodies and charities have income, a surplus and funders. Everyone else has sales, profit and customers.
+const WORDS = { Sales: 'Income', sales: 'income', Profit: 'Surplus', customer: 'funder' };
+function words() {
+  const social = isSocial(S);
+  all('[data-word]').forEach(e => { e.textContent = social ? WORDS[e.dataset.word] : e.dataset.word; });
+  $('helped').hidden = !social;
+  $('listed').hidden = S.ownership !== 'Listed company';
+  $('money-next').textContent = AMOUNTS.concat('top').some(i => S[i]) ? 'Next' : 'Skip for now';
 }
 function fill() {
   FIELDS.forEach(i => { $(i).value = S[i] || ''; });
   $('ok').checked = !!S.ok;
-  FIGURES.forEach(echo);
-  if (FIGURES.some(i => S[i])) $('figures').open = true;
+  AMOUNTS.forEach(echo);
+  words();
   all('#goals button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === S.goal));
-  all('.tri').forEach((t, i) => all('button', t).forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === S.ready[i])));
 }
-FIELDS.forEach(i => $(i).addEventListener('input', () => { S[i] = $(i).value; save(); if (FIGURES.includes(i)) echo(i); }));
+FIELDS.forEach(i => $(i).addEventListener('input', () => { S[i] = $(i).value; save(); if (AMOUNTS.includes(i)) echo(i); words(); }));
 $('ok').onchange = () => { S.ok = $('ok').checked; save(); };
 all('#goals button').forEach(b => b.onclick = () => { S.goal = b.dataset.k; save(); fill(); });
-all('.tri').forEach((t, i) => all('button', t).forEach(b => b.onclick = () => { S.ready[i] = +b.dataset.v; save(); fill(); }));
-
-/* ---------- Documents: kept in memory until the visitor asks for their snapshot ---------- */
-
-const MAX_FILES = 8, MAX_MB = 4, TYPES = /\.(pdf|docx|pptx|xlsx|csv|txt|png|jpe?g)$/i;
-let files = []; // { kind, file }
-
-function addFiles(kind, list) {
-  const problems = [];
-  [...list].forEach(file => {
-    if (!TYPES.test(file.name)) problems.push(`${file.name} isn’t a type we can read. Save it as a PDF and try again.`);
-    else if (file.size > MAX_MB * 1024 * 1024) problems.push(`${file.name} is over ${MAX_MB}MB.`);
-    else if (files.length >= MAX_FILES) problems.push(`You can add up to ${MAX_FILES} documents.`);
-    else if (!files.some(f => f.file.name === file.name && f.file.size === file.size)) files.push({ kind, file });
-  });
-  all('.err', $('documents'))[0].textContent = [...new Set(problems)].join(' ');
-  showFiles();
-}
-function showFiles() {
-  all('.drop').forEach(z => {
-    const list = all('ul', z.parentElement)[0];
-    list.innerHTML = '';
-    files.filter(f => f.kind === z.dataset.kind).forEach(f => {
-      const li = document.createElement('li'), name = document.createElement('span'), remove = document.createElement('button');
-      name.textContent = f.file.name;
-      remove.type = 'button'; remove.textContent = 'Remove'; remove.setAttribute('aria-label', 'Remove ' + f.file.name);
-      remove.onclick = () => { files = files.filter(x => x !== f); showFiles(); };
-      li.append(name, remove); list.append(li);
-    });
-  });
-  $('docs-next').textContent = files.length || FIGURES.some(i => S[i]) ? 'Next' : 'Skip for now';
-}
-all('.drop').forEach(z => {
-  const input = all('input', z)[0];
-  input.onchange = () => { addFiles(z.dataset.kind, input.files); input.value = ''; };
-  z.ondragover = e => { e.preventDefault(); z.classList.add('over'); };
-  z.ondragleave = () => z.classList.remove('over');
-  z.ondrop = e => { e.preventDefault(); z.classList.remove('over'); addFiles(z.dataset.kind, e.dataTransfer.files); };
-});
-FIGURES.forEach(i => $(i).addEventListener('input', showFiles));
 
 /* ---------- Asking for the snapshot ---------- */
 
@@ -117,30 +83,10 @@ function makeCode() {
 }
 
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] != null && o[k] !== '').map(k => [k, o[k]]));
-function brief(d) {
-  const r = score(d), figures = FIGURES.every(i => d[i]);
-  return {
-    about: { Sector: d.sector, ...(d.what && { 'What it does': d.what }), Turnover: d.turnover, 'People employed': d.size, Stage: d.stage, Ownership: d.ownership, 'What matters most': GOALS[d.goal].name, 'Share of sales from biggest customer': d.top ? all(`#top option[value="${d.top}"]`)[0].textContent : 'Not given' },
-    challenge: d.challenge,
-    scores: Object.fromEntries(r.areas.map(a => [a.name, a.v])),
-    answers: Object.fromEntries(QUESTIONS.map(q => [q.text, `${d.ans[q.key]} of 5. ${q.answers[d.ans[q.key] - 1]}`])),
-    ready: Object.fromEntries(READY.map((x, i) => [x[0], READY_WORDS[d.ready[i]]])),
-    ...(figures && { figures: { 'Sales, last full year': d.s1, 'Profit, last full year': d.p1, 'Sales, the year before': d.s0, 'Profit, the year before': d.p0 } })
-  };
-}
-
-// Sends the documents and answers, and starts the report.
-async function startReport(d) {
-  for (const [i, { kind, file }] of files.entries()) {
-    $('sending').textContent = `Sending document ${i + 1} of ${files.length}`;
-    const res = await fetch('/api/snapshot?' + new URLSearchParams({ id: d.code, name: file.name, kind }), { method: 'POST', body: file });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'The document didn’t send');
-  }
-  $('sending').textContent = 'Starting your report';
-  const saved = pick(d, ['org', 'sector', 'size', 'goal', 'ans', 'ready', 's1', 'p1', 's0', 'p0', 'top']);
-  const contact = { ...pick(d, ['who', 'role', 'email', 'turnover', 'stage', 'ownership', 'what', 'challenge']), ok: !!d.ok };
-  const res = await fetch('/.netlify/functions/snapshot-background', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.code, saved: { ...saved, files: files.length }, contact, ...brief(d) }) });
-  if (!res.ok) throw new Error('The report didn’t start');
+async function send(d) {
+  const saved = pick(d, ['org', 'sector', 'turnover', 'size', 'stage', 'ownership', 'goal', 'ans', 'top', ...AMOUNTS]);
+  const res = await fetch('/api/snapshot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.code, saved, contact: { ...pick(d, ['who', 'role', 'email']), ok: !!d.ok } }) });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'That didn’t send. Please check your connection and try again.');
 }
 
 const openPortal = code => { location.href = 'clients/home.html#' + code; };
@@ -148,13 +94,12 @@ const openPortal = code => { location.href = 'clients/home.html#' + code; };
 async function finish() {
   const button = $('get'), error = all('.err', $('details'))[0];
   button.disabled = true;
-  S.code = makeCode(); S.files = files.length; // a new code each time, so an earlier snapshot is never overwritten
-  try {
-    await startReport(S);
-    S.status = 'working'; delete S.report;
-  } catch (e) {
+  $('sending').textContent = 'Sending it to us';
+  S.code = makeCode(); // a new code each time, so an earlier Snapshot is never overwritten
+  try { await send(S); }
+  catch (e) {
     $('sending').textContent = ''; button.disabled = false;
-    error.textContent = `${e.message}. Please check your connection and try again.`;
+    error.textContent = e instanceof TypeError ? 'That didn’t send. Please check your connection and try again.' : e.message;
     return;
   }
   S.step = 0; save();
@@ -163,12 +108,15 @@ async function finish() {
 
 // Each check returns the message to show, or nothing when the screen is complete.
 const CHECKS = {
-  about: () => !$('org').value.trim() ? 'Please add the name of your organisation.' : !S.goal && 'Choose what matters most, so the results fit your plans.',
-  documents: () => {
+  about: () => !$('org').value.trim() ? 'Please add the name of your organisation.' : !S.turnover ? 'Choose your annual turnover. It lets us show what each change is worth.' : !S.goal && 'Choose what matters most, so the results fit your plans.',
+  money: () => {
     const given = FIGURES.filter(i => $(i).value.trim());
-    return given.length && (given.length < 4 ? 'Add all four figures, or clear them.' : !readFigures(S) && 'Please check your figures. Sales must be above zero, and profit must be less than sales.');
+    if (given.length && given.length < 4) return 'Add all four figures, or clear them.';
+    if (given.length && !readFigures(S)) return 'Please check your figures. The first of each pair must be above zero, and more than the second.';
+    if (['staff', 'wages', 'people'].some(i => $(i).value.trim() && !(readMoney($(i).value) > 0))) return 'Please check the number of people and the wage bill, or clear them.';
+    if ($('left').value.trim() && !(readMoney($('left').value) >= 0)) return 'Please check the number of people who left, or clear it.';
+    return $('wages').value.trim() && !$('staff').value.trim() && 'Add the number of people you employ, or clear the wage bill.';
   },
-  ready: () => { const left = READY.filter((x, i) => S.ready[i] == null).length; return left && `${left} still to answer.`; },
   details: () => (!$('email').value.trim() || !$('email').checkValidity()) && 'Please add a valid email address.'
 };
 all('.snap form').forEach(form => form.addEventListener('submit', e => {
@@ -181,12 +129,8 @@ all('.snap form').forEach(form => form.addEventListener('submit', e => {
 all('.snap form').forEach(form => form.addEventListener('input', () => { all('.err', form)[0].textContent = ''; }));
 all('[data-back]').forEach(b => b.onclick = () => go(S.step - 1));
 
-const listed = () => { $('listed').hidden = S.ownership !== 'Listed company'; };
-$('ownership').addEventListener('input', listed);
 $('begin').onclick = () => go(1);
 if (S.code) { $('return').hidden = false; $('return-link').href = 'clients/home.html#' + S.code; }
 
 fill();
-listed();
-showFiles();
 go(S.step < SCREENS.length ? S.step : 0, false);

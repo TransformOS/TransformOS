@@ -1,4 +1,4 @@
-/* Free Business Snapshot only. Colours and shared form fields come from site.css. */
+/* The Snapshot and Insight forms, and the client portal pages. Colours and shared form fields come from site.css. */
 .snap{max-width:1080px;margin:0 auto;padding:8rem 1.5rem 5rem;min-height:88vh}
 .snap .hero-title{animation:none;opacity:1;font-size:clamp(1.9rem,4vw,2.9rem);max-width:20em}
 .snap h1:focus{outline:0}
@@ -50,6 +50,9 @@
 .files button{background:none;border:0;color:var(--gold2);min-height:44px;padding:0 .8rem;font-size:.9rem}
 .snap .more summary{font-size:1rem;letter-spacing:0;text-transform:none;font-weight:400}
 
+#insight h2{font-family:var(--serif);font-weight:400;font-size:1.7rem;line-height:1.2;color:var(--white);margin-bottom:.4rem}
+#insight h1{margin-bottom:.8rem}
+
 /* choices */
 .snap fieldset{border:0}
 .snap legend{color:var(--cream);margin-bottom:.8rem}
@@ -68,10 +71,7 @@
 .tri button{text-align:center;padding:.5rem .6rem;min-height:46px;font-size:.92rem}
 .echo{font-size:.85rem;color:var(--gold2);min-height:1.4em;line-height:1.4}
 
-/* result */
-.res-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;margin-bottom:1.8rem}
-.res-head .note{margin-top:.5rem}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+/* panels and links */
 .card{background:var(--navy2);border:1px solid var(--bdim);padding:clamp(1.4rem,3vw,2.2rem);color:var(--mist);min-width:0}
 .card.wide{grid-column:1/-1}
 .card.key{background:var(--navy3);border-color:var(--gold2)}
@@ -79,54 +79,8 @@
 .card h2{font-size:clamp(1.5rem,2.6vw,1.95rem);margin-bottom:.9rem}
 .card h3{font-size:1.3rem;margin-bottom:.35rem}
 .card p+p{margin-top:.8rem}
-.card svg{display:block;width:100%;height:auto;font-family:var(--sans);overflow:visible}
-.card svg text{fill:var(--mist)}
-.card svg .w{fill:var(--white)}
-.card svg .au{fill:var(--gold2)}
-.card svg .big{font-family:var(--serif);fill:var(--white)}
-.overall{display:flex;flex-direction:column;justify-content:center;gap:1.4rem}
-.overall svg{max-width:300px;margin:0 auto}
-.overall h2{margin:0;text-align:center}
-.radar svg{max-width:440px;margin:0 auto}
-.radar .web{fill:none;stroke:rgba(184,196,208,.2)}
-.radar .shape{fill:rgba(61,139,255,.22);stroke:#5FA0FF;stroke-width:2.5;stroke-linejoin:round}
-.radar .pt{fill:#5FA0FF;stroke:var(--navy2);stroke-width:2}
-.radar .pt.low{fill:var(--gold2)}
-.said{list-style:none;display:grid;gap:.9rem;align-content:start}
-.said b{display:block;color:var(--white);font-weight:500}
-.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 3rem}
-.years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8rem;margin-top:1.2rem}
-.years>div{border-top:2px solid var(--gold2);padding-top:.9rem}
-.years>div:nth-child(2){border-color:rgba(232,180,84,.65)}
-.years>div:nth-child(3){border-color:rgba(232,180,84,.35)}
-.proj{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.5rem 3rem;align-items:center;margin-top:1.4rem}
-.proj .past{fill:#3D8BFF}
-.proj .next{fill:var(--gold2)}
-.proj .loss{fill:#FF9B7A}
-.proj .zero{stroke:rgba(184,196,208,.45)}
-.sliders{display:grid;gap:1.3rem}
-.sliders label{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;color:var(--cream)}
-.sliders output{color:var(--gold2);font-weight:500}
-.sliders input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--gold2);cursor:pointer}
 .link{background:none;border:0;color:var(--gold2);text-decoration:underline;text-underline-offset:4px;font-size:.95rem;min-height:44px;justify-self:start}
-.finds{display:grid;gap:1.5rem}
-.finds>div+div{border-top:1px solid var(--bdim);padding-top:1.5rem}
-.five{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem;margin-bottom:1.2rem}
-.five li{border:1px solid rgba(184,196,208,.28);padding:.9rem 1rem;line-height:1.35;font-size:.92rem}
-.five b{display:block;color:var(--white);font-weight:500;font-size:1rem}
-.five .v2{border-color:#5FA0FF}.five .v2 span{color:#8FBCFF}
-.five .v0{border-color:var(--gold2)}.five .v0 span{color:var(--gold2)}
-.next-list{list-style:none}
-.next-list li{border-top:1px solid var(--bdim);padding:.7rem 0;line-height:1.5}
-.next-list li:first-child{border-top:0}
 .card a:not(.btn-primary){color:var(--gold2)}
-
-
-/* while the report is being prepared */
-.wide{grid-column:1/-1}
-.outlook{margin-top:1.8rem}
-.card h2+.outlook{margin-top:0}
-.proj+.note{margin-top:1.2rem}
 
 /* client portal page */
 .report-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;margin-bottom:1.6rem}
@@ -161,7 +115,10 @@
 .journey ol b{display:block;font-family:var(--serif);font-size:1.4rem;font-weight:400;line-height:1.2;color:var(--white)}
 .journey .done{border-color:#5FA0FF}.journey .done span{color:#8FBCFF}
 .journey .now{background:var(--navy3);border-color:var(--gold2)}
-.journey .now .btn-primary{display:block;text-align:center;margin-top:.9rem}
+.journey ol span,.journey .link{display:block}
+.journey .btn-primary{display:block;text-align:center;margin-top:.9rem;padding-inline:.6rem}
+.journey li:not(.now) .btn-primary{background:none;color:var(--cream);border-color:rgba(184,196,208,.35)}
+.journey [hidden]{display:none!important}
 .routes{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;padding-top:.8rem}
 .routes a{display:block;color:var(--mist);text-decoration:none;font-size:.92rem;line-height:1.5}
 .routes b{display:block;color:var(--white);font-weight:500}
@@ -188,7 +145,23 @@ button.leave{background:none;border:0;min-height:44px;cursor:pointer}
 .client dd{color:var(--white);line-height:1.5}
 .client dd a{color:var(--gold2)}
 
+/* The scores to check on review.html */
+.scores .total{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 2rem;background:var(--navy3);border-top:3px solid var(--gold2);padding:1.2rem 1.4rem;color:var(--mist)}
+.scores .total strong{font-family:var(--serif);font-size:3rem;font-weight:400;line-height:1;color:var(--white)}
+.scores .total .up strong{color:var(--gold2)}.scores .total .note{flex-basis:100%;margin:0}
+.scores h2{margin:2.2rem 0 .8rem}.scores h2 span{font-family:var(--sans);font-size:1rem;color:var(--mist);margin-left:.6rem}
+.sc{background:var(--navy2);margin-top:2px;border-left:3px solid transparent}.sc.mine{border-color:var(--gold2)}
+.sc summary{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2rem 3.2rem;gap:.4rem 1rem;align-items:center;padding:.9rem 1.2rem;cursor:pointer;list-style:none;color:var(--white)}
+.sc summary::-webkit-details-marker{display:none}.sc summary b{grid-column:1;font-weight:500}.sc summary em{grid-column:2;font-style:normal;font-size:.88rem;color:var(--gold2)}
+.sc summary .t,.sc summary .c{text-align:right;font-size:1.15rem;font-variant-numeric:tabular-nums}.sc summary .t{grid-column:3}.sc summary .c{grid-column:4;color:var(--gold2)}
+.sc[open] summary{background:var(--navy3)}
+.sc-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 2.6rem;padding:1.2rem 1.2rem 1.6rem;color:var(--mist);line-height:1.55}
+.sc-in *{scroll-margin:6rem 0} /* clear of the menu bar */
+.sc-in h3{margin-bottom:.6rem}.sc-in p+p{margin-top:.8rem}.sc-in p b,.sc-in .first{color:var(--white)}
+.sc-in .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+
 @media(max-width:820px){
+  .sc-in{grid-template-columns:minmax(0,1fr)}
   .list-head,.client-in{grid-template-columns:minmax(0,1fr)}
   .client summary{grid-template-columns:minmax(0,1fr) auto}
   .routes{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -196,13 +169,12 @@ button.leave{background:none;border:0;min-height:44px;cursor:pointer}
   .journey ol{grid-template-columns:minmax(0,1fr)}
   .snap{padding:6.5rem 1.1rem 4rem}
   #report{margin:0 -1.1rem}
-  .intro,.cards,.split,.years,.proj{grid-template-columns:minmax(0,1fr)}
+  .intro{grid-template-columns:minmax(0,1fr)}
   .intro{gap:2.4rem}
-  .years{gap:1.3rem}
-  .five{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--bdim)}
-  .five li{display:flex;justify-content:space-between;border:0;border-bottom:1px solid var(--bdim);padding:.7rem 0}
 }
 @media(max-width:560px){
+  .scores h2 span{display:block;margin:.2rem 0 0}
+  .sc summary{grid-template-columns:minmax(0,1fr) 2.4rem 2.4rem}.sc summary em{grid-column:1;grid-row:2}.sc summary .t{grid-column:2}.sc summary .c{grid-column:3}
   .drops,.routes{grid-template-columns:minmax(0,1fr)}
   .code{grid-template-columns:minmax(0,1fr)}.code p{grid-row:auto}
   .portal-name{padding-left:.7rem;font-size:.85rem}
