@@ -1,7 +1,7 @@
 // The operator's working list of every client, A to Z. The password is checked by
 // netlify/functions/clients.mjs and kept only until this browser tab is closed.
 
-const STAGES = ['Business Snapshot', 'Business Diagnostic', 'Transformation Business Case', 'Enterprise Transformation', 'Investment Readiness', 'Exit Readiness', 'Board Simulation & Sandbox', 'Not going ahead'];
+const STAGES = ['Business Snapshot', 'Business Insight', 'Business Diagnostic', 'Transformation Business Case', 'Enterprise Transformation', 'Investment Readiness', 'Exit Readiness', 'Board Simulation & Sandbox', 'Not going ahead'];
 const PASS = 'tos-clients';
 let clients = [];
 
@@ -13,9 +13,10 @@ async function api(options = {}, query = '') {
 }
 
 const day = at => at ? new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-const REPORT = { working: 'Being written', review: 'Waiting for you to check it', done: 'Approved, they can see it', failed: 'Did not complete' };
+const REPORT = { snapshot: 'Not asked for yet', working: 'Being written', review: 'Waiting for you to check it', done: 'Approved, they can see it', failed: 'Did not complete' };
 const progressOf = c => c.status === 'working' && Date.now() - new Date(c.at) > 20 * 60 * 1000 ? 'failed' : c.status; // Netlify stops it after 15 minutes
-const stageOf = c => c.record?.stage || (c.type === 'snapshot' ? STAGES[0] : 'Eight-stage workspace');
+// A client moves from Snapshot to Insight by asking for one, whatever was saved with their notes before that.
+const stageOf = c => c.type === 'snapshot' && (!c.record?.stage || c.record.stage === STAGES[0]) ? STAGES[c.status === 'snapshot' ? 0 : 1] : c.record?.stage || 'Eight-stage workspace';
 const initial = name => /^[a-z]/i.test(name) ? name[0].toUpperCase() : '0–9';
 
 function facts(c) {
@@ -26,11 +27,11 @@ function facts(c) {
     const r = score(c.saved);
     if (r.overall) rows.push(['Snapshot score', `${r.overall.toFixed(1)} out of 5. Main constraint: ${r.low.name.toLowerCase()}`]);
   } catch (e) {} // no usable answers
-  if (c.type === 'snapshot') rows.push(['Report', REPORT[progressOf(c)]]);
-  if (c.dollars) rows.push(['Cost to produce', `$${c.dollars.toFixed(2)} of AI use`]);
+  if (c.type === 'snapshot') rows.push(['Business Insight', REPORT[progressOf(c)]]);
+  if (c.dollars) rows.push(['Cost of the Insight', `$${c.dollars.toFixed(2)} of AI use`]);
   if (c.type === 'workspace') rows.push(['Progress', `${c.done} of 8 stages complete`]);
   if (p.challenge) rows.push(['Biggest challenge', esc(p.challenge)]);
-  const about = [c.saved?.sector || c.sector, c.saved?.size && c.saved.size + ' people', p.turnover, p.stage, p.ownership].filter(Boolean).map(esc).join(' · ');
+  const about = [c.saved?.sector || c.sector, c.saved?.size && c.saved.size + ' people', c.saved?.turnover || p.turnover, c.saved?.stage || p.stage, c.saved?.ownership || p.ownership].filter(Boolean).map(esc).join(' · ');
   if (about) rows.push(['About', about]);
   if (c.code) rows.push(['Portal code', esc(c.code)]);
   if (c.type === 'snapshot') rows.push(['Kept until', c.keptUntil ? `${day(c.keptUntil)}, or longer if you move them to a later stage` : 'They stop being a client']);
@@ -46,7 +47,7 @@ function card(c, i) {
   const stage = stageOf(c), options = STAGES.includes(stage) ? STAGES : [stage, ...STAGES];
   return `<details class="client" data-i="${i}"><summary><b>${esc(c.name)}</b><span class="at">${esc(stage)}</span><span class="next-step">${esc(c.record?.next || '')}</span><span class="date">${day(c.at)}</span></summary>
     <div class="client-in"><div>${facts(c)}
-      <p class="row">${c.type === 'snapshot' ? `${c.status === 'review' || c.status === 'done' ? `<a class="btn-primary" href="review.html#${esc(c.code)}">${c.status === 'review' ? 'Check the report' : 'Open the report'}</a>` : ''}<a class="btn-secondary" href="home.html#${esc(c.code)}">See what they see</a>`
+      <p class="row">${c.type === 'snapshot' ? `${c.status === 'review' || c.status === 'done' ? `<a class="btn-primary" href="review.html#${esc(c.code)}">${c.status === 'review' ? 'Check the Insight' : 'Open the Insight'}</a>` : ''}<a class="btn-secondary" href="home.html#${esc(c.code)}">See what they see</a>`
         : `<button type="button" class="btn-primary" data-workspace>Open workspace</button>${c.code ? `<a class="btn-secondary" href="portal.html?code=${encodeURIComponent(c.code)}">See what they see</a>` : ''}`}</p>${remove(c)}</div>
     <div><label class="f">Stage<select data-f="stage">${options.map(s => `<option${s === stage ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
       <label class="f">Next step<input data-f="next" maxlength="300" value="${esc(c.record?.next || '')}"></label>
@@ -105,7 +106,7 @@ addEventListener('beforeunload', e => { if (Object.keys(waiting).length) e.preve
 function showWaiting() {
   const ready = clients.filter(c => c.status === 'review');
   $('to-check').hidden = !ready.length;
-  $('to-check').innerHTML = `<h2>${ready.length === 1 ? 'One snapshot is' : ready.length + ' snapshots are'} waiting for you to check</h2><ul>${ready.map(c => `<li><a href="review.html#${esc(c.code)}">${esc(c.name)}</a> <span class="note">${day(c.at)}</span></li>`).join('')}</ul>`;
+  $('to-check').innerHTML = `<h2>${ready.length === 1 ? 'One Business Insight is' : ready.length + ' Business Insights are'} waiting for you to check</h2><ul>${ready.map(c => `<li><a href="review.html#${esc(c.code)}">${esc(c.name)}</a> <span class="note">${day(c.at)}</span></li>`).join('')}</ul>`;
 }
 
 async function openList() {
@@ -117,7 +118,7 @@ async function openList() {
     $('missing').textContent = d.missing.length ? `Your ${d.missing.join(' and ')} didn’t load, so this list is incomplete. Reload to try again.` : '';
     $('signin').hidden = true; $('clients').hidden = $('out').hidden = false;
     showWaiting();
-    if (location.hash) location.replace('review.html' + location.hash); // came from the email about one snapshot
+    if (location.hash) location.replace('review.html' + location.hash); // came from the email about one Insight
     draw();
   } catch (err) {
     sessionStorage.removeItem(PASS);
@@ -133,7 +134,7 @@ $('add').onchange = async e => {
   if (!file) return;
   error.textContent = '';
   let report;
-  try { report = JSON.parse(await file.text()); snapshotReport(report, {}); } // drawing it proves nothing is missing
+  try { report = JSON.parse(await file.text()); insightReport(report, {}); } // drawing it proves nothing is missing
   catch (err) { error.textContent = 'That isn’t a report file. Choose the snapshot.json made with the report.'; return; }
   try { location.href = 'review.html#' + (await api({ method: 'POST', body: JSON.stringify({ add: report }) })).id; }
   catch (err) { error.textContent = err.message; }

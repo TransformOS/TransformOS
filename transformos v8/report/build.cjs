@@ -12,7 +12,7 @@ const d = require(data), letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', kept = pa
 const code = () => 'SNAP' + [0, 1, 2].map(() => '-' + Array.from({ length: 4 }, () => letters[randomInt(letters.length)]).join('')).join('');
 if (!d.example) d.portal ||= fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')).portal : code();
 const report = require('./report.js')(d, { light: image('../assets/logo-light.svg'), dark: image('../assets/logo.svg') });
-const title = `Business Snapshot: ${d.company}`.replace(/[<&]/g, '');
+const title = `Business Insight: ${d.company}`.replace(/[<&]/g, '');
 
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${read('fonts.css')}@page{size:A4;margin:0}body{margin:0;background:#D9D6CE}@media print{body{background:none}}${read('report.css')}</style></head><body>${report}</body></html>`);

@@ -1,6 +1,7 @@
-// Where the snapshot keeps things, in Netlify Blobs. The answers and finished report are kept under the visitor's
+// Where the free Snapshot and Insight keep things, in Netlify Blobs. The answers and finished Insight are kept under the visitor's
 // private code, so they can come back to them through the client portal. The documents they uploaded are kept with them
 // as a library for the operator, and only netlify/functions/clients.mjs, behind the password, ever returns those.
+import { createHash } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 
 const open = name => getStore({ name, consistency: 'strong', region: 'eu-central-1' });
@@ -10,10 +11,27 @@ export const usage = () => open('snapshot-usage');
 export const findings = () => open('sector-research'); // what is heading towards each sector, nothing about any client
 export const notes = () => open('client-notes'); // the operator's own notes, never sent to clients
 
+// Counts one use against a daily limit. False once the limit has been reached. snapshot-tidy.mjs clears old counts.
+export const today = () => new Date().toISOString().slice(0, 10);
+export async function underLimit(name, limit) {
+  const store = usage(), key = `${today()}/${name}`, used = +(await store.get(key) || 0);
+  if (used >= limit) return false;
+  await store.set(key, String(used + 1));
+  return true;
+}
+// Stands for a visitor in those counts without keeping their address.
+export const visitor = context => createHash('sha256').update(String(context?.ip)).digest('hex').slice(0, 16);
+
+// Tells the operator about a client through a Netlify form, so it is emailed like every other form.
+export async function alertOperator(origin, subject, organisation, path) {
+  const res = await fetch(origin + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'snapshot-check', subject, organisation, link: origin + path }) });
+  if (!res.ok) throw new Error('The form answered ' + res.status);
+}
+
 // How long a snapshot and its documents are kept. snapshot-tidy.mjs deletes them after this, unless the client has gone on
-// to a paid stage. The same period is promised in snapshot.html (twice) and the privacy notice, so change those too.
+// to a paid stage. The same period is promised in snapshot.html, clients/insight.html and the privacy notice, so change those too.
 export const KEEP_MONTHS = 12;
-const NOT_CLIENTS = ['Business Snapshot', 'Not going ahead'];
+const NOT_CLIENTS = ['Business Snapshot', 'Business Insight', 'Not going ahead'];
 export function keptUntil(at, stage) {
   if (stage && !NOT_CLIENTS.includes(stage)) return null; // kept for as long as they are a client
   const date = new Date(at);

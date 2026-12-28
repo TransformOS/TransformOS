@@ -1,15 +1,15 @@
-// Where the operator reads a finished snapshot, corrects it and approves it: clients/review.html#SNAP-....
+// Where the operator reads a finished Business Insight, corrects it and approves it: clients/review.html#SNAP-....
 // The company can't see its report until then. netlify/functions/clients.mjs checks the password and holds the report back.
 
 const PASS = 'tos-clients', code = decodeURIComponent(location.hash.slice(1)).toUpperCase();
 const PARTS = { // the report's data, in page order, by the title of the page it is on
-  Cover: ['company', 'strap', 'headline'], Snapshot: ['summary', 'good', 'bad', 'stake', 'gains', 'brief'],
+  Cover: ['company', 'strap', 'headline'], Insight: ['summary', 'worth', 'good', 'bad', 'stake', 'gains', 'brief'],
   'The operating model today': ['tomTitle', 'tomIntro', 'tom', 'tomClose'], 'What is really driving it': ['driversTitle', 'driversIntro', 'drivers', 'not'],
   'Coming over the hill': ['hillTitle', 'hillIntro', 'hill', 'hillNote'], 'The numbers': ['numbersTitle', 'numbersIntro', 'figures', 'panels'],
-  'Six views of the business': ['areasTitle', 'areas', 'connects'], 'If nothing changes': ['pathTitle', 'pathIntro', 'path', 'levers'], Sources: ['sources']
+  'Six views of the business': ['areasTitle', 'areas', 'connects'], 'If nothing changes': ['pathTitle', 'pathIntro', 'path', 'levers'], 'What needs to change': ['answersTitle', 'answersIntro', 'answers', 'social'], Sources: ['sources']
 };
 const FIXED = ['src', 'summarySrc', 'id', 'url', 'portal']; // these tie the text to its sources
-const NAMES = { today: 'Today, 0 to 5', needed: 'Needed, 1 to 5', level: 'Level, 1 to 5', tied: 'Cash tied up', net: 'Net cash', plans: 'In the plans', what: 'What', happening: 'What is happening', meaning: 'What it could mean', stake: 'What is at stake', path: 'If nothing changes', model: 'Operating model', hill: 'Over the hill', numbers: 'The numbers', areas: 'Six views', not: 'What it is not' };
+const NAMES = { worth: 'What it is worth', cost: 'If it is left alone', social: 'Beyond the money', today: 'Today, 0 to 5', needed: 'Needed, 1 to 5', level: 'Level, 1 to 5', tied: 'Cash tied up', net: 'Net cash', plans: 'In the plans', what: 'What', happening: 'What is happening', meaning: 'What it could mean', stake: 'What is at stake', path: 'If nothing changes', model: 'Operating model', hill: 'Over the hill', numbers: 'The numbers', areas: 'Six views', not: 'What it is not' };
 let client, edits = {};
 
 async function api(options = {}, query = '') {
@@ -37,7 +37,7 @@ function put(target, path, value) {
 
 function told() {
   const { saved = {}, contact = {}, unread = [], documents = [] } = client;
-  const rows = [['Sector', saved.sector], ['What it does', contact.what], ['People', saved.size], ['Turnover', contact.turnover], ['Ownership', contact.ownership], ['Biggest challenge', contact.challenge], ['Figures typed in', saved.s1 && `Sales ${saved.s1}, profit ${saved.p1}. Year before: sales ${saved.s0}, profit ${saved.p0}`], ['Not used', unread.join(', ')],
+  const rows = [['Sector', saved.sector], ['What it does', contact.what], ['People', saved.size], ['Turnover', saved.turnover || contact.turnover], ['Ownership', saved.ownership || contact.ownership], ['Biggest challenge', contact.challenge], ['Figures typed in', saved.s1 && `Sales ${saved.s1}, profit ${saved.p1}. Year before: sales ${saved.s0}, profit ${saved.p0}`], ['Wage bill', saved.wages && `${saved.wages} for ${saved.staff} people`], ['People helped', saved.people], ['Not used', unread.join(', ')],
     ...QUESTIONS.map(q => [q.text, saved.ans?.[q.key] && `${saved.ans[q.key]} of 5`])];
   return `<dl>${rows.filter(r => r[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${documents.length ? `<h3>Their documents</h3><p>Only you can open these.</p>${documentList(documents)}` : ''}`;
 }
@@ -48,9 +48,9 @@ function state() {
   $('advice').textContent = done && !p.email ? 'The links in their PDF now open this report on their own page.' : done ? 'Tell them it’s ready. The button opens an email for you to read and send.' : `They can’t see this report until you approve it. Read it through, check the figures ${published ? 'against the published sources on the last page' : `against what they told us${client.documents?.length ? ' and the documents they sent' : ''}`}, and correct anything that is wrong.${published ? ' If you change anything here, save a new PDF to send.' : ''}`;
   $('approve').hidden = done;
   $('email').hidden = !done || !p.email;
-  $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent('Your Business Snapshot is ready')}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},
+  $('email').href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent('Your Business Insight is ready')}&body=${encodeURIComponent(`Hello${p.who ? ' ' + p.who : ''},
 
-The Business Snapshot for ${client.name} is ready. You can read it here and save it as a PDF:
+The Business Insight for ${client.name} is ready. You can read it here and save it as a PDF:
 ${new URL('home.html#' + code, location.href)}
 
 Your private code is ${code}. Anyone with the code can open the page, so keep it safe.

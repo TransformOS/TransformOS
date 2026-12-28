@@ -1,26 +1,40 @@
 // The client portal page for one organisation, opened with its private code: clients/home.html#SNAP-....
-// Shows the snapshot report now. Later stages of the journey will open from here too.
+// The Business Snapshot is worked out here from the saved answers. The Business Insight, once the operator has approved it,
+// comes from the server. Later stages of the journey will open from here too.
 
-const EVERY = 60 * 1000, FOR = 2 * 60 * 60 * 1000; // while the page is open: how often to look for the report, and for how long
+const EVERY = 60 * 1000, FOR = 2 * 60 * 60 * 1000; // while an Insight is being prepared: how often to look for it, and for how long
+let client, showing;
 
 // Saved answers can come from anywhere, so only well-formed ones are drawn.
-function clean(d) {
-  const ok = d && QUESTIONS.every(q => [1, 2, 3, 4, 5].includes(d.ans?.[q.key])) && READY.every((x, i) => [0, 1, 2].includes(d.ready?.[i]));
-  return ok ? d : null;
-}
+const clean = d => d && QUESTIONS.every(q => [1, 2, 3, 4, 5].includes(d.ans?.[q.key])) ? d : null;
 
-function show(d, first) {
+function show(which) {
+  const { saved, status, report, unread, code } = client, insight = 'insight.html#' + code, asked = status !== 'snapshot';
+  showing = which;
   $('message').hidden = true;
-  $('stage1').textContent = d.report ? 'Complete' : d.status === 'failed' ? 'Report not ready' : 'Being checked';
   $('page').hidden = false;
-  if (d.report) {
-    drawReport(d.report);
-    $('result').innerHTML = '';
-    $('report-head').hidden = false;
-    $('report-note').textContent = d.unread?.length ? `We couldn’t use ${d.unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : `Written by TransformOS from ${d.report.basis === 'published' ? 'published information' : 'your answers and documents'}, and checked by a person before you saw it.`;
-  } else result(d, $('result'));
-  if (first) scrollTo({ top: 0, behavior: 'instant' });
+  if (which === 'insight') drawReport(report); else drawSnapshot(saved, asked ? '' : insight);
+  $('report-title').textContent = `Your Business ${which === 'insight' ? 'Insight' : 'Snapshot'}`;
+  $('report-note').textContent = which === 'insight' ? (unread?.length ? `We couldn’t use ${unread.join(', ')}. Saving it as a smaller PDF usually fixes this.` : `Written by TransformOS from ${report.basis === 'published' ? 'published information' : 'your answers and documents'}, and checked by a person before you saw it.`)
+    : asked && !report && status !== 'failed' ? 'We’re preparing your Business Insight. A person checks every one, and we’ll email you when yours is ready, within one working day.'
+    : status === 'failed' ? 'Something went wrong on our side with your Business Insight. Email kris@transformos.co.uk with your code and we’ll put it right.'
+    : 'Worked out from your own answers and figures.';
+
+  $('stage-snapshot').hidden = !clean(saved); // a company whose Insight was made from published information has no Snapshot
+  $('see-snapshot').hidden = !report || which === 'snapshot';
+  $('see-insight').hidden = !report || which === 'insight';
+  $('stage-insight').className = report ? 'done' : 'now';
+  $('stage2').textContent = report ? 'Ready' : status === 'failed' ? 'Not ready' : asked ? 'Being prepared' : 'Free';
+  $('stage-diagnostic').className = report ? 'now' : '';
+  $('get-insight').hidden = $('next-insight').hidden = asked;
+  $('get-insight').href = $('next-insight').href = insight;
+  $('next-diagnostic').hidden = !report;
+  $('next').hidden = asked && !report;
+  $('next-title').textContent = report ? 'Next: the full picture, from your own data' : 'Next: the answers for your own business';
+  $('next-text').textContent = report ? 'Your Insight says what needs to change. The Business Diagnostic goes through your own data to show the quick wins, where you could grow, and the routes open to you.' : 'Your Snapshot shows where you’re heading and what the difference is worth. Your Business Insight says what to change, why, and what leaving it alone would cost.';
 }
+$('see-snapshot').onclick = () => { show('snapshot'); $('report-title').focus(); };
+$('see-insight').onclick = () => { show('insight'); $('report-title').focus(); };
 
 async function ask(code) {
   const res = await fetch('/api/snapshot?id=' + code, { cache: 'no-store' });
@@ -28,45 +42,48 @@ async function ask(code) {
   return res.json();
 }
 
-function example() {
+// clients/home.html#example is a made-up Snapshot, and #example-insight a made-up Insight.
+function example(which) {
   const script = document.createElement('script');
   script.src = '../report/example.js';
   script.onload = () => {
+    client = { saved: EXAMPLE_SNAPSHOT, status: 'done', report: EXAMPLE_REPORT, code: '' };
+    show(which);
     $('code-box').hidden = $('journey').hidden = $('next').hidden = true;
     $('leave').textContent = 'Back to the snapshot'; $('leave').href = '../snapshot.html';
-    show({ report: EXAMPLE_REPORT }, true);
-    $('report-title').textContent = 'Example Business Snapshot';
-    $('report-note').textContent = 'A made-up company. Yours is written from your own answers and documents.';
+    $('report-title').textContent = `Example Business ${which === 'insight' ? 'Insight' : 'Snapshot'}`;
+    $('report-note').innerHTML = which === 'insight' ? 'A made-up company. Yours is written from your own answers and documents. <a href="#example">See its Snapshot</a>' : 'A made-up company. Yours is worked out from your own answers and figures. <a href="#example-insight">See an example Insight</a>';
   };
   document.body.append(script);
 }
 
 async function open(code) {
-  if (code === 'EXAMPLE') return example();
+  if (code.startsWith('EXAMPLE')) return example(code === 'EXAMPLE' ? 'snapshot' : 'insight');
   if (sessionStorage.getItem('tos-clients')) { $('leave').textContent = 'All clients'; $('leave').href = 'all.html'; }
   $('code').textContent = code;
-  // The browser that filled it in already has the answers, so the scores appear at once.
-  const mine = load(), local = mine.code === code ? clean(mine) : null;
-  if (local) { show(local, true); }
+  // The browser that filled it in already has the answers, so the Snapshot appears at once.
+  const mine = load(), local = mine.code === code && clean(mine);
+  if (local) { client = { saved: local, status: sessionStorage.getItem('tos-asked') === code ? 'working' : 'snapshot', code }; show('snapshot'); }
   else $('message').textContent = 'Opening your page';
 
-  // The report arrives once it has been checked, which can be a day later, so most people come back for it.
+  // An Insight arrives once it has been checked, which can be a day later, so most people come back for it.
   const started = Date.now();
-  let shown = local;
   const check = async () => {
     let reply = null;
     try { reply = await ask(code); } catch (e) {} // no connection just now, so try again
-    const d = shown || (reply?.report ? reply.saved : clean(reply?.saved)); // a report made by hand has no answers
-    if (!d && reply?.status === 'review') $('message').textContent = 'This snapshot isn’t ready yet. Please come back to this page later.';
-    if (!d && reply?.status === 'waiting') { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.'; return; }
-    const over = ['done', 'failed'].includes(reply?.status);
-    if (d && (over || !shown)) {
-      d.status = reply.status;
-      if (reply.report) { d.report = reply.report; d.unread = reply.unread; }
-      show(d, !shown);
-      shown = d;
+    if (reply?.status === 'waiting' && !local) { $('message').innerHTML = 'We couldn’t find that code. <a href="./">Try again</a>, or email <a href="mailto:kris@transformos.co.uk">kris@transformos.co.uk</a>.'; return; }
+    if (reply && reply.status !== 'waiting') {
+      const saved = clean(reply.saved);
+      if (!saved && !reply.report) $('message').textContent = 'This page isn’t ready yet. Please come back to it later.';
+      else if (client?.status === 'working' && reply.status === 'snapshot') return setTimeout(check, EVERY); // just asked for, and not started yet
+      else if (!client || client.status !== reply.status) {
+        const had = client?.report;
+        client = { ...reply, saved: saved && { ...saved, at: reply.at }, code };
+        show(reply.report && !had ? 'insight' : showing || 'snapshot');
+      }
+      if (['snapshot', 'done', 'failed'].includes(reply.status)) return;
     }
-    if (!over && Date.now() - started < FOR) setTimeout(check, shown ? EVERY : 5000);
+    if (Date.now() - started < FOR) setTimeout(check, client ? EVERY : 5000);
   };
   check();
 }

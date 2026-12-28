@@ -1,5 +1,5 @@
-// The operator's list of every client, for clients/all.html. GET returns the list, or one snapshot
-// with its report, or one document the company uploaded; POST corrects a report, approves it for the company
+// The operator's list of every client, for clients/all.html. GET returns the list, or one client
+// with its Insight report, or one document the company uploaded; POST corrects a report, approves it for the company
 // to see, or adds one made by hand; PUT saves the operator's stage, next step and notes for one client;
 // DELETE removes one snapshot's documents, or everything held about it.
 // The password is OPERATOR_PASSWORD in Netlify's environment variables. It is checked here, on the

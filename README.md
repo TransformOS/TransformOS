@@ -16,7 +16,7 @@ Last tidied: October 2026.
 | `investment-readiness.html` | Public | Investment Readiness |
 | `exit-readiness.html` | Public | Exit Readiness |
 | `board-simulation.html` | Public | Board Simulation & Sandbox |
-| `snapshot.html` | Public | Free Business Snapshot: business details, optional documents and 12 questions |
+| `snapshot.html` | Public | Free Business Snapshot: business details, optional figures and 12 questions |
 | `contact.html` | Public | Request a briefing form (enquiries for every product) |
 | `privacy.html` | Public | Privacy notice (draft) |
 | `gate.html` | Client | Enter access code |
@@ -26,26 +26,33 @@ Last tidied: October 2026.
 | `stage.html` | Client | View / run a single stage |
 | `workspace.html` | Kris (operator) | Run stages, run model sets, ask questions, publish portal |
 | `clients/index.html` | Client | Enter portal code. `SNAP-` codes open `home.html`; all others open `portal.html` |
-| `clients/home.html` | Client | One client's portal: snapshot, journey, start the diagnostic |
+| `clients/home.html` | Client | One client's portal: Snapshot, Insight, journey, start the diagnostic |
+| `clients/insight.html` | Client | Ask for the free Business Insight: optional documents and a few more answers |
 | `clients/all.html` | Kris (operator) | Every client A to Z, with stage, next step and private notes |
-| `clients/review.html` | Kris (operator) | Read, correct and approve one snapshot before the company sees it |
+| `clients/review.html` | Kris (operator) | Read, correct and approve one Business Insight before the company sees it |
 | `clients/portal.html` | Client | Finished, published client portal |
 | `clients/bif/index.html` | Business in Focus | Bespoke client report page |
 
-The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot-result.js` holds the snapshot questions, scoring and the scores page shown while the report is written, and `snapshot.js` runs the form; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all nine.
+The public pages share `site.css` (all styles), `site.js` (menu, contact form) and `assets/` (logo). `snapshot-result.js` holds the questions and scoring, and `snapshot.js` runs the form; `examples.js` holds the made-up worked example. The menu and footer are repeated in each public page, so a menu change must be made in all nine.
 
-## The snapshot report (`transformos v8/report/`)
+## Snapshot, then Insight (`transformos v8/report/`)
 
-`report.js` turns one set of data into the report, and `report.css` is its design. The website and any report made by hand use the same two files. `example.js` is the made-up example, and shows the shape of the data. The layout is the one Kris chose on 27 December 2026: the cover, two Snapshot pages (what was found and what is at stake, then the report in brief, where each part links to its page), and a page for each part.
+Both are free. They open with what the hindsight is worth in money, and then say what it could mean for people. Both say what to change, never how: that is the paid work.
 
-There are two ways to make one:
+**Business Snapshot**: two pages, seen the moment the form is sent. Nobody checks it, so `snapshot.js` works it out with fixed sums from the company's own figures and answers. It uses no AI. Every amount can be repeated from what they typed, the page says how it was reached, and where there isn't enough to work one out it says so. The rules for each case are in `outlook()` in that file. `snapshot.css` is its design.
 
-1. **On the website.** The client fills in `snapshot.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. The report then waits in the client list until Kris approves it in `clients/review.html`; until then the server does not send it to the company. A `snapshot-check` form submission tells Kris one is waiting. After approval, the page prepares the email to the company for Kris to send.
+**Business Insight**: the full report, asked for from the portal page. `report.js` turns one set of data into it, and `report.css` is its design. The website and any report made by hand use the same two files. `example.js` is the made-up example of both, and shows the shape of the data. The layout is the one Kris chose on 27 December 2026, plus what it is worth on the cover and a page of answers, "What needs to change". A report whose data has no `answers` is drawn without that page.
+
+The rules on social value in public contracts that the Insight can use are in `RULES` in `netlify/lib/snapshot-ai.mjs`, with the date they were checked. They change, so check them again from time to time.
+
+There are two ways to make an Insight:
+
+1. **On the website.** The client has its Snapshot, then asks in `clients/insight.html`. `snapshot-background.mjs` looks up what is happening in their sector (told only the sector, and kept for 14 days), then writes the report from their answers and documents. The report then waits in the client list until Kris approves it in `clients/review.html`; until then the server does not send it to the company. A `snapshot-check` form submission tells Kris one is waiting, and another is sent when a company gets its Snapshot. After approval, the page prepares the email to the company for Kris to send.
 2. **By hand, for a listed company.** Put published facts into a data file shaped like `example.js`, with `basis: 'published'`, then run `node report/build.cjs data.cjs output-folder`. It makes a web page and a PDF, and prints how much space is left on each page. A listed company can also have its own charts (`panels`), its own page titles, `[4]` in the text to cite source 4, and `figures.outlook`, which compares two margins on the same sales when the company's guidance says more than its trend. Kris checks every figure before it is sent. It also writes `snapshot.json`: add that in the client list and approve it, and the company has its own portal page, which the links in the PDF open.
 
-**Documents** a company uploads are kept with its record in the client list, as a library that only Kris can open; the company's portal page never shows them. They and the snapshot are deleted after 12 months, unless Kris has moved the client on to a later stage. The period is `KEEP_MONTHS` in `netlify/lib/snapshot-store.mjs`; the same number is in the wording of `snapshot.html` (twice) and the privacy notice. If a company asks for deletion, use Delete on its entry in the client list.
+**Documents** a company uploads are kept with its record in the client list, as a library that only Kris can open; the company's portal page never shows them. They and the snapshot are deleted after 12 months, unless Kris has moved the client on to a later stage. The period is `KEEP_MONTHS` in `netlify/lib/snapshot-store.mjs`; the same number is in the wording of `snapshot.html`, `clients/insight.html` and the privacy notice. If a company asks for deletion, use Delete on its entry in the client list.
 
-Each website report records what it cost in AI use, shown in the client list.
+Each Insight records what it cost in AI use, shown in the client list.
 
 ## Server functions (`transformos v8/netlify/functions/`)
 
@@ -63,8 +70,8 @@ Each website report records what it cost in AI use, shown in the client list.
 | `run-models-background.mjs` | workspace | Runs selected framework models |
 | `publish-portal.js` | workspace | Marks a portal live and creates its portal code |
 | `get-portal.js` | client portal | Serves a published portal by portal code |
-| `snapshot.mjs` | snapshot, clients/home | Takes one uploaded document at a time; returns a saved snapshot by its code |
-| `snapshot-background.mjs` | snapshot | Reads the answers and documents with Claude and writes the report, which then waits for approval. Daily limits are at the top of the file |
+| `snapshot.mjs` | snapshot, clients/home, clients/insight | Saves a new Snapshot; takes one uploaded document at a time; returns what was saved by its code |
+| `snapshot-background.mjs` | clients/insight | Reads the answers and documents with Claude and writes the report, which then waits for approval. Daily limits are at the top of the file |
 | `clients.mjs` | clients/all, clients/review | The client list, and checking and approving snapshots, and the uploaded documents, behind `OPERATOR_PASSWORD` |
 | `snapshot-tidy.mjs` | Netlify, once a day | Deletes snapshots and documents past the period promised, and documents sent without a snapshot |
 | `ask.js` | workspace, client portal, BiF page | Ask-a-question panel (Claude) |

@@ -1,4 +1,4 @@
-// What the AI is asked for in the free Business Snapshot, and how its answer becomes the report.
+// What the AI is asked for in the free Business Insight, and how its answer becomes the report.
 // Used by functions/snapshot-background.mjs. There are two separate requests:
 //   1. research(): what is heading towards this sector, from a web search. It is told the sector only,
 //      never the company's name, answers or documents, so nothing confidential reaches a search engine.
@@ -44,6 +44,15 @@ export function checkedResearch(items, content) {
 
 /* ---------- 2. The report ---------- */
 
+// How public buyers score wider value. These rules change, so read the sources again and update this from time to time.
+const RULES = {
+  checked: '28 December 2026',
+  facts: `- UK central government: for contracts tendered from 1 January 2027 and worth £1m or more, social value counts for at least 10% of the score, and at least 20% from £5m. It looks at good jobs and skills. Other public bodies may choose to use it. (Procurement Policy Note 026)
+- Wales: since 25 March 2026, listed public bodies have had to buy in a socially responsible way, and suppliers should expect questions about well-being. No minimum score is set. (Welsh Government guide for suppliers)`,
+  text: 'Cabinet Office, Procurement Policy Note 026, The Social Value Model, and Welsh Government, Socially responsible procurement: a short guide for suppliers, April 2026',
+  url: 'https://www.gov.uk/government/publications/ppn-026-the-social-value-model/ppn-026-the-social-value-model-html'
+};
+
 const TOM = { strategy: 'Strategy and direction', structure: 'Operating model and structure', processes: 'Processes and capabilities', people: 'People and organisation', technology: 'Technology and data', governance: 'Governance and controls', culture: 'Culture and behaviours', customers: 'Customer experience', commercial: 'Commercial performance', finance: 'Financial sustainability', innovation: 'Innovation and future readiness' };
 const AREAS = { market: 'Market position', commercial: 'Commercial health', operations: 'Operational capability', finance: 'Financial management', people: 'People and organisation', innovation: 'Innovation and readiness' };
 const PLANS = ['Not mentioned', 'Mentioned briefly', 'Covered', 'No plan supplied'];
@@ -54,6 +63,7 @@ const each = (names, item) => object(Object.fromEntries(Object.entries(names).ma
 export const SCHEMA = object({
   strap: text('What the business does, in 8 words or fewer'),
   headline: text('What we found, in 12 words or fewer, in two short sentences. It goes on the cover. See The headline'),
+  worth: text('What the headline means commercially: what is being lost, or could be won, in money. For a public body or charity, what it means for the money it has and the people it helps. 15 to 30 words. A figure only if it was supplied or follows from figures supplied. Never a forecast'), worth_src: src,
   summary: text('Two or three sentences, 35 to 55 words, that explain the headline'), summary_src: src,
   good: fact('Three facts that show the first sentence of the headline is true, strongest first. Never a self-score'),
   bad: fact('Three facts that show why the second sentence of the headline is the test, most serious first. Never a self-score'),
@@ -85,6 +95,15 @@ export const SCHEMA = object({
   path_title: text('Where it leads if nothing changes, in 11 words or fewer, without a figure'),
   path_intro: text('Two or three sentences, 35 to 55 words, on where the present path leads'),
   path: list('Exactly three steps, one for each of the next three years if nothing changes', object({ title: text('5 words or fewer'), detail: text('Under 16 words') })),
+  answers_title: text('What has to change, taken together, in 11 words or fewer'),
+  answers: list('Three to five answers: the changes this business needs, the one that matters most first. See The answers', object({
+    title: text('The change itself, as an instruction, in 8 words or fewer. For example "Automate the warehouse"'),
+    why: text('The evidence from this business that this is the answer, under 28 words'), src,
+    cost: text('What leaving it alone costs or leads to, under 20 words. A figure only if it follows from figures supplied'),
+    value: text('What it is worth, or the figure at stake, 8 characters or fewer. Only if it was supplied or follows from figures supplied. Otherwise empty'),
+    unit: text('What that figure is, 7 words or fewer, or empty')
+  })),
+  social: text('What these changes could mean for people: jobs, skills, the local area, or the people the organisation helps. 30 to 50 words. See Beyond the money'), social_src: src,
   figures: object({
     profit_name: { type: 'string', enum: ['operating profit', 'profit before tax', 'net profit'], description: 'Which profit the figures below show. The same one in every year' },
     years: list('Full years only, oldest first, at most the latest four. From the accounts, or from the figures they typed. Empty unless there are at least two', object({
@@ -95,7 +114,7 @@ export const SCHEMA = object({
   })
 });
 
-export const SYSTEM = `You write the TransformOS Business Snapshot, a report for the chief executive or chair of a business, and their board. They have answered a short set of questions and may have supplied accounts, brochures, plans or an organisation chart. It must be good enough to put in front of a board: a sharp, honest picture of the business today, what is really driving it, what is coming, and where it leads if nothing changes. It should tell them something they had not put into words.
+export const SYSTEM = `You write the TransformOS Business Insight, a report for the chief executive or chair of a business, and their board. They have answered a short set of questions and may have supplied accounts, brochures, plans or an organisation chart. They have already seen a two-page Snapshot of where profit is heading and where it could be. This report gives them the answers. It must be good enough to put in front of a board: a sharp, honest picture of the business today, what is really driving it, what is coming, and where it leads if nothing changes. It should tell them something they had not put into words.
 
 How to write
 - British English. Plain, direct and calm. Full sentences. No jargon, buzzwords, flattery or long dashes.
@@ -117,10 +136,20 @@ What you can and can't say
 - The answers are their own opinion, so treat them as that. Documents carry more weight. Where the two disagree, say so plainly: that is often the most useful thing in the report.
 - Show inference with words such as "suggests", "could" or "likely". Only call something a cause if the evidence shows it.
 - Do any sum twice. Every figure you calculate must follow from figures supplied.
-- This is a picture, not a plan. Point at what a fuller look would settle, but do not write recommendations, sell anything or mention prices.
+- Say what needs to change, never how to do it. Do not sell anything or mention prices.
+
+The answers
+- This is what they came for. Name the change this business needs, as plainly as "Automate the warehouse" or "Stop quoting for work under £20,000". They may half know it already: your part is to prove it from their own evidence, and show what leaving it alone costs.
+- Each must be specific to this business and rest on something they told you or supplied. An answer that would suit any business is not an answer.
+- Stop at what. Never say how to do it, which part to do first, which supplier or system to use, how long it takes or what it costs to do. That is separate work.
+- If the evidence supports only three, give three.
+
+Beyond the money
+- Every organisation is now asked about its wider value, so say what these changes could mean for people. Use figures they gave for jobs, pay or people helped if there are any. Promise nothing.
+- For a company, this can also help it win contracts. If it sells, or could sell, to public bodies, you may use the facts in source "V", which were checked on ${RULES.checked}. Requirements differ between buyers and across the UK, so never say one applies to this business unless they told you who they sell to. Otherwise say only that public buyers often score it.
 
 Sources
-- "A" is their answers and anything they typed. Documents are "D1", "D2" and so on. Research findings are "R1", "R2" and so on.
+- "A" is their answers and anything they typed. Documents are "D1", "D2" and so on. Research findings are "R1", "R2" and so on. "V" is the rules on social value in public contracts.
 - Give the source ids for each fact. Never put an id in the text itself.
 
 Outside pressures
@@ -147,6 +176,7 @@ export function describe(d, research, documents) {
     `Ready to change?\n${lines(d.ready, 6)}`,
     d.figures && `Figures they typed in\n${lines(d.figures, 6)}`,
     documents.length ? `DOCUMENTS, supplied above\n${documents.map(x => `- ${x.id}: ${x.name}`).join('\n')}` : 'They supplied no documents.',
+    `SOURCE V: SOCIAL VALUE IN PUBLIC CONTRACTS\n${RULES.facts}`,
     research.length ? `RESEARCH FINDINGS\n${research.map((x, i) => `- R${i + 1}: ${x.title} (${x.when}). ${x.happening}`).join('\n')}` : 'No research findings are available.'
   ].filter(Boolean).join('\n\n');
 }
@@ -166,10 +196,11 @@ function widest(tom, choice) {
 
 export function toReport(r, { company, date, portal, research, documents }) {
   const hill = r.hill.map(h => ({ ...h, found: research[+(h.id.match(/^R(\d+)$/) || [])[1] - 1] })).filter((h, i, a) => h.found && a.findIndex(x => x.id === h.id) === i).slice(0, 5);
-  const used = new Set(JSON.stringify(r).match(/"(A|D\d+)"/g)?.map(s => s.slice(1, -1)));
+  const used = new Set(JSON.stringify(r).match(/"(A|V|D\d+)"/g)?.map(s => s.slice(1, -1)));
   const sources = [
     { id: 'A', text: `What the business told us in its answers, ${date}` },
     ...documents.filter(x => used.has(x.id)).map(x => ({ id: x.id, text: `${x.kind}: ${x.name}, supplied by the business` })),
+    ...(used.has('V') ? [{ id: 'V', text: RULES.text, url: RULES.url }] : []),
     ...hill.map(({ id, found: f }) => ({ id, text: [f.publisher, f.report, f.date].filter(Boolean).join(', '), url: f.url }))
   ];
 
@@ -178,7 +209,7 @@ export function toReport(r, { company, date, portal, research, documents }) {
   const facts = a => a.slice(0, 3), planned = hill.some(h => h.plans !== 'No plan supplied');
 
   return {
-    basis: 'own', company, date, portal, strap: r.strap, headline: r.headline, summary: r.summary, summarySrc: r.summary_src,
+    basis: 'own', company, date, portal, strap: r.strap, headline: r.headline, worth: r.worth, worthSrc: r.worth_src, summary: r.summary, summarySrc: r.summary_src,
     good: facts(r.good), bad: facts(r.bad), stake: r.stake, gains: facts(r.gains), brief: r.brief,
     tomTitle: widest(r.tom, r.tom_widest),
     tomIntro: `TOM+ describes how an organisation has to work to deliver its strategy. This is a first view across its eleven dimensions, based on what was supplied, against what ${r.tom_need.replace(/[.\s]+$/, '')} would need.`,
@@ -190,7 +221,8 @@ export function toReport(r, { company, date, portal, research, documents }) {
     numbersTitle: r.numbers_title || 'What the figures show', numbersIntro: r.numbers_intro,
     figures: sound ? { profitName: r.figures.profit_name, years: years.map(y => y.label), sales: every('sales'), profit: every('profit'), tied: every('tied_up'), net: every('net_cash'), src: r.figures.src } : null,
     areasTitle: r.areas_title, areas: Object.keys(AREAS).map(k => ({ ...r.areas[k], level: within(r.areas[k].level, 1, 5) })),
-    connects: r.connects, pathTitle: r.path_title, pathIntro: r.path_intro, path: r.path.slice(0, 3), sources
+    connects: r.connects, pathTitle: r.path_title, pathIntro: r.path_intro, path: r.path.slice(0, 3),
+    answersTitle: r.answers_title, answers: r.answers.slice(0, 5).map(x => ({ ...x, unit: x.value ? x.unit : '' })), social: r.social, socialSrc: r.social_src, sources
   };
 }
 
