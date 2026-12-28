@@ -6,7 +6,7 @@ const EVERY = 60 * 1000, FOR = 2 * 60 * 60 * 1000; // while an Insight is being 
 let client, showing;
 
 // Saved answers can come from anywhere, so only well-formed ones are drawn.
-const clean = d => d && QUESTIONS.every(q => [1, 2, 3, 4, 5].includes(d.ans?.[q.key])) ? d : null;
+const clean = d => d && CORE.every(q => [1, 2, 3, 4, 5].includes(d.ans?.[q.key])) ? d : null;
 
 function show(which) {
   const { saved, status, report, unread, code } = client, insight = 'insight.html#' + code, asked = status !== 'snapshot';

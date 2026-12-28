@@ -16,7 +16,7 @@ async function save(req, context) {
   let d = null;
   try { d = JSON.parse(text); } catch (e) {} // answered below
   const answers = Object.values(d?.saved?.ans || {});
-  if (text.length > 6000 || !goodId(d?.id) || typeof d.saved?.org !== 'string' || answers.length !== 12 || !answers.every(v => [1, 2, 3, 4, 5].includes(v))) return reply(400, { error: 'Some answers are missing. Please go back and check them.' });
+  if (text.length > 6000 || !goodId(d?.id) || typeof d.saved?.org !== 'string' || answers.length !== 15 || !answers.every(v => [1, 2, 3, 4, 5].includes(v))) return reply(400, { error: 'Some answers are missing. Please go back and check them.' });
   if (!await underLimit('snapshot-' + visitor(context), PER_VISITOR_PER_DAY)) return reply(429, { error: 'You have had several Snapshots today. Please try again tomorrow.' });
   const { modified } = await results().setJSON(d.id, { saved: d.saved, contact: d.contact, at: new Date().toISOString(), status: 'snapshot' }, { onlyIfNew: true });
   if (!modified) return reply(409, { error: 'That Snapshot has already been sent.' });

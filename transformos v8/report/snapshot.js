@@ -86,7 +86,8 @@ const snapshotPages = (() => {
   function changes(d, f, o, w) {
     const share = +d.top || 0, list = [];
     if (share >= 25) list.push({ title: `Depend less on one ${w.customer}`, said: `Your biggest ${w.customer} brings in ${share === 50 ? 'more than half' : 'between a quarter and a half'} of your ${w.sales}.`, why: 'If they leave, or ask for a lower price, there is little time to replace them.', value: f ? (share === 50 ? `Over ${money(f.s1 / 2)}` : `${money(f.s1 / 4)} to ${money(f.s1 / 2)}`) : share === 50 ? 'Over half' : '25% to 50%', unit: f ? `a year of ${w.sales} resting on one ${w.customer}` : `of ${w.sales} resting on one ${w.customer}` });
-    const order = [...QUESTIONS].filter(q => d.ans[q.key] <= 3).sort((a, b) => d.ans[a.key] - d.ans[b.key] || TIE.indexOf(a.area.k) - TIE.indexOf(b.area.k)), used = new Set();
+    const rank = q => (TIE.indexOf(q.area.k) + 9) % 9; // the operating model questions come after the six areas
+    const order = [...QUESTIONS].filter(q => d.ans[q.key] <= 3).sort((a, b) => d.ans[a.key] - d.ans[b.key] || rank(a) - rank(b)), used = new Set();
     for (const q of order) {
       if (list.length === 3) break;
       if (used.has(q.area.k)) continue;

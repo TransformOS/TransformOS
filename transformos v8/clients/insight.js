@@ -57,7 +57,7 @@ function brief(d) {
     about: { Sector: d.sector, ...given('What it does', $('what').value.trim()), Turnover: d.turnover, 'People employed': d.staff || d.size, Stage: d.stage, Ownership: d.ownership, 'What matters most': GOALS[d.goal]?.name, 'Share of sales from biggest customer': TOP[d.top] || 'Not given' },
     challenge: $('challenge').value.trim(),
     scores: Object.fromEntries(r.areas.map(a => [a.name, a.v])),
-    answers: Object.fromEntries(QUESTIONS.map(q => [q.text, `${d.ans[q.key]} of 5. ${q.answers[d.ans[q.key] - 1]}`])),
+    answers: Object.fromEntries(QUESTIONS.filter(q => d.ans[q.key]).map(q => [q.text, `${d.ans[q.key]} of 5. ${q.answers[d.ans[q.key] - 1]}`])),
     ready: Object.fromEntries(READY.map((x, i) => [x[0], READY_WORDS[ready[i]]])),
     figures: { ...(readFigures(d) && { 'Sales, last full year': d.s1, 'Profit, last full year': d.p1, 'Sales, the year before': d.s0, 'Profit, the year before': d.p0 }), ...given('Total wage bill, last full year', d.wages), ...given('People helped, last full year', d.people) }
   };

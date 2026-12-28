@@ -16,7 +16,7 @@ Last tidied: October 2026.
 | `investment-readiness.html` | Public | Investment Readiness |
 | `exit-readiness.html` | Public | Exit Readiness |
 | `board-simulation.html` | Public | Board Simulation & Sandbox |
-| `snapshot.html` | Public | Free Business Snapshot: business details, optional figures and 12 questions |
+| `snapshot.html` | Public | Free Business Snapshot: business details, optional figures and 15 questions |
 | `contact.html` | Public | Request a briefing form (enquiries for every product) |
 | `privacy.html` | Public | Privacy notice (draft) |
 | `gate.html` | Client | Enter access code |

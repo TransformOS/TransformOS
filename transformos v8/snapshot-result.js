@@ -1,5 +1,5 @@
 // The questions and scoring behind the free Business Snapshot and Business Insight, used by the forms and the client portal.
-// The twelve questions, five readiness checks and scoring come from the TransformOS Growth Check.
+// The first twelve questions, five readiness checks and scoring come from the TransformOS Growth Check.
 // The Snapshot itself is worked out and drawn by report/snapshot.js, and the Insight by report/report.js.
 
 const $ = id => document.getElementById(id);
@@ -56,7 +56,17 @@ const AREAS = [
       ['Be known before the buyer is looking', 'The firm that comes to mind first is rarely the one asked to discount.']],
     years: ['More conversations come down to price.', 'Margin takes the strain, and winning each customer costs more.', 'You are one of several similar options, and the cheapest one sets the price.'] }
 ];
-const QUESTIONS = AREAS.flatMap(a => a.q.map((q, i) => ({ area: a, key: a.k + i, text: q[0], answers: q.slice(1), fix: a.fix[i] })));
+// Three parts of the operating model that the six areas above don't ask about. Records from before 28 December 2026 don't have these.
+const MODEL = [
+  { k: 'strategy', name: 'Strategy and direction', q: [['How clear is where the business is going?', 'We take it as it comes.', 'The owner or chief executive knows, but it isn’t written down.', 'There is a plan, but it rarely guides decisions.', 'A clear plan that managers work to.', 'Everyone knows the plan, and it decides what we say no to.']],
+    fix: [['Give everyone the same direction', 'When people pull different ways, effort goes up and results don’t.']] },
+  { k: 'governance', name: 'Governance and controls', q: [['How do you know whether the business is on track?', 'We find out when something goes wrong.', 'We look at the accounts once a year.', 'We see figures now and then, but they arrive late.', 'Monthly figures, and someone acts on them.', 'Live figures, clear owners, and risks reviewed regularly.']],
+    fix: [['Know you’re off track while there’s time to act', 'A figure that arrives late can explain a problem, but it can’t prevent one.']] },
+  { k: 'culture', name: 'Culture and behaviours', q: [['What happens when someone sees a better way of doing things?', 'They keep it to themselves.', 'They mention it, and nothing happens.', 'It depends on their manager.', 'It usually gets tried.', 'It is expected, and people see their ideas used.']],
+    fix: [['Get people’s ideas used', 'The people doing the work usually see the waste first. If nobody acts, they stop saying so.']] }
+];
+const toQuestions = areas => areas.flatMap(a => a.q.map((q, i) => ({ area: a, key: a.k + i, text: q[0], answers: q.slice(1), fix: a.fix[i] })));
+const CORE = toQuestions(AREAS), QUESTIONS = [...CORE, ...toQuestions(MODEL)];
 // When areas share the lowest score, the first in this order is the one to look at first.
 const TIE = ['commercial', 'financial', 'operational', 'people', 'market', 'innovation'];
 
